@@ -38,7 +38,7 @@ main(args)
     return chain packet
       then(result)
         capture args
-        view = result.view.toJSON()
+        view = result.view
         assert view.controls.length == 1
         assert result.cmds[1].values.name == "installed"
         if args.length > 0 and args[0] == "server"

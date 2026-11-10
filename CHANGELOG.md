@@ -2,6 +2,13 @@
 
 ## 0.3.0 — Unreleased
 
+- Replace generic control option bags with class-specific public properties and
+  explicit map conversion. Convenience setters reject unknown fields.
+- Separate action Buttons from value Fields; preserve button icon, border, tag
+  and dismiss settings in definitions and clones.
+- Add toMap() for independent data definitions; toJSON() now returns JSON text.
+  Normalize nested controls in middleware and commands before server encoding.
+
 - Reject cyclic control definitions explicitly and recover traversal state after
   serialization or clone failures.
 - Validate command routing/timing metadata and merge explicit values commands

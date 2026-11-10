@@ -1,39 +1,172 @@
 # Control catalog
 
-These builders construct JSON view definitions for Lango Client. Rendering,
-event wiring, value collection and visual behavior belong to the client.
-Bootstrap is the initial renderer target. The definitions keep control names
-and options independent of DOM ids and CSS implementation details.
+These classes construct renderer-independent UI definitions for Lango Client.
+Rendering, DOM ids, event wiring, value collection and visual behavior belong to
+the client. Bootstrap is the initial renderer target.
 
-All classes are exported from `@lango-project/lango-ui` and its `/controls`
-subpath. Maintained implementations live together in `src/controls.lango`.
+All 51 classes are exported from `@lango-project/lango-ui` and its `/controls`
+subpath. Maintained implementations live in `src/controls.lango`.
 
-## Common builder API
+## Property-based API
 
-Construct a control with an optional logical name. `Form` additionally accepts
-an `inheritedNames` array as its second argument.
+Each class declares its own public properties and explicitly adds them to its
+map definition. Use ordinary property assignment:
 
 ```lango
 import js "@lango-project/lango-ui" as ui
 
 save = new ui/Button("save")
-save.configure({
-    caption: "Save"
-    variant: "outline"
-    theme: "Primary"
-    url: "/orders/save"
-})
+save.caption = "Save"
+save.icon = "save"
+save.variant = "outline"
+save.border = "pill"
+save.theme = "Primary"
+save.url = "/orders/save"
+save.disabled = false
 ```
 
-`configure(options)` and `setOption(name, value)` return the control. Options
-are retained in the JSON definition, including nested maps, arrays and control
-objects. Input values retain their JSON representation; the UI server does not
-coerce field values or apply browser validation.
+Constructors accept an optional logical name. Form additionally accepts
+`inheritedNames` as its second argument. Public properties are inherited;
+Button extends Control, not Field. It starts an action and has no field value,
+required flag or readonly state. Named value carriers use Value or another Field.
 
-`type` is the control discriminator, for example `Button` or `Input`. Use
-`variant` for options called "type" in informal control descriptions:
+`configure(map)` and `setOption(name, value)` are convenience setters for declared
+public properties and return the receiver. Unknown fields are errors, including
+properties meaningful only on a different control class. There is no generic
+options store. `name` and `inheritedNames` use their constructors or direct
+properties; collections use `add(control)`. `type` is a wire discriminator and
+cannot be assigned as an option. Underscore-prefixed and prototype-related option
+names are reserved. Client-side visual validation and field coercion remain
+outside this package.
 
-| Control | `variant` examples |
+## Conversion and cloning
+
+`toMap()` returns an independent plain definition map. Nested controls in slots,
+arrays and maps are recursively converted. Optional null/unset properties are
+omitted; false, zero and empty strings are preserved. Null entries inside data
+maps and arrays are preserved. Container collections are always arrays, including
+when empty. Names are checked when converting or cloning.
+
+`toJSON()` returns a JSON **string** by encoding `toMap()`. For JavaScript callers,
+`JSON.stringify(control.toMap())` is equivalent. Do not pass a Control directly
+to `JSON.stringify`: JavaScript calls its `toJSON` hook automatically and then
+encodes that returned string a second time. UI middleware and command snapshots
+convert controls to plain maps before the server serializes the response.
+Handlers still return Control instances normally.
+
+`clone(name = null)` preserves the concrete class, copies public property values
+and recursively clones controls in slots, maps, arrays and collection children.
+Null preserves the original name; names in the copied subtree remain unchanged.
+Data is copied independently. Other custom objects can supply `toMap()` (preferred)
+or `toJSON()` to describe their data representation. Ordinary public fields are
+copied when neither conversion exists. Arbitrary injected fields are not part of
+a control's explicit wire definition.
+
+Cycles fail with `UI definition contains a cycle` in conversion or cloning.
+Shared objects in separate acyclic branches are allowed and copied independently.
+Traversal guards are cleared on failure, allowing corrected definitions to be
+reused. Supported payloads are serializable data; functions and other unsupported
+primitive values are rejected. Nonfinite JavaScript numbers become null.
+
+## Declared properties by class
+
+Each row lists fields introduced by that class; also include its ancestors' fields.
+
+| Class | Base | Own public properties |
+| --- | --- | --- |
+| Control | — | `name`, `theme`, `style`, `aria` |
+| Container | Control | — |
+| Form | Container | `inheritedNames`, `spinner` |
+| Text | Control | `text`, `typography`, `font`, `lists` |
+| Field | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
+| Button | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
+| Value | Field | — |
+| Input | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters` |
+| Row | Container | — |
+| Col | Container | `width` |
+| Table | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
+| TableHeader | Container | — |
+| TableRow | Container | `rowSpan`, `url` |
+| TableCol | Control | `width`, `colSpan`, `resize` |
+| TableCell | Container | `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
+| TableDivider | Control | — |
+| Image | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
+| Markdown | Control | `text` |
+| FormSpinner | Control | `status`, `variant` |
+| Checkbox | Field | `indeterminate` |
+| Radio | Field | `options`, `selectedIndex` |
+| RadioOption | Control | `value`, `label`, `enabled` |
+| Switch | Field | `width` |
+| Range | Field | `min`, `max`, `steps`, `bubble`, `ticks` |
+| InputGroup | Container | — |
+| Select | Field | `options` |
+| Chip | Field | `icon`, `button`, `active` |
+| ComboBox | Field | `options`, `multi` |
+| Accordion | Container | `small`, `gap`, `multi`, `url` |
+| AccordionItem | Control | `opened`, `summary`, `body`, `value` |
+| Alert | Control | `message`, `closeButton` |
+| Avatar | Control | `size`, `content`, `status` |
+| Badge | Control | `text` |
+| Breadcrumb | Container | `divider` |
+| BreadcrumbItem | Control | `url`, `text` |
+| Toolbar | Container | — |
+| Card | Control | `image`, `translucent`, `imageLocation`, `horizontal`, `header`, `footer`, `body`, `title`, `subTitle`, `text`, `buttons` |
+| CardGroup | Container | — |
+| Dialog | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
+| ListGroup | Container | `activeIndex`, `flush`, `numbered`, `horizontal` |
+| Menu | Container | `label`, `dark`, `translucent` |
+| MenuItem | Container | `variant`, `url`, `label`, `icon`, `description` |
+| Nav | Container | `alignment`, `overflow` |
+| NavItem | Control | `active`, `content`, `keepVisible` |
+| NavBar | Container | `brand` |
+| NavBarItem | NavItem | `dark`, `translucent`, `placement` |
+| Progress | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
+| Tab | Container | `active`, `variant`, `vertical` |
+| TabItem | Control | `label`, `content` |
+| Toast | Control | `header`, `body`, `translucent`, `instant`, `position` |
+| ToastStack | Container | — |
+
+`style` is presentation data; `aria` can contain `label` and `description`.
+They are ordinary maps. Themes are `Default`, `Primary`, `Success`, `Danger`,
+`Warning`, `Info` and `Secondary`. Values retain their JSON representation.
+
+## Collections and rich content
+
+`add(control)` accepts a Control and returns the container. The client validates
+the detailed structure, for example which table parts belong under which node.
+
+| Classes | Wire collection |
+| --- | --- |
+| Container, Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
+| Accordion, Breadcrumb, Toolbar, ListGroup, Menu, Nav, NavBar, Tab | `items` |
+| CardGroup | `cards` |
+| MenuItem | `subItems` |
+| ToastStack | `toasts` |
+
+These collections cannot be replaced through `configure` or `setOption`.
+Control-valued fields include Card header/body/footer/buttons, Dialog body/footer,
+TabItem content, AccordionItem summary/body and Button caption. Values may also
+be maps or text where supported by the renderer. No HTML or CSS class is generated
+by the server-side builders.
+
+```lango
+heading = new ui/Text()
+heading.text = "Order"
+card = new ui/Card("order")
+card.header = heading
+card.buttons = [save]
+copy = card.clone("copy")
+wire = copy.toMap()
+```
+
+Names are logical UI addresses, independent of DOM ids. Slashes address nested
+form scopes. Client-generated ids link buttons, tabs and other related elements.
+
+## Variants and field content
+
+Use `variant` for descriptions that informally call an option "type":
+
+| Class | Variant examples |
 | --- | --- |
 | Button | `styled`, `solid`, `outline`, `subtle`, `text` |
 | FormSpinner | `border`, `rotate` |
@@ -41,167 +174,29 @@ coerce field values or apply browser validation.
 | MenuItem | `header`, `divider` |
 | Tab | `default`, `pills`, `listGroup` |
 
-For an OTP input, `characters` describes `numeric`, `alpha` or `alphanumeric`
-input, while `variant` remains `OTP`. These are definition fields; the renderer
-interprets the options it supports. The builder forwards additional options.
+For OTP, `characters` specifies `numeric`, `alpha` or `alphanumeric`. Date inputs
+use min/max, range value, multiMonth, firstWeekDay, button, inline and format.
+Change debouncing, date picking, file handling and password strength are client
+work. Checkbox values may be true, false or null; indeterminate presentation is
+also available. InputGroup holds adjacent controls such as an input and button.
 
-`name`, `type`, `controls` and `inheritedNames` are structural fields. Set names
-through the constructor or public `name` property and inherited names through
-the Form constructor/property. Populate a collection through `add(control)`.
-Its own list field is also reserved against replacement through `setOption` or
-`configure`. Each item passed to `add` must be a Control instance. It returns
-the container, allowing repeated `add` calls.
+Radio options accept RadioOption instances or value/label maps. Select uses
+value/label maps. ComboBox uses value/control maps; a null option value represents
+a non-selectable group. With `multi = true`, its selected value is an array.
+Selections with action URLs and navigation behavior are interpreted by the client.
 
-`toJSON()` returns a definition snapshot. Native `JSON.stringify(control)`
-invokes it automatically. `clone(name = null)` keeps the concrete class and
-copies options, children and controls in nested option slots independently.
-Null preserves the original name. Names inside a cloned subtree are retained.
-Other custom objects follow their JSON representation when cloned.
+Table uses TableCol metadata, TableHeader/TableRow/TableCell and TableDivider.
+Border settings can be a map with color and width, together with border flags.
+Responsive layout uses Col width in the twelve-column grid. Image uses URL or
+base64 content and mimeType. Text carries typography/font/list metadata; Markdown
+carries Markdown text. These properties define content without rendering it.
 
-Cycles through containers or control-valued slots fail with
-`UI definition contains a cycle` during serialization or cloning. Cyclic option
-maps also fail cloning. A shared child in separate acyclic branches is allowed;
-cloning copies each branch independently. Traversal guards are cleared on failure
-so correcting a definition allows it to be reused.
+## Commands and deferred controls
 
-## Layout and tables
+`showDialog`, `showToast`, `set` and other control-bearing commands use the same
+map conversion as normal views. `showAlert` accepts an options map containing
+message, theme, placement and close-button settings. Progress, tab selection,
+timers and longpoll commands retain their existing APIs.
 
-| Classes | Child field | Options and content |
-| --- | --- | --- |
-| Control | — | Base definition; common appearance and metadata options |
-| Container, Row, Col | `controls` | Layout children; Col may specify `width` in the twelve-column grid |
-| Form | `controls` | Value submission boundary, `inheritedNames`, `spinner` |
-| Table | `controls` | TableCol metadata, headers, rows and dividers; `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, border options |
-| TableHeader | `controls` | Header rows |
-| TableRow | `controls` | Cells; row click `url` and `rowSpan` metadata |
-| TableCell | `controls` | Rich cell content; `colSpan`, alignment and click `url` |
-| TableCol | — | Column `width`, `colSpan`, `resize` |
-| TableDivider | — | Row divider metadata |
-
-Table parts remain explicit controls in the `controls` tree. Collection entries
-are Control instances; the renderer validates the relevant table structure.
-Border settings can be represented as a map with `color` and `width`, along
-with the desired border flags.
-
-```lango
-headerText = new ui/Text()
-headerText.configure({
-    text: "Name"
-    typography: "strong"
-})
-headerCell = new ui/TableCell()
-headerCell.add(headerText)
-headerRow = new ui/TableRow()
-headerRow.add(headerCell)
-header = new ui/TableHeader()
-header.add(headerRow)
-table = new ui/Table("people")
-table.add(header)
-```
-
-## Fields
-
-`Field` extends Control. `Input`, `Value`, `Button`, `Checkbox`, `Radio`,
-`Switch`, `Range`, `Select`, `Chip` and `ComboBox` extend Field. Shared option
-names include `value`, `label`, `theme`, `description`, `disabled`, `readonly`,
-`size`, `disableAutoComplete` and `required`. Accessibility metadata can use an
-`aria` map with `label` and `description`; floating-label presentation remains
-a renderer option.
-
-| Classes | Options and content |
-| --- | --- |
-| Value | Invisible value carrier |
-| Input | `variant`, `width`, `maxLength`, `lines`, `placeholder`, change `url`, `icon` |
-| Checkbox | Boolean/null `value` and `indeterminate` |
-| Radio | `options`, `selectedIndex`, `value` |
-| RadioOption | `value`, `label`, `theme`, `enabled` |
-| Switch | Boolean `value`, `width` |
-| Range | `value`, `min`, `max`, `steps`, `bubble`, value/label `ticks` |
-| Select | Value/label `options` |
-| Button | `url`, `caption` (text or a control), `variant`, `border`, logical target `tag`, `dismiss` |
-| Chip | `icon`, `button`, `active` |
-| ComboBox | Value/control `options`, `value`, `multi` |
-| FormSpinner | `status`, `variant` |
-
-`InputGroup` is a Container with a `controls` array for adjacent inputs and
-buttons. Date input options can include `min`, `max`, range `value`, `multiMonth`,
-`firstWeekDay`, `button`, `inline` and `format`. OTP options include `length`
-and `characters`. Client-side change debouncing, date picking, file transfer
-and password strength handling are renderer/client work.
-
-Radio options may be RadioOption instances or ordinary value/label maps.
-Select options use value/label maps. ComboBox options use value/control maps;
-a null value describes a non-selectable group, and `multi` allows an array
-value. Application navigation/action metadata can include a `url`.
-
-```lango
-label = new ui/Text()
-label.configure({
-    text: "Product group"
-})
-product = new ui/Card()
-product.configure({
-    title: "Example product"
-})
-options = []
-options.add({
-    value: null
-    control: label
-})
-options.add({
-    value: 42
-    control: product
-})
-picker = new ui/ComboBox("product")
-picker.configure({
-    options: options
-    multi: true
-    value: [42]
-})
-```
-
-## Content and collections
-
-| Classes | Child field | Options and content |
-| --- | --- | --- |
-| Text | — | `text`, typography, font and list metadata |
-| Markdown | — | Markdown `text` |
-| Image | — | URL or base64 content, `mimeType`, `fluid`, `caption` |
-| Accordion | `items` | AccordionItem entries; `small`, `gap`, `multi`, toggle `url` |
-| AccordionItem | — | `opened`, `summary`, `body`, `theme`, `value` |
-| Alert | — | `theme`, `message`, `closeButton` |
-| Avatar | — | `size`, `content`, `status` |
-| Badge | — | `theme`, `text` |
-| Breadcrumb | `items` | BreadcrumbItem entries, `divider` |
-| BreadcrumbItem | — | `url`, `text` |
-| Toolbar | `items` | Buttons or other controls |
-| Card | — | `image`, `theme`, `translucent`, `imageLocation`, `horizontal`, `header`, `footer`, `body`, `title`, `subTitle`, `text`, `buttons` |
-| CardGroup | `cards` | Card entries |
-| Dialog | — | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
-| ListGroup | `items` | Content controls; `activeIndex`, `flush`, `numbered`, `horizontal` |
-| Menu | `items` | MenuItem entries; `label`, `theme`, `dark`, `translucent` |
-| MenuItem | `subItems` | Nested MenuItem entries; `variant`, `url`, `label`, `theme`, `icon`, `description` |
-| Nav | `items` | NavItem entries; `alignment`, `overflow` |
-| NavItem | — | `active`, `content`, `keepVisible` |
-| NavBar | `items` | NavBarItem entries; `brand` |
-| NavBarItem | — | NavItem options plus theme and placement metadata |
-| Progress | — | `min`, `max`, `value`, `width`, `theme`, `striped`, `animatedStripe` |
-| Tab | `items` | TabItem entries; `active`, `variant`, `vertical` |
-| TabItem | — | `label`, logical `name`, `content` |
-| Toast | — | `theme`, `header`, `body`, `translucent`, `instant`, `position` |
-| ToastStack | `toasts` | Toast entries |
-
-Named controls and item names remain logical addresses. DOM references for
-buttons, tabs and related controls are assigned by the client. Theme names from
-the design are `Default`, `Primary`, `Success`, `Danger`, `Warning`, `Info` and
-`Secondary`; they are passed as ordinary option values.
-
-Control-valued slots such as Card `body`, TabItem `content`, AccordionItem
-`summary` and Dialog `footer` accept control objects. `showDialog`, `showToast`
-and the other command functions serialize those definitions through the same
-snapshot mechanism as normal views. Dynamic `showAlert` uses its options map
-with `message`, `theme`, placement and close-button settings.
-
-Carousel, Drawer, Pagination, Placeholder, Popover, ScrollSpy, Stepper and
-Tooltip remain outside this catalog. The unresolved editable-Chip behavior is
-also separate work.
+Carousel, Drawer, Pagination, Placeholder, Popover, ScrollSpy, Stepper and Tooltip
+remain outside this catalog. Editable-Chip behavior is also deferred.

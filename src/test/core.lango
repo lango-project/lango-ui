@@ -1,6 +1,70 @@
 import js "@lango-project/lango-ui" as ui
 import js "node:assert/strict" as check
 import js global JSON
+import js global Object
+
+test "button properties are explicit and JSON conversion produces text only on request"
+    button = new ui/Button("save")
+    assert is_kindof(button, ui.Control)
+    assert !is_kindof(button, ui.Field)
+    button.caption = ""
+    button.icon = "save"
+    button.border = "pill"
+    button.tag = "details"
+    button.dismiss = true
+    button.disabled = false
+    button.url = "/save"
+    button.theme = "Primary"
+    wire = button.toMap()
+    assert is_object(wire)
+    assert wire.caption == ""
+    assert wire.icon == "save"
+    assert wire.border == "pill"
+    assert wire.tag == "details"
+    assert wire.dismiss == true
+    assert wire.disabled == false
+    assert wire.theme == "Primary"
+    assert !Object/hasOwn(wire, "variant")
+    assert !Object/hasOwn(wire, "value")
+    assert !Object/hasOwn(button, "required")
+    text = button.toJSON()
+    assert is_string(text)
+    check/deepStrictEqual(from_json(text), wire)
+    button.setOption("caption", "Save")
+    assert button.caption == "Save"
+    wire.caption = "Independent"
+    assert button.caption == "Save"
+
+test "direct fields clone nested controls as instances and maps as independent data"
+    card = new ui/Card()
+    title = new ui/Text("title")
+    title.text = "Before"
+    card.header = title
+    input = new ui/Input("amount")
+    input.value = 0
+    input.required = false
+    card.body = input
+    copy = card.clone()
+    assert is_kindof(copy.header, ui.Text)
+    assert is_kindof(copy.body, ui.Input)
+    title.text = "After"
+    assert copy.header.text == "Before"
+    wire = copy.toMap()
+    assert wire.header.text == "Before"
+    assert wire.body.value == 0
+    assert wire.body.required == false
+    assert !Object/hasOwn(wire.header, "toJSON")
+
+test "unknown properties fail configuration and cannot leak into the wire definition"
+    button = new ui/Button()
+    for ["capiton", "value", "required", "_type"] as name
+        action = ()
+            capture button
+            capture name
+            button.setOption(name, "invalid")
+        expectFailure(action)
+    button.unrelated = "ignored"
+    assert !Object/hasOwn(button.toMap(), "unrelated")
 
 test "control builders serialize renderer-independent definitions"
     form = new ui/Form("order", ["customerId"])
@@ -9,7 +73,7 @@ test "control builders serialize renderer-independent definitions"
     button = new ui/Button("save")
     button.setOption("caption", "Save").setOption("url", "/save")
     assert form.add(input).add(button) == form
-    result = from_json(JSON/stringify(form))
+    result = from_json(form.toJSON())
     assert result.type == "Form"
     assert result.name == "order"
     check/deepStrictEqual(result.inheritedNames, ["customerId"])
@@ -20,7 +84,7 @@ test "control builders serialize renderer-independent definitions"
 
 test "unnamed controls and arbitrary JSON values are supported"
     text = new ui/Text()
-    assert text.toJSON().name == null
+    assert text.toMap().name == null
     data = {
         decimal: "12.345"
         date: "2026-11-10"
@@ -28,7 +92,7 @@ test "unnamed controls and arbitrary JSON values are supported"
     }
     control = new ui/Value("state")
     control.setOption("value", data)
-    check/deepStrictEqual(control.toJSON().value, data)
+    check/deepStrictEqual(control.toMap().value, data)
 
 test "cloning retains classes and independently copies controls and options"
     form = new ui/Form("original", ["parent"])
@@ -44,9 +108,9 @@ test "cloning retains classes and independently copies controls and options"
     copy.inheritedNames.add("another")
     copy.add(new ui/Text("note"))
     button.setOption("caption", "Changed")
-    cloned = copy.toJSON()
+    cloned = copy.toMap()
     assert cloned.controls[0].caption == "Save"
-    originalForm = form.toJSON()
+    originalForm = form.toMap()
     assert originalForm.controls.length == 1
     assert form.inheritedNames.length == 1
     original = button.clone()
@@ -68,7 +132,7 @@ test "invalid structural options and malformed names fail explicitly"
         expectFailure(action)
     action = ()
         form = new ui/Form("form", ["same", "same"])
-        return form.toJSON()
+        return form.toMap()
     expectFailure(action)
 
 test "values merge with last write winning and always follow structural commands"

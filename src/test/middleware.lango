@@ -14,7 +14,8 @@ test "middleware passes raw input and returns a view with commands"
         return new ui/Text("greeting")
     return chain ui/processHandlers(handler, "/greet", input)
       then(result)
-        assert result.view.toJSON().type == "Text"
+        assert result.view.type == "Text"
+        assert is_object(result.view)
         assert result.cmds[0].type == "values"
         assert result.cmds[0].values.greeting == "Ada"
         return null

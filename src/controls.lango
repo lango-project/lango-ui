@@ -7,15 +7,18 @@ import "./snapshot"
     targetName(name)
 
 global cloning = new WeakSet()
-global serializing = new WeakSet()
 
 export class Control(name = null)
     properties
         name
+        theme
+        style
+        aria
     methods
         setOption(name, value)
         configure(options)
         clone(name = null)
+        toMap()
         toJSON()
 
 export class Container(name = null) : Control
@@ -23,69 +26,386 @@ export class Container(name = null) : Control
         setOption(name, value)
         add(control)
         clone(name = null)
-        toJSON()
+        toMap()
 
 export class Form(name = null, inheritedNames = null) : Container
     properties
         inheritedNames
+        spinner
     methods
-        clone(name = null)
-        toJSON()
+        toMap()
 
 export class Text(name = null) : Control
+    properties
+        text
+        typography
+        font
+        lists
+    methods
+        toMap()
+
 export class Field(name = null) : Control
-export class Button(name = null) : Field
+    properties
+        value
+        label
+        description
+        disabled
+        readonly
+        size
+        disableAutoComplete
+        required
+    methods
+        toMap()
+
+export class Button(name = null) : Control
+    properties
+        variant
+        icon
+        caption
+        url
+        border
+        tag
+        dismiss
+        disabled
+        size
+    methods
+        toMap()
+
 export class Value(name = null) : Field
+
 export class Input(name = null) : Field
+    properties
+        variant
+        width
+        maxLength
+        lines
+        placeholder
+        url
+        icon
+        min
+        max
+        multiMonth
+        firstWeekDay
+        button
+        inline
+        format
+        length
+        characters
+    methods
+        toMap()
 
 export class Row(name = null) : Container
+
 export class Col(name = null) : Container
+    properties
+        width
+    methods
+        toMap()
+
 export class Table(name = null) : Container
+    properties
+        stripedRows
+        stripedColumns
+        hoverableRows
+        small
+        caption
+        border
+    methods
+        toMap()
+
 export class TableHeader(name = null) : Container
+
 export class TableRow(name = null) : Container
+    properties
+        rowSpan
+        url
+    methods
+        toMap()
+
 export class TableCol(name = null) : Control
+    properties
+        width
+        colSpan
+        resize
+    methods
+        toMap()
+
 export class TableCell(name = null) : Container
+    properties
+        colSpan
+        verticalAlignment
+        horizontalAlignment
+        url
+    methods
+        toMap()
+
 export class TableDivider(name = null) : Control
+
 export class Image(name = null) : Control
+    properties
+        content
+        url
+        mimeType
+        fluid
+        caption
+    methods
+        toMap()
+
 export class Markdown(name = null) : Control
+    properties
+        text
+    methods
+        toMap()
+
 export class FormSpinner(name = null) : Control
+    properties
+        status
+        variant
+    methods
+        toMap()
+
 export class Checkbox(name = null) : Field
+    properties
+        indeterminate
+    methods
+        toMap()
+
 export class Radio(name = null) : Field
+    properties
+        options
+        selectedIndex
+    methods
+        toMap()
+
 export class RadioOption(name = null) : Control
+    properties
+        value
+        label
+        enabled
+    methods
+        toMap()
+
 export class Switch(name = null) : Field
+    properties
+        width
+    methods
+        toMap()
+
 export class Range(name = null) : Field
+    properties
+        min
+        max
+        steps
+        bubble
+        ticks
+    methods
+        toMap()
+
 export class InputGroup(name = null) : Container
+
 export class Select(name = null) : Field
+    properties
+        options
+    methods
+        toMap()
+
 export class Chip(name = null) : Field
+    properties
+        icon
+        button
+        active
+    methods
+        toMap()
+
 export class ComboBox(name = null) : Field
+    properties
+        options
+        multi
+    methods
+        toMap()
+
 export class Accordion(name = null) : Container
+    properties
+        small
+        gap
+        multi
+        url
+    methods
+        toMap()
+
 export class AccordionItem(name = null) : Control
+    properties
+        opened
+        summary
+        body
+        value
+    methods
+        toMap()
+
 export class Alert(name = null) : Control
+    properties
+        message
+        closeButton
+    methods
+        toMap()
+
 export class Avatar(name = null) : Control
+    properties
+        size
+        content
+        status
+    methods
+        toMap()
+
 export class Badge(name = null) : Control
+    properties
+        text
+    methods
+        toMap()
+
 export class Breadcrumb(name = null) : Container
+    properties
+        divider
+    methods
+        toMap()
+
 export class BreadcrumbItem(name = null) : Control
+    properties
+        url
+        text
+    methods
+        toMap()
+
 export class Toolbar(name = null) : Container
+
 export class Card(name = null) : Control
+    properties
+        image
+        translucent
+        imageLocation
+        horizontal
+        header
+        footer
+        body
+        title
+        subTitle
+        text
+        buttons
+    methods
+        toMap()
+
 export class CardGroup(name = null) : Container
+
 export class Dialog(name = null) : Control
+    properties
+        closeUrl
+        title
+        body
+        footer
+        dark
+        scrollable
+        size
+        blur
+    methods
+        toMap()
+
 export class ListGroup(name = null) : Container
+    properties
+        activeIndex
+        flush
+        numbered
+        horizontal
+    methods
+        toMap()
+
 export class Menu(name = null) : Container
+    properties
+        label
+        dark
+        translucent
+    methods
+        toMap()
+
 export class MenuItem(name = null) : Container
+    properties
+        variant
+        url
+        label
+        icon
+        description
+    methods
+        toMap()
+
 export class Nav(name = null) : Container
+    properties
+        alignment
+        overflow
+    methods
+        toMap()
+
 export class NavItem(name = null) : Control
+    properties
+        active
+        content
+        keepVisible
+    methods
+        toMap()
+
 export class NavBar(name = null) : Container
+    properties
+        brand
+    methods
+        toMap()
+
 export class NavBarItem(name = null) : NavItem
+    properties
+        dark
+        translucent
+        placement
+    methods
+        toMap()
+
 export class Progress(name = null) : Control
+    properties
+        min
+        max
+        value
+        width
+        striped
+        animatedStripe
+    methods
+        toMap()
+
 export class Tab(name = null) : Container
+    properties
+        active
+        variant
+        vertical
+    methods
+        toMap()
+
 export class TabItem(name = null) : Control
+    properties
+        label
+        content
+    methods
+        toMap()
+
 export class Toast(name = null) : Control
+    properties
+        header
+        body
+        translucent
+        instant
+        position
+    methods
+        toMap()
+
 export class ToastStack(name = null) : Container
 
 Control(name = null)
     @name = controlName(name)
     _type = "Control"
-    @options = {}
 
 Control:setOption(name, value)
     if !is_string(name) or name == ""
@@ -100,7 +420,9 @@ Control:setOption(name, value)
       case "prototype"
           throw "Reserved UI option: ${name}"
       else
-          @options[name] = value
+          if name.startsWith("_") or !Object/hasOwn(@this, name)
+              throw "Unknown ${_type} property: ${name}"
+          @this[name] = value
     return @this
 
 Control:configure(options)
@@ -116,23 +438,30 @@ Control:clone(name = null)
     try
         if name == null
             name = @name
-        result = Reflect/construct(@this.constructor, [name])
-        for @options as key: value
-            result.setOption(key, cloneOption(value))
+        result = Reflect/construct(@this.constructor, [controlName(name)])
+        for Object/keys(@this) as key
+            if key != "name" and !key.startsWith("_")
+                result[key] = cloneOption(@this[key])
         return result
     finally
         cloning.delete(@this)
 
+Control:toMap()
+    map = {
+        type: _type
+    }
+    if @name != null
+        map.name = controlName(@name)
+    if @theme != null
+        map.theme = snapshot(@theme)
+    if @style != null
+        map.style = snapshot(@style)
+    if @aria != null
+        map.aria = snapshot(@aria)
+    return map
+
 Control:toJSON()
-    global serializing
-    enter(serializing, @this)
-    try
-        result = snapshot(@options)
-        result.type = _type
-        result.name = controlName(@name)
-        return result
-    finally
-        serializing.delete(@this)
+    return to_json(toMap())
 
 Container(name = null)
     super(name)
@@ -164,56 +493,98 @@ Container:clone(name = null)
     finally
         cloning.delete(@this)
 
-Container:toJSON()
-    global serializing
-    result = super.toJSON()
-    enter(serializing, @this)
-    try
-        children = []
-        for @controls as control
-            children.add(control.toJSON())
-        field = _childrenField
-        result[field] = children
-        return result
-    finally
-        serializing.delete(@this)
+Container:toMap()
+    map = super.toMap()
+    map[_childrenField] = snapshot(@controls)
+    return map
 
 Form(name = null, inheritedNames = null)
     super(name)
     _type = "Form"
     @inheritedNames = inheritedNames
 
-Form:clone(name = null)
-    result = super.clone(name)
-    result.inheritedNames = snapshot(@inheritedNames)
-    return result
-
-Form:toJSON()
-    names = @inheritedNames
-    if names != null
-        if not is_array(names)
+Form:toMap()
+    if @inheritedNames != null
+        if not is_array(@inheritedNames)
             throw "Form inheritedNames must be an array or null"
         seen = []
-        for names as name
+        for @inheritedNames as name
             targetName(name)
             if seen.includes(name)
                 throw "Duplicate inherited name: ${name}"
             seen.add(name)
-    result = super.toJSON()
-    result.inheritedNames = snapshot(names)
-    return result
+    map = super.toMap()
+    if @inheritedNames != null
+        map.inheritedNames = snapshot(@inheritedNames)
+    if @spinner != null
+        map.spinner = snapshot(@spinner)
+    return map
 
 Text(name = null)
     super(name)
     _type = "Text"
 
+Text:toMap()
+    map = super.toMap()
+    if @text != null
+        map.text = snapshot(@text)
+    if @typography != null
+        map.typography = snapshot(@typography)
+    if @font != null
+        map.font = snapshot(@font)
+    if @lists != null
+        map.lists = snapshot(@lists)
+    return map
+
 Field(name = null)
     super(name)
     _type = "Field"
 
+Field:toMap()
+    map = super.toMap()
+    if @value != null
+        map.value = snapshot(@value)
+    if @label != null
+        map.label = snapshot(@label)
+    if @description != null
+        map.description = snapshot(@description)
+    if @disabled != null
+        map.disabled = snapshot(@disabled)
+    if @readonly != null
+        map.readonly = snapshot(@readonly)
+    if @size != null
+        map.size = snapshot(@size)
+    if @disableAutoComplete != null
+        map.disableAutoComplete = snapshot(@disableAutoComplete)
+    if @required != null
+        map.required = snapshot(@required)
+    return map
+
 Button(name = null)
     super(name)
     _type = "Button"
+
+Button:toMap()
+    map = super.toMap()
+    if @variant != null
+        map.variant = snapshot(@variant)
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @caption != null
+        map.caption = snapshot(@caption)
+    if @url != null
+        map.url = snapshot(@url)
+    if @border != null
+        map.border = snapshot(@border)
+    if @tag != null
+        map.tag = snapshot(@tag)
+    if @dismiss != null
+        map.dismiss = snapshot(@dismiss)
+    if @disabled != null
+        map.disabled = snapshot(@disabled)
+    if @size != null
+        map.size = snapshot(@size)
+    return map
 
 Value(name = null)
     super(name)
@@ -222,6 +593,599 @@ Value(name = null)
 Input(name = null)
     super(name)
     _type = "Input"
+
+Input:toMap()
+    map = super.toMap()
+    if @variant != null
+        map.variant = snapshot(@variant)
+    if @width != null
+        map.width = snapshot(@width)
+    if @maxLength != null
+        map.maxLength = snapshot(@maxLength)
+    if @lines != null
+        map.lines = snapshot(@lines)
+    if @placeholder != null
+        map.placeholder = snapshot(@placeholder)
+    if @url != null
+        map.url = snapshot(@url)
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @min != null
+        map.min = snapshot(@min)
+    if @max != null
+        map.max = snapshot(@max)
+    if @multiMonth != null
+        map.multiMonth = snapshot(@multiMonth)
+    if @firstWeekDay != null
+        map.firstWeekDay = snapshot(@firstWeekDay)
+    if @button != null
+        map.button = snapshot(@button)
+    if @inline != null
+        map.inline = snapshot(@inline)
+    if @format != null
+        map.format = snapshot(@format)
+    if @length != null
+        map.length = snapshot(@length)
+    if @characters != null
+        map.characters = snapshot(@characters)
+    return map
+
+Row(name = null)
+    super(name)
+    _type = "Row"
+
+Col(name = null)
+    super(name)
+    _type = "Col"
+
+Col:toMap()
+    map = super.toMap()
+    if @width != null
+        map.width = snapshot(@width)
+    return map
+
+Table(name = null)
+    super(name)
+    _type = "Table"
+
+Table:toMap()
+    map = super.toMap()
+    if @stripedRows != null
+        map.stripedRows = snapshot(@stripedRows)
+    if @stripedColumns != null
+        map.stripedColumns = snapshot(@stripedColumns)
+    if @hoverableRows != null
+        map.hoverableRows = snapshot(@hoverableRows)
+    if @small != null
+        map.small = snapshot(@small)
+    if @caption != null
+        map.caption = snapshot(@caption)
+    if @border != null
+        map.border = snapshot(@border)
+    return map
+
+TableHeader(name = null)
+    super(name)
+    _type = "TableHeader"
+
+TableRow(name = null)
+    super(name)
+    _type = "TableRow"
+
+TableRow:toMap()
+    map = super.toMap()
+    if @rowSpan != null
+        map.rowSpan = snapshot(@rowSpan)
+    if @url != null
+        map.url = snapshot(@url)
+    return map
+
+TableCol(name = null)
+    super(name)
+    _type = "TableCol"
+
+TableCol:toMap()
+    map = super.toMap()
+    if @width != null
+        map.width = snapshot(@width)
+    if @colSpan != null
+        map.colSpan = snapshot(@colSpan)
+    if @resize != null
+        map.resize = snapshot(@resize)
+    return map
+
+TableCell(name = null)
+    super(name)
+    _type = "TableCell"
+
+TableCell:toMap()
+    map = super.toMap()
+    if @colSpan != null
+        map.colSpan = snapshot(@colSpan)
+    if @verticalAlignment != null
+        map.verticalAlignment = snapshot(@verticalAlignment)
+    if @horizontalAlignment != null
+        map.horizontalAlignment = snapshot(@horizontalAlignment)
+    if @url != null
+        map.url = snapshot(@url)
+    return map
+
+TableDivider(name = null)
+    super(name)
+    _type = "TableDivider"
+
+Image(name = null)
+    super(name)
+    _type = "Image"
+
+Image:toMap()
+    map = super.toMap()
+    if @content != null
+        map.content = snapshot(@content)
+    if @url != null
+        map.url = snapshot(@url)
+    if @mimeType != null
+        map.mimeType = snapshot(@mimeType)
+    if @fluid != null
+        map.fluid = snapshot(@fluid)
+    if @caption != null
+        map.caption = snapshot(@caption)
+    return map
+
+Markdown(name = null)
+    super(name)
+    _type = "Markdown"
+
+Markdown:toMap()
+    map = super.toMap()
+    if @text != null
+        map.text = snapshot(@text)
+    return map
+
+FormSpinner(name = null)
+    super(name)
+    _type = "FormSpinner"
+
+FormSpinner:toMap()
+    map = super.toMap()
+    if @status != null
+        map.status = snapshot(@status)
+    if @variant != null
+        map.variant = snapshot(@variant)
+    return map
+
+Checkbox(name = null)
+    super(name)
+    _type = "Checkbox"
+
+Checkbox:toMap()
+    map = super.toMap()
+    if @indeterminate != null
+        map.indeterminate = snapshot(@indeterminate)
+    return map
+
+Radio(name = null)
+    super(name)
+    _type = "Radio"
+
+Radio:toMap()
+    map = super.toMap()
+    if @options != null
+        map.options = snapshot(@options)
+    if @selectedIndex != null
+        map.selectedIndex = snapshot(@selectedIndex)
+    return map
+
+RadioOption(name = null)
+    super(name)
+    _type = "RadioOption"
+
+RadioOption:toMap()
+    map = super.toMap()
+    if @value != null
+        map.value = snapshot(@value)
+    if @label != null
+        map.label = snapshot(@label)
+    if @enabled != null
+        map.enabled = snapshot(@enabled)
+    return map
+
+Switch(name = null)
+    super(name)
+    _type = "Switch"
+
+Switch:toMap()
+    map = super.toMap()
+    if @width != null
+        map.width = snapshot(@width)
+    return map
+
+Range(name = null)
+    super(name)
+    _type = "Range"
+
+Range:toMap()
+    map = super.toMap()
+    if @min != null
+        map.min = snapshot(@min)
+    if @max != null
+        map.max = snapshot(@max)
+    if @steps != null
+        map.steps = snapshot(@steps)
+    if @bubble != null
+        map.bubble = snapshot(@bubble)
+    if @ticks != null
+        map.ticks = snapshot(@ticks)
+    return map
+
+InputGroup(name = null)
+    super(name)
+    _type = "InputGroup"
+
+Select(name = null)
+    super(name)
+    _type = "Select"
+
+Select:toMap()
+    map = super.toMap()
+    if @options != null
+        map.options = snapshot(@options)
+    return map
+
+Chip(name = null)
+    super(name)
+    _type = "Chip"
+
+Chip:toMap()
+    map = super.toMap()
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @button != null
+        map.button = snapshot(@button)
+    if @active != null
+        map.active = snapshot(@active)
+    return map
+
+ComboBox(name = null)
+    super(name)
+    _type = "ComboBox"
+
+ComboBox:toMap()
+    map = super.toMap()
+    if @options != null
+        map.options = snapshot(@options)
+    if @multi != null
+        map.multi = snapshot(@multi)
+    return map
+
+Accordion(name = null)
+    super(name)
+    _type = "Accordion"
+    _childrenField = "items"
+
+Accordion:toMap()
+    map = super.toMap()
+    if @small != null
+        map.small = snapshot(@small)
+    if @gap != null
+        map.gap = snapshot(@gap)
+    if @multi != null
+        map.multi = snapshot(@multi)
+    if @url != null
+        map.url = snapshot(@url)
+    return map
+
+AccordionItem(name = null)
+    super(name)
+    _type = "AccordionItem"
+
+AccordionItem:toMap()
+    map = super.toMap()
+    if @opened != null
+        map.opened = snapshot(@opened)
+    if @summary != null
+        map.summary = snapshot(@summary)
+    if @body != null
+        map.body = snapshot(@body)
+    if @value != null
+        map.value = snapshot(@value)
+    return map
+
+Alert(name = null)
+    super(name)
+    _type = "Alert"
+
+Alert:toMap()
+    map = super.toMap()
+    if @message != null
+        map.message = snapshot(@message)
+    if @closeButton != null
+        map.closeButton = snapshot(@closeButton)
+    return map
+
+Avatar(name = null)
+    super(name)
+    _type = "Avatar"
+
+Avatar:toMap()
+    map = super.toMap()
+    if @size != null
+        map.size = snapshot(@size)
+    if @content != null
+        map.content = snapshot(@content)
+    if @status != null
+        map.status = snapshot(@status)
+    return map
+
+Badge(name = null)
+    super(name)
+    _type = "Badge"
+
+Badge:toMap()
+    map = super.toMap()
+    if @text != null
+        map.text = snapshot(@text)
+    return map
+
+Breadcrumb(name = null)
+    super(name)
+    _type = "Breadcrumb"
+    _childrenField = "items"
+
+Breadcrumb:toMap()
+    map = super.toMap()
+    if @divider != null
+        map.divider = snapshot(@divider)
+    return map
+
+BreadcrumbItem(name = null)
+    super(name)
+    _type = "BreadcrumbItem"
+
+BreadcrumbItem:toMap()
+    map = super.toMap()
+    if @url != null
+        map.url = snapshot(@url)
+    if @text != null
+        map.text = snapshot(@text)
+    return map
+
+Toolbar(name = null)
+    super(name)
+    _type = "Toolbar"
+    _childrenField = "items"
+
+Card(name = null)
+    super(name)
+    _type = "Card"
+
+Card:toMap()
+    map = super.toMap()
+    if @image != null
+        map.image = snapshot(@image)
+    if @translucent != null
+        map.translucent = snapshot(@translucent)
+    if @imageLocation != null
+        map.imageLocation = snapshot(@imageLocation)
+    if @horizontal != null
+        map.horizontal = snapshot(@horizontal)
+    if @header != null
+        map.header = snapshot(@header)
+    if @footer != null
+        map.footer = snapshot(@footer)
+    if @body != null
+        map.body = snapshot(@body)
+    if @title != null
+        map.title = snapshot(@title)
+    if @subTitle != null
+        map.subTitle = snapshot(@subTitle)
+    if @text != null
+        map.text = snapshot(@text)
+    if @buttons != null
+        map.buttons = snapshot(@buttons)
+    return map
+
+CardGroup(name = null)
+    super(name)
+    _type = "CardGroup"
+    _childrenField = "cards"
+
+Dialog(name = null)
+    super(name)
+    _type = "Dialog"
+
+Dialog:toMap()
+    map = super.toMap()
+    if @closeUrl != null
+        map.closeUrl = snapshot(@closeUrl)
+    if @title != null
+        map.title = snapshot(@title)
+    if @body != null
+        map.body = snapshot(@body)
+    if @footer != null
+        map.footer = snapshot(@footer)
+    if @dark != null
+        map.dark = snapshot(@dark)
+    if @scrollable != null
+        map.scrollable = snapshot(@scrollable)
+    if @size != null
+        map.size = snapshot(@size)
+    if @blur != null
+        map.blur = snapshot(@blur)
+    return map
+
+ListGroup(name = null)
+    super(name)
+    _type = "ListGroup"
+    _childrenField = "items"
+
+ListGroup:toMap()
+    map = super.toMap()
+    if @activeIndex != null
+        map.activeIndex = snapshot(@activeIndex)
+    if @flush != null
+        map.flush = snapshot(@flush)
+    if @numbered != null
+        map.numbered = snapshot(@numbered)
+    if @horizontal != null
+        map.horizontal = snapshot(@horizontal)
+    return map
+
+Menu(name = null)
+    super(name)
+    _type = "Menu"
+    _childrenField = "items"
+
+Menu:toMap()
+    map = super.toMap()
+    if @label != null
+        map.label = snapshot(@label)
+    if @dark != null
+        map.dark = snapshot(@dark)
+    if @translucent != null
+        map.translucent = snapshot(@translucent)
+    return map
+
+MenuItem(name = null)
+    super(name)
+    _type = "MenuItem"
+    _childrenField = "subItems"
+
+MenuItem:toMap()
+    map = super.toMap()
+    if @variant != null
+        map.variant = snapshot(@variant)
+    if @url != null
+        map.url = snapshot(@url)
+    if @label != null
+        map.label = snapshot(@label)
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @description != null
+        map.description = snapshot(@description)
+    return map
+
+Nav(name = null)
+    super(name)
+    _type = "Nav"
+    _childrenField = "items"
+
+Nav:toMap()
+    map = super.toMap()
+    if @alignment != null
+        map.alignment = snapshot(@alignment)
+    if @overflow != null
+        map.overflow = snapshot(@overflow)
+    return map
+
+NavItem(name = null)
+    super(name)
+    _type = "NavItem"
+
+NavItem:toMap()
+    map = super.toMap()
+    if @active != null
+        map.active = snapshot(@active)
+    if @content != null
+        map.content = snapshot(@content)
+    if @keepVisible != null
+        map.keepVisible = snapshot(@keepVisible)
+    return map
+
+NavBar(name = null)
+    super(name)
+    _type = "NavBar"
+    _childrenField = "items"
+
+NavBar:toMap()
+    map = super.toMap()
+    if @brand != null
+        map.brand = snapshot(@brand)
+    return map
+
+NavBarItem(name = null)
+    super(name)
+    _type = "NavBarItem"
+
+NavBarItem:toMap()
+    map = super.toMap()
+    if @dark != null
+        map.dark = snapshot(@dark)
+    if @translucent != null
+        map.translucent = snapshot(@translucent)
+    if @placement != null
+        map.placement = snapshot(@placement)
+    return map
+
+Progress(name = null)
+    super(name)
+    _type = "Progress"
+
+Progress:toMap()
+    map = super.toMap()
+    if @min != null
+        map.min = snapshot(@min)
+    if @max != null
+        map.max = snapshot(@max)
+    if @value != null
+        map.value = snapshot(@value)
+    if @width != null
+        map.width = snapshot(@width)
+    if @striped != null
+        map.striped = snapshot(@striped)
+    if @animatedStripe != null
+        map.animatedStripe = snapshot(@animatedStripe)
+    return map
+
+Tab(name = null)
+    super(name)
+    _type = "Tab"
+    _childrenField = "items"
+
+Tab:toMap()
+    map = super.toMap()
+    if @active != null
+        map.active = snapshot(@active)
+    if @variant != null
+        map.variant = snapshot(@variant)
+    if @vertical != null
+        map.vertical = snapshot(@vertical)
+    return map
+
+TabItem(name = null)
+    super(name)
+    _type = "TabItem"
+
+TabItem:toMap()
+    map = super.toMap()
+    if @label != null
+        map.label = snapshot(@label)
+    if @content != null
+        map.content = snapshot(@content)
+    return map
+
+Toast(name = null)
+    super(name)
+    _type = "Toast"
+
+Toast:toMap()
+    map = super.toMap()
+    if @header != null
+        map.header = snapshot(@header)
+    if @body != null
+        map.body = snapshot(@body)
+    if @translucent != null
+        map.translucent = snapshot(@translucent)
+    if @instant != null
+        map.instant = snapshot(@instant)
+    if @position != null
+        map.position = snapshot(@position)
+    return map
+
+ToastStack(name = null)
+    super(name)
+    _type = "ToastStack"
+    _childrenField = "toasts"
 
 enter(active, value)
     if active.has(value)
@@ -235,7 +1199,7 @@ cloneOption(value)
         return value.clone()
     array = is_array(value)
     plain = false
-    if is_object(value) and !array
+    if is_object(value)
         prototype = Object/getPrototypeOf(value)
         plain = prototype == null or prototype == Object/getPrototypeOf({})
     if array or plain
@@ -253,186 +1217,3 @@ cloneOption(value)
         finally
             cloning.delete(value)
     return snapshot(value)
-
-Row(name = null)
-    super(name)
-    _type = "Row"
-
-Col(name = null)
-    super(name)
-    _type = "Col"
-
-Table(name = null)
-    super(name)
-    _type = "Table"
-
-TableHeader(name = null)
-    super(name)
-    _type = "TableHeader"
-
-TableRow(name = null)
-    super(name)
-    _type = "TableRow"
-
-TableCol(name = null)
-    super(name)
-    _type = "TableCol"
-
-TableCell(name = null)
-    super(name)
-    _type = "TableCell"
-
-TableDivider(name = null)
-    super(name)
-    _type = "TableDivider"
-
-Image(name = null)
-    super(name)
-    _type = "Image"
-
-Markdown(name = null)
-    super(name)
-    _type = "Markdown"
-
-FormSpinner(name = null)
-    super(name)
-    _type = "FormSpinner"
-
-Checkbox(name = null)
-    super(name)
-    _type = "Checkbox"
-
-Radio(name = null)
-    super(name)
-    _type = "Radio"
-
-RadioOption(name = null)
-    super(name)
-    _type = "RadioOption"
-
-Switch(name = null)
-    super(name)
-    _type = "Switch"
-
-Range(name = null)
-    super(name)
-    _type = "Range"
-
-InputGroup(name = null)
-    super(name)
-    _type = "InputGroup"
-
-Select(name = null)
-    super(name)
-    _type = "Select"
-
-Chip(name = null)
-    super(name)
-    _type = "Chip"
-
-ComboBox(name = null)
-    super(name)
-    _type = "ComboBox"
-
-Accordion(name = null)
-    super(name)
-    _type = "Accordion"
-    _childrenField = "items"
-
-AccordionItem(name = null)
-    super(name)
-    _type = "AccordionItem"
-
-Alert(name = null)
-    super(name)
-    _type = "Alert"
-
-Avatar(name = null)
-    super(name)
-    _type = "Avatar"
-
-Badge(name = null)
-    super(name)
-    _type = "Badge"
-
-Breadcrumb(name = null)
-    super(name)
-    _type = "Breadcrumb"
-    _childrenField = "items"
-
-BreadcrumbItem(name = null)
-    super(name)
-    _type = "BreadcrumbItem"
-
-Toolbar(name = null)
-    super(name)
-    _type = "Toolbar"
-    _childrenField = "items"
-
-Card(name = null)
-    super(name)
-    _type = "Card"
-
-CardGroup(name = null)
-    super(name)
-    _type = "CardGroup"
-    _childrenField = "cards"
-
-Dialog(name = null)
-    super(name)
-    _type = "Dialog"
-
-ListGroup(name = null)
-    super(name)
-    _type = "ListGroup"
-    _childrenField = "items"
-
-Menu(name = null)
-    super(name)
-    _type = "Menu"
-    _childrenField = "items"
-
-MenuItem(name = null)
-    super(name)
-    _type = "MenuItem"
-    _childrenField = "subItems"
-
-Nav(name = null)
-    super(name)
-    _type = "Nav"
-    _childrenField = "items"
-
-NavItem(name = null)
-    super(name)
-    _type = "NavItem"
-
-NavBar(name = null)
-    super(name)
-    _type = "NavBar"
-    _childrenField = "items"
-
-NavBarItem(name = null)
-    super(name)
-    _type = "NavBarItem"
-
-Progress(name = null)
-    super(name)
-    _type = "Progress"
-
-Tab(name = null)
-    super(name)
-    _type = "Tab"
-    _childrenField = "items"
-
-TabItem(name = null)
-    super(name)
-    _type = "TabItem"
-
-Toast(name = null)
-    super(name)
-    _type = "Toast"
-
-ToastStack(name = null)
-    super(name)
-    _type = "ToastStack"
-    _childrenField = "toasts"

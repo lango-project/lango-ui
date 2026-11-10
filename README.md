@@ -199,7 +199,7 @@ export save(input)
 save(input)
     form = new ui/Form("result")
     text = new ui/Text("greeting")
-    text.setOption("text", "Hello, ${input.name}")
+    text.text = "Hello, ${input.name}"
     form.add(text)
     ui/disable("save")
     ui/setValue("name", input.name)
@@ -214,20 +214,24 @@ All are exported from both the package root and
 - Constructors accept an optional name. Form also accepts `inheritedNames` as
   its second argument, an array of names whose values the client collects from
   the parent form.
-- `configure(options)` sets multiple fields from a map and returns the control.
-- `setOption(name, value)` adds renderer-independent definition fields and
-  returns the control. Structural fields (`type`, `name`, `controls`,
-  `inheritedNames`) use the dedicated constructor, property or method instead.
+- Controls expose their own declared public properties. For example, set
+  `button.caption`, `button.url` and `button.disabled` directly. Button extends
+  Control rather than Field and has no input value.
+- `configure(options)` and `setOption(name, value)` write declared properties and
+  return the control. Unknown fields are rejected; there is no generic option bag.
+  Names and inherited names use constructors or direct properties.
 - `Container.add(control)` appends a child and returns the container. Collection
-  controls use their dedicated field (`items`, `cards`, `subItems` or `toasts`)
-  instead of `controls`. Populate that list with `add`, not `setOption`.
-- `clone(name = null)` preserves the concrete class and deeply copies its JSON
-  options and children, including controls in nested slots. Null preserves the
-  original name. Other custom option values
-  follow their JSON representation, including any `toJSON()` conversion.
-- `toJSON()` returns the wire definition. Containers have a `controls` array;
-  forms also have `inheritedNames`. Use native `JSON.stringify()` for the wire
-  representation, as Lango Server does.
+  controls use `controls`, `items`, `cards`, `subItems` or `toasts` as documented
+  in the catalog. Populate collections through `add`.
+- `clone(name = null)` preserves concrete classes and independently copies public
+  property values and children, including controls in nested slots. Null keeps
+  the original name. Custom data objects can supply `toMap()` or `toJSON()`.
+- `toMap()` returns an independent plain map with nested controls converted.
+  Optional null/unset fields are omitted; false, zero and empty strings remain.
+- `toJSON()` encodes that map as a JSON string. Use `control.toJSON()` or
+  `JSON.stringify(control.toMap())`, not `JSON.stringify(control)`, which would
+  encode the returned string again. UI middleware converts handler results and
+  control-bearing commands to plain maps before server serialization.
 
 Names are logical UI addresses, independent of DOM ids. A slash addresses nested
 form scopes, for example `address/street`. An unnamed control is display-only.

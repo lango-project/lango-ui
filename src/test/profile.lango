@@ -10,7 +10,7 @@ test "profile example declares independent form boundaries and inherited names"
         name: "Ada"
         street: "Main Street"
     })
-    wire = result.toJSON()
+    wire = result.toMap()
     assert wire.type == "Form"
     assert wire.name == "profile"
     assert wire.controls[0].name == "customerId"

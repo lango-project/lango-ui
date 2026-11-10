@@ -1,11 +1,48 @@
-import js global JSON
+import js global Object
+import js global Number
+import js global Function
+import js global WeakSet
 
 export snapshot(value)
 export controlName(name)
 export targetName(name)
 
+global serializing = new WeakSet()
+
 snapshot(value)
-    return JSON/parse(JSON/stringify(value))
+    global serializing
+    if value == null or is_string(value) or is_bool(value)
+        return value
+    if is_kindof(value, Number)
+        if Number/isFinite(value)
+            return value
+        return null
+    if !is_object(value) and !is_array(value)
+        throw "UI definitions require serializable data"
+    if serializing.has(value)
+        throw "UI definition contains a cycle"
+    serializing.add(value)
+    try
+        if is_kindof(value.toMap, Function)
+            return snapshot(value.toMap())
+        if is_array(value)
+            result = []
+            for value as item
+                result.add(snapshot(item))
+            return result
+        if is_kindof(value.toJSON, Function)
+            return snapshot(value.toJSON())
+        result = {}
+        for Object/keys(value) as name
+            Object/defineProperty(result, name, {
+                value: snapshot(value[name])
+                enumerable: true
+                writable: true
+                configurable: true
+            })
+        return result
+    finally
+        serializing.delete(value)
 
 controlName(name)
     if name != null

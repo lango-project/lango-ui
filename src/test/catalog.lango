@@ -24,7 +24,7 @@ test "a form layout combines field inheritance, input variants and arbitrary val
     row.add(column)
     form = new ui/Form("order", ["customerId"])
     form.add(row)
-    wire = from_json(JSON/stringify(form))
+    wire = from_json(form.toJSON())
     assert wire.controls[0].type == "Row"
     assert wire.controls[0].controls[0].width == 6
     field = wire.controls[0].controls[0].controls[0]
@@ -62,14 +62,14 @@ test "clones independently copy controls nested in card slots, maps and arrays"
     button.setOption("caption", "Changed")
     style.color = "blue"
     body.add(new ui/Markdown("extra"))
-    wire = copy.toJSON()
+    wire = copy.toMap()
     assert wire.type == "Card"
     assert wire.name == "copy"
     assert wire.header.text == "Before"
     assert wire.body.controls.length == 1
     assert wire.buttons[0].caption == "Save"
     assert wire.style.color == "red"
-    assert card.toJSON().name == "original"
+    assert card.toMap().name == "original"
 
 test "menus and navigation serialize their dedicated item collections"
     nested = new ui/MenuItem("open")
@@ -83,7 +83,7 @@ test "menus and navigation serialize their dedicated item collections"
     menu.add(branch)
     copy = menu.clone()
     branch.add(new ui/MenuItem("another"))
-    wire = copy.toJSON()
+    wire = copy.toMap()
     assert wire.items[0].subItems.length == 1
     assert wire.items[0].subItems[0].url == "/open"
     assert !("controls" in wire)
@@ -95,7 +95,7 @@ test "menus and navigation serialize their dedicated item collections"
         content: new ui/Text()
     })
     nav.add(item)
-    navigation = nav.toJSON()
+    navigation = nav.toMap()
     assert navigation.items[0].type == "NavBarItem"
     assert navigation.items[0].content.type == "Text"
 
@@ -138,13 +138,13 @@ test "select, radio and combobox options retain values and nested control defini
         value: [7]
         options: options
     })
-    cloned = combo.clone().toJSON()
+    cloned = combo.clone().toMap()
     assert cloned.options[0].value == null
     assert cloned.options[1].control.type == "Card"
     check/deepStrictEqual(cloned.value, [7])
-    definition = radio.toJSON()
+    definition = radio.toMap()
     assert definition.options[0].value.code == "express"
-    selected = select.toJSON()
+    selected = select.toMap()
     assert selected.options.length == 1
 
 test "table builders preserve headers, rows, columns, rich cells and dividers"
@@ -173,7 +173,7 @@ test "table builders preserve headers, rows, columns, rich cells and dividers"
     cell.add(new ui/Button("open"))
     row.add(cell)
     table.add(col).add(header).add(row).add(new ui/TableDivider())
-    wire = table.clone().toJSON()
+    wire = table.clone().toMap()
     assert wire.controls.length == 4
     assert wire.controls[0].type == "TableCol"
     assert wire.controls[1].controls[0].controls[0].colSpan == 2
@@ -198,14 +198,14 @@ test "tabs, accordion, cards and toast stacks keep structural lists separate fro
     cards.add(new ui/Card("card"))
     toasts = new ui/ToastStack("notifications")
     toasts.add(new ui/Toast("saved"))
-    result = tabs.clone().toJSON()
+    result = tabs.clone().toMap()
     assert result.items[0].content.type == "Form"
     assert result.variant == "pills"
-    folded = accordion.toJSON()
+    folded = accordion.toMap()
     assert folded.items.length == 1
-    grouped = cards.toJSON()
+    grouped = cards.toMap()
     assert grouped.cards.length == 1
-    stacked = toasts.toJSON()
+    stacked = toasts.toMap()
     assert stacked.toasts.length == 1
     expectStructuralFailure(tabs, "items")
     expectStructuralFailure(cards, "cards")
@@ -216,7 +216,7 @@ test "cloning option maps preserves prototype-like data keys without changing pr
     value = new ui/Value("data")
     value.setOption("value", data)
     copy = value.clone()
-    wire = copy.toJSON()
+    wire = copy.toMap()
     assert wire.value["__proto__"].safe == true
     check/deepStrictEqual(from_json(JSON/stringify(wire)).value, data)
 

@@ -6,35 +6,25 @@ export saveAddress(input)
 
 showProfile(input)
     identity = new ui/Value("customerId")
-    identity.configure({
-        value: input.customerId
-    })
+    identity.value = input.customerId
     name = new ui/Input("name")
-    name.configure({
-        label: "Name"
-        value: input.name
-        required: true
-    })
+    name.label = "Name"
+    name.value = input.name
+    name.required = true
     save = new ui/Button("saveProfile")
-    save.configure({
-        caption: "Save profile"
-        theme: "Primary"
-        url: "/profile/save"
-    })
+    save.caption = "Save profile"
+    save.theme = "Primary"
+    save.url = "/profile/save"
     profile = new ui/Form("profile")
     profile.add(identity).add(name).add(save)
     street = new ui/Input("street")
-    street.configure({
-        label: "Street"
-        value: input.street
-        required: true
-    })
+    street.label = "Street"
+    street.value = input.street
+    street.required = true
     saveStreet = new ui/Button("saveAddress")
-    saveStreet.configure({
-        caption: "Save address"
-        variant: "outline"
-        url: "/address/save"
-    })
+    saveStreet.caption = "Save address"
+    saveStreet.variant = "outline"
+    saveStreet.url = "/address/save"
     address = new ui/Form("address", ["customerId"])
     address.add(street).add(saveStreet)
     profile.add(address)
@@ -61,12 +51,8 @@ saveAddress(input)
 
 notice(message)
     body = new ui/Text()
-    body.configure({
-        text: message
-    })
+    body.text = message
     toast = new ui/Toast()
-    toast.configure({
-        theme: "Success"
-        body: body
-    })
+    toast.theme = "Success"
+    toast.body = body
     return toast

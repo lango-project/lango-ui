@@ -2,6 +2,9 @@ import js global Promise
 import "./commands"
     class Commands
 
+import "./snapshot"
+    snapshot(value)
+
 export processHandlers(handler, path, input)
 
 processHandlers(handler, path, input)
@@ -13,5 +16,5 @@ processHandlers(handler, path, input)
             cmds: commands.getCmds()
         }
         if output != null
-            result.view = output
+            result.view = snapshot(output)
         return result

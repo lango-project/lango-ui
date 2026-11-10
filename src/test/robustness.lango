@@ -9,7 +9,7 @@ test "indirect container cycles fail clearly and leave serialization and clone g
     second.add(first)
     serialize = ()
         capture first
-        return first.toJSON()
+        return first.toMap()
     clone = ()
         capture first
         return first.clone()
@@ -18,7 +18,7 @@ test "indirect container cycles fail clearly and leave serialization and clone g
     shared = new ui/Text()
     valid = new ui/Container()
     valid.add(shared).add(shared)
-    result = valid.clone().toJSON()
+    result = valid.clone().toMap()
     assert result.controls.length == 2
 
 test "cycles through control slots and option maps can be corrected after a failed clone"
@@ -26,22 +26,22 @@ test "cycles through control slots and option maps can be corrected after a fail
     card.setOption("body", card)
     serialize = ()
         capture card
-        return card.toJSON()
+        return card.toMap()
     clone = ()
         capture card
         return card.clone()
     expectFailure(serialize, "UI definition contains a cycle")
     expectFailure(clone, "UI definition contains a cycle")
     card.setOption("body", new ui/Text())
-    corrected = card.clone().toJSON()
+    corrected = card.clone().toMap()
     assert corrected.body.type == "Text"
     data = {}
     data.self = data
-    card.setOption("data", data)
+    card.setOption("body", data)
     expectFailure(clone, "UI definition contains a cycle")
     data.self = null
-    fixed = card.clone().toJSON()
-    assert fixed.data.self == null
+    fixed = card.clone().toMap()
+    assert fixed.body.self == null
 
 test "invalid infrastructure command arguments do not append partial commands"
     return commandArguments()
