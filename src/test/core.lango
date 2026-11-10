@@ -1,0 +1,163 @@
+import js "@lango-project/lango-ui" as ui
+import js "node:assert/strict" as check
+import js global JSON
+
+test "control builders serialize renderer-independent definitions"
+    form = new ui/Form("order", ["customerId"])
+    input = new ui/Input("address/street")
+    input.setOption("value", "Main Street").setOption("required", true)
+    button = new ui/Button("save")
+    button.setOption("caption", "Save").setOption("url", "/save")
+    assert form.add(input).add(button) == form
+    result = from_json(JSON/stringify(form))
+    assert result.type == "Form"
+    assert result.name == "order"
+    check/deepStrictEqual(result.inheritedNames, ["customerId"])
+    assert result.controls.length == 2
+    assert result.controls[0].type == "Input"
+    assert result.controls[0].value == "Main Street"
+    assert result.controls[1].caption == "Save"
+
+test "unnamed controls and arbitrary JSON values are supported"
+    text = new ui/Text()
+    assert text.toJSON().name == null
+    data = {
+        decimal: "12.345"
+        date: "2026-11-10"
+        files: []
+    }
+    control = new ui/Value("state")
+    control.setOption("value", data)
+    check/deepStrictEqual(control.toJSON().value, data)
+
+test "cloning retains classes and independently copies controls and options"
+    form = new ui/Form("original", ["parent"])
+    button = new ui/Button("save")
+    button.setOption("caption", "Save")
+    button.setOption("style", {
+        color: "red"
+    })
+    form.add(button)
+    copy = form.clone("copy")
+    assert copy.constructor == form.constructor
+    assert copy.name == "copy"
+    copy.inheritedNames.add("another")
+    copy.add(new ui/Text("note"))
+    button.setOption("caption", "Changed")
+    cloned = copy.toJSON()
+    assert cloned.controls[0].caption == "Save"
+    originalForm = form.toJSON()
+    assert originalForm.controls.length == 1
+    assert form.inheritedNames.length == 1
+    original = button.clone()
+    assert original.constructor == button.constructor
+    assert original.name == "save"
+
+test "invalid structural options and malformed names fail explicitly"
+    control = new ui/Control()
+    for ["name", "type", "controls", "inheritedNames", "__proto__", "constructor"] as key
+        action = ()
+            capture control
+            capture key
+            control.setOption(key, "invalid")
+        expectFailure(action)
+    for ["", "a//b", "/a", "a/../b"] as name
+        action = ()
+            capture name
+            return new ui/Control(name)
+        expectFailure(action)
+    action = ()
+        form = new ui/Form("form", ["same", "same"])
+        return form.toJSON()
+    expectFailure(action)
+
+test "values merge with last write winning and always follow structural commands"
+    return valueCommands()
+
+valueCommands()
+    context commands = new ui/Commands()
+    ui/setValue("address/street", "First")
+    ui/disable("save")
+    ui/setValue("address/street", "Last")
+    ui/set("address", new ui/Container())
+    result = commands.getCmds()
+    assert result.length == 3
+    assert result[0].type == "disable"
+    assert result[1].type == "set"
+    assert result[2].type == "values"
+    assert result[2].values["address/street"] == "Last"
+    assert result[1].control.type == "Container"
+
+test "explicit values commands use the same accumulator and snapshots are independent"
+    commands = new ui/Commands()
+    commands.add({
+        type: "values"
+        values: {
+            name: "First"
+        }
+    })
+    commands.add({
+        type: "enable"
+        name: "save"
+    })
+    first = commands.getCmds()
+    cmd = first[0]
+    cmd.name = "changed"
+    vals = first[1].values
+    vals.name = "changed"
+    second = commands.getCmds()
+    assert second[0].name == "save"
+    assert second[1].values.name == "First"
+    commands.clear()
+    check/deepStrictEqual(commands.getCmds(), [])
+
+test "command names cannot mutate JavaScript prototypes"
+    commands = new ui/Commands()
+    commands.setValue("__proto__", "safe")
+    result = commands.getCmds()
+    assert result[0].values["__proto__"] == "safe"
+
+test "command functions retain their arguments and alert defaults"
+    return commandFunctions()
+
+commandFunctions()
+    context commands = new ui/Commands()
+    ui/invalid("name", "Required")
+    ui/showAlert({
+        name: "warning"
+        message: "Check input"
+    })
+    ui/dismissAlert("warning")
+    ui/showDialog(new ui/Container())
+    ui/swapDialog()
+    ui/startLongPoll("/updates", "secret")
+    ui/stopLongPoll("/updates", "secret")
+    ui/setTimer("/once", 100)
+    ui/clearTimer("/once")
+    ui/setInterval("/repeat", 200)
+    ui/clearInterval("/repeat")
+    ui/setProgress("progress", 0, 100)
+    ui/updateProgress("progress", 10, "Working")
+    ui/activateTabItem("details")
+    ui/showToast(new ui/Text(), "notifications")
+    ui/enable("save")
+    ui/changeCaption("save", "Done")
+    result = commands.getCmds()
+    assert result.length == 17
+    assert result[1].closeButton == true
+    assert result[3].keepPrev == false
+    assert result[5].key == "secret"
+    assert result[7].interval == 100
+    assert result[11].value == null
+    assert result[12].label == "Working"
+    assert result[14].toast.type == "Text"
+    assert result[16].caption == "Done"
+
+expectFailure(action)
+    failed = false
+    try
+        action()
+    catch error
+        failed = true
+    assert failed
+    return null

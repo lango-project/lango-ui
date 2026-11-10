@@ -1,0 +1,192 @@
+import "./snapshot"
+    controlName(name)
+    targetName(name)
+
+export setValue(name, value)
+export showAlert(options)
+export sendLongPoll(url, key)
+export set(name, control)
+export invalid(name, message)
+export dismissAlert(name)
+export showDialog(dialog, keepPrev = false)
+export swapDialog()
+export startLongPoll(url, key)
+export stopLongPoll(url, key)
+export setTimer(url, interval)
+export clearTimer(url)
+export setInterval(url, interval)
+export clearInterval(url)
+export setProgress(name, min, max, value = null)
+export updateProgress(name, value, label = null)
+export activateTabItem(name)
+export showToast(toast, stack = null)
+export disable(name)
+export enable(name)
+export changeCaption(name, caption)
+
+setValue(name, value)
+    context commands
+    commands.setValue(name, value)
+    return null
+
+emit(cmd)
+    context commands
+    commands.add(cmd)
+    return null
+
+showAlert(options)
+    if !is_object(options) or is_array(options)
+        throw "showAlert requires an options map"
+    close = options.closeButton
+    if close == null
+        close = true
+    return emit({
+        type: "showAlert"
+        name: controlName(options.name)
+        message: options.message
+        theme: options.theme
+        place: options.place
+        closeButton: close
+    })
+
+sendLongPoll(url, key)
+    context commands
+    context server
+    packet = null
+    try
+        packet = {
+            cmds: commands.getCmds()
+        }
+    finally
+        commands.clear()
+    return server.publish(url, key, packet)
+
+set(name, control)
+    targetName(name)
+    return emit({
+        type: "set"
+        name: name
+        control: control
+    })
+
+invalid(name, message)
+    targetName(name)
+    return emit({
+        type: "invalid"
+        name: name
+        message: message
+    })
+
+dismissAlert(name)
+    targetName(name)
+    return emit({
+        type: "dismissAlert"
+        name: name
+    })
+
+showDialog(dialog, keepPrev = false)
+    return emit({
+        type: "showDialog"
+        dialog: dialog
+        keepPrev: keepPrev
+    })
+
+swapDialog()
+    return emit({
+        type: "swapDialog"
+    })
+
+startLongPoll(url, key)
+    return emit({
+        type: "startLongPoll"
+        url: url
+        key: key
+    })
+
+stopLongPoll(url, key)
+    return emit({
+        type: "stopLongPoll"
+        url: url
+        key: key
+    })
+
+setTimer(url, interval)
+    return emit({
+        type: "setTimer"
+        url: url
+        interval: interval
+    })
+
+clearTimer(url)
+    return emit({
+        type: "clearTimer"
+        url: url
+    })
+
+setInterval(url, interval)
+    return emit({
+        type: "setInterval"
+        url: url
+        interval: interval
+    })
+
+clearInterval(url)
+    return emit({
+        type: "clearInterval"
+        url: url
+    })
+
+setProgress(name, min, max, value = null)
+    targetName(name)
+    return emit({
+        type: "setProgress"
+        name: name
+        min: min
+        max: max
+        value: value
+    })
+
+updateProgress(name, value, label = null)
+    targetName(name)
+    return emit({
+        type: "updateProgress"
+        name: name
+        value: value
+        label: label
+    })
+
+activateTabItem(name)
+    targetName(name)
+    return emit({
+        type: "activateTabItem"
+        name: name
+    })
+
+showToast(toast, stack = null)
+    return emit({
+        type: "showToast"
+        toast: toast
+        stack: stack
+    })
+
+disable(name)
+    targetName(name)
+    return emit({
+        type: "disable"
+        name: name
+    })
+
+enable(name)
+    targetName(name)
+    return emit({
+        type: "enable"
+        name: name
+    })
+
+changeCaption(name, caption)
+    targetName(name)
+    return emit({
+        type: "changeCaption"
+        name: name
+        caption: caption
+    })

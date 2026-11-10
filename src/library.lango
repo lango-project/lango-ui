@@ -1,0 +1,140 @@
+import "./controls"
+    alias ControlClass = class Control
+    alias ContainerClass = class Container
+    alias FormClass = class Form
+    alias TextClass = class Text
+    alias ButtonClass = class Button
+    alias ValueClass = class Value
+    alias InputClass = class Input
+import "./commands"
+    alias CommandsClass = class Commands
+import "./middleware"
+    alias process = processHandlers(handler, path, input)
+import "./command_functions"
+    alias setValueCommand = setValue(name, value)
+    alias showAlertCommand = showAlert(options)
+    alias sendLongPollCommand = sendLongPoll(url, key)
+    alias setCommand = set(name, control)
+    alias invalidCommand = invalid(name, message)
+    alias dismissAlertCommand = dismissAlert(name)
+    alias showDialogCommand = showDialog(dialog, keepPrev = false)
+    alias swapDialogCommand = swapDialog()
+    alias startLongPollCommand = startLongPoll(url, key)
+    alias stopLongPollCommand = stopLongPoll(url, key)
+    alias setTimerCommand = setTimer(url, interval)
+    alias clearTimerCommand = clearTimer(url)
+    alias setIntervalCommand = setInterval(url, interval)
+    alias clearIntervalCommand = clearInterval(url)
+    alias setProgressCommand = setProgress(name, min, max, value = null)
+    alias updateProgressCommand = updateProgress(name, value, label = null)
+    alias activateTabItemCommand = activateTabItem(name)
+    alias showToastCommand = showToast(toast, stack = null)
+    alias disableCommand = disable(name)
+    alias enableCommand = enable(name)
+    alias changeCaptionCommand = changeCaption(name, caption)
+
+export global Control
+export global Container
+export global Form
+export global Text
+export global Button
+export global Value
+export global Input
+export global Commands
+export processHandlers(handler, path, input)
+export setValue(name, value)
+export showAlert(options)
+export sendLongPoll(url, key)
+export set(name, control)
+export invalid(name, message)
+export dismissAlert(name)
+export showDialog(dialog, keepPrev = false)
+export swapDialog()
+export startLongPoll(url, key)
+export stopLongPoll(url, key)
+export setTimer(url, interval)
+export clearTimer(url)
+export setInterval(url, interval)
+export clearInterval(url)
+export setProgress(name, min, max, value = null)
+export updateProgress(name, value, label = null)
+export activateTabItem(name)
+export showToast(toast, stack = null)
+export disable(name)
+export enable(name)
+export changeCaption(name, caption)
+
+global Control = ControlClass
+global Container = ContainerClass
+global Form = FormClass
+global Text = TextClass
+global Button = ButtonClass
+global Value = ValueClass
+global Input = InputClass
+global Commands = CommandsClass
+
+processHandlers(handler, path, input)
+    return process(handler, path, input)
+
+setValue(name, value)
+    return setValueCommand(name, value)
+
+showAlert(options)
+    return showAlertCommand(options)
+
+sendLongPoll(url, key)
+    return sendLongPollCommand(url, key)
+
+set(name, control)
+    return setCommand(name, control)
+
+invalid(name, message)
+    return invalidCommand(name, message)
+
+dismissAlert(name)
+    return dismissAlertCommand(name)
+
+showDialog(dialog, keepPrev = false)
+    return showDialogCommand(dialog, keepPrev)
+
+swapDialog()
+    return swapDialogCommand()
+
+startLongPoll(url, key)
+    return startLongPollCommand(url, key)
+
+stopLongPoll(url, key)
+    return stopLongPollCommand(url, key)
+
+setTimer(url, interval)
+    return setTimerCommand(url, interval)
+
+clearTimer(url)
+    return clearTimerCommand(url)
+
+setInterval(url, interval)
+    return setIntervalCommand(url, interval)
+
+clearInterval(url)
+    return clearIntervalCommand(url)
+
+setProgress(name, min, max, value = null)
+    return setProgressCommand(name, min, max, value)
+
+updateProgress(name, value, label = null)
+    return updateProgressCommand(name, value, label)
+
+activateTabItem(name)
+    return activateTabItemCommand(name)
+
+showToast(toast, stack = null)
+    return showToastCommand(toast, stack)
+
+disable(name)
+    return disableCommand(name)
+
+enable(name)
+    return enableCommand(name)
+
+changeCaption(name, caption)
+    return changeCaptionCommand(name, caption)

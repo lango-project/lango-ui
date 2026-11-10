@@ -1,0 +1,144 @@
+import js "@lango-project/lango-ui" as ui
+import js global Promise
+import js global setTimeout
+
+test "middleware passes raw input and returns a view with commands"
+    input = {
+        name: "Ada"
+    }
+    handler = (values)
+        capture ui
+        capture input
+        assert values == input
+        ui/setValue("greeting", values.name)
+        return new ui/Text("greeting")
+    return chain ui/processHandlers(handler, "/greet", input)
+      then(result)
+        assert result.view.toJSON().type == "Text"
+        assert result.cmds[0].type == "values"
+        assert result.cmds[0].values.greeting == "Ada"
+        return null
+
+test "an empty handler produces only an empty command array"
+    handler = (input)
+        return null
+    return chain ui/processHandlers(handler, "/empty", {})
+      then(result)
+        assert result.view == null
+        assert result.cmds.length == 0
+        assert to_json(result) == "{\"cmds\":[]}"
+        return null
+
+test "overlapping Promise handlers retain isolated captured command contexts"
+    first = ui/processHandlers(delayed, "/delay", {
+        name: "first"
+        delay: 20
+    })
+    second = ui/processHandlers(delayed, "/delay", {
+        name: "second"
+        delay: 1
+    })
+    return chain Promise/all([first, second])
+      then(results)
+        assert results[0].cmds.length == 2
+        assert results[1].cmds.length == 2
+        assert results[0].cmds[1].values.name == "first"
+        assert results[1].cmds[1].values.name == "second"
+        return null
+
+delayed(input)
+    context commands
+    ui/disable("save")
+    return chain wait(input.delay)
+      then(ignored)
+        capture ui
+        capture input
+        capture commands
+        ui/setValue("name", input.name)
+        return null
+
+wait(ms)
+    pending = new Promise((resolve)
+        capture ms
+        setTimeout(resolve, ms)
+    )
+    return pending
+
+test "handler rejections publish no response and do not contaminate the next request"
+    handler = (input)
+        capture ui
+        ui/disable("save")
+        return Promise/reject("Failure")
+    return chain ui/processHandlers(handler, "/failure", {})
+      then(result)
+        throw "Unexpected success"
+      catch(error)
+        capture ui
+        assert error == "Failure"
+        empty = (input)
+            return null
+        return ui/processHandlers(empty, "/empty", {})
+      then(result)
+        assert result.cmds.length == 0
+        return null
+
+test "synchronous handler errors restore the caller's command context"
+    return synchronousFailure()
+
+synchronousFailure()
+    context commands = new ui/Commands()
+    ui/setValue("outer", "retained")
+    handler = (input)
+        capture ui
+        ui/setValue("inner", "discarded")
+        throw "Sync failure"
+    failed = false
+    try
+        ui/processHandlers(handler, "/fail", {})
+    catch error
+        assert error == "Sync failure"
+        failed = true
+    assert failed
+    packet = commands.getCmds()
+    assert packet.length == 1
+    assert packet[0].values.outer == "retained"
+    values = packet[0].values
+    assert !("inner" in values)
+    return null
+
+class Publisher(fail = false)
+    properties
+        packets
+    methods
+        publish(url, key, data)
+
+Publisher(fail = false)
+    @fail = fail
+    @packets = []
+
+Publisher:publish(url, key, data)
+    @packets.add(data)
+    if @fail
+        return Promise/reject("Unavailable")
+    return Promise/resolve("cursor")
+
+test "longpoll publishes a snapshot and clears commands even when rejected"
+    return longpollFailure()
+
+longpollFailure()
+    context commands = new ui/Commands()
+    context server = new Publisher(true)
+    ui/setValue("progress", 10)
+    pending = ui/sendLongPoll("/updates", "secret")
+    assert commands.getCmds().length == 0
+    ui/setValue("progress", 20)
+    assert server.packets[0].cmds[0].values.progress == 10
+    return chain pending
+      then(result)
+        throw "Unexpected success"
+      catch(error)
+        capture commands
+        assert error == "Unavailable"
+        result = commands.getCmds()
+        assert result[0].values.progress == 20
+        return null

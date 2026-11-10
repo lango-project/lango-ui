@@ -1,0 +1,134 @@
+import js global Reflect
+import "./snapshot"
+    snapshot(value)
+    controlName(name)
+    targetName(name)
+
+export class Control(name = null)
+    properties
+        name
+    methods
+        setOption(name, value)
+        clone(name = null)
+        toJSON()
+
+export class Container(name = null) : Control
+    methods
+        add(control)
+        clone(name = null)
+        toJSON()
+
+export class Form(name = null, inheritedNames = null) : Container
+    properties
+        inheritedNames
+    methods
+        clone(name = null)
+        toJSON()
+
+export class Text(name = null) : Control
+export class Button(name = null) : Control
+export class Value(name = null) : Control
+export class Input(name = null) : Control
+
+Control(name = null)
+    @name = controlName(name)
+    _type = "Control"
+    @options = {}
+
+Control:setOption(name, value)
+    if !is_string(name) or name == ""
+        throw "UI option requires a nonempty name"
+    switch name
+      case "type"
+      case "name"
+      case "controls"
+      case "inheritedNames"
+      case "__proto__"
+      case "constructor"
+      case "prototype"
+          throw "Reserved UI option: ${name}"
+      else
+          @options[name] = value
+    return @this
+
+Control:clone(name = null)
+    if name == null
+        name = @name
+    result = Reflect/construct(@this.constructor, [name])
+    for @options as key: value
+        result.setOption(key, snapshot(value))
+    return result
+
+Control:toJSON()
+    result = snapshot(@options)
+    result.type = _type
+    result.name = controlName(@name)
+    return result
+
+Container(name = null)
+    super(name)
+    _type = "Container"
+    @controls = []
+
+Container:add(control)
+    if not is_kindof(control, Control)
+        throw "Container.add requires a Control"
+    if control == @this
+        throw "A container cannot contain itself"
+    @controls.add(control)
+    return @this
+
+Container:clone(name = null)
+    result = super.clone(name)
+    for @controls as control
+        result.add(control.clone())
+    return result
+
+Container:toJSON()
+    result = super.toJSON()
+    children = []
+    for @controls as control
+        children.add(control.toJSON())
+    result.controls = children
+    return result
+
+Form(name = null, inheritedNames = null)
+    super(name)
+    _type = "Form"
+    @inheritedNames = inheritedNames
+
+Form:clone(name = null)
+    result = super.clone(name)
+    result.inheritedNames = snapshot(@inheritedNames)
+    return result
+
+Form:toJSON()
+    names = @inheritedNames
+    if names != null
+        if not is_array(names)
+            throw "Form inheritedNames must be an array or null"
+        seen = []
+        for names as name
+            targetName(name)
+            if seen.includes(name)
+                throw "Duplicate inherited name: ${name}"
+            seen.add(name)
+    result = super.toJSON()
+    result.inheritedNames = snapshot(names)
+    return result
+
+Text(name = null)
+    super(name)
+    _type = "Text"
+
+Button(name = null)
+    super(name)
+    _type = "Button"
+
+Value(name = null)
+    super(name)
+    _type = "Value"
+
+Input(name = null)
+    super(name)
+    _type = "Input"

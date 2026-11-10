@@ -1,0 +1,132 @@
+import js "@lango-project/lango-ui" as ui
+import js "@lango-project/lango-ui/controls" as controls
+import js global process
+import js global fetch
+import js global Promise
+import js global Reflect
+
+export main(args)
+export save(input)
+export asynchronous(input)
+export fail(input)
+
+main(args)
+    assert ui.Form == controls.Form
+    form = new ui/Form("order")
+    form.add(new ui/Input("name"))
+    button = new ui/Button("save")
+    button.setOption("caption", "Save").setOption("url", "/save")
+    form.add(button)
+    packet = ui/processHandlers(save, "/save", {
+        name: "installed"
+    })
+    return chain packet
+      then(result)
+        capture args
+        view = result.view.toJSON()
+        assert view.controls.length == 1
+        assert result.cmds[1].values.name == "installed"
+        if args.length > 0 and args[0] == "server"
+            return serverTest()
+        return null
+
+save(input)
+    ui/setValue("name", input.name)
+    ui/disable("save")
+    form = new ui/Form("result")
+    value = new ui/Value("name")
+    value.setOption("value", input.name)
+    form.add(value)
+    return form
+
+asynchronous(input)
+    context commands
+    return chain Promise/resolve(input)
+      then(values)
+        capture commands
+        return save(values)
+
+fail(input)
+    ui/setValue("name", "must not escape")
+    throw "Private handler failure"
+
+serverTest()
+    return chain import_module("@lango-project/lango-server")
+      then(api)
+        builder = Reflect/construct(api.Builder, [process.cwd()])
+        builder.configure({
+            key: "01234567890123456789012345678901"
+            port: 0
+            workers: 1
+        })
+        builder.addMiddleware("ui", {
+            module: "@lango-project/lango-ui"
+            handler: "processHandlers"
+        })
+        for ["save", "asynchronous", "fail"] as handler
+            builder.endpoint({
+                path: "/${handler}"
+                module: "@lango-test/ui-application"
+                handler: handler
+                middleware: "ui"
+                auth: "anonymous"
+            })
+        server = builder.build()
+        return chain server.start()
+          then(address)
+            return scenario(address)
+          finally
+            capture server
+            return server.close()
+
+call(address, route, name)
+    return chain fetch("http://127.0.0.1:${address.port}${route}", {
+        method: "POST"
+        headers: {
+            "Content-Type": "application/json"
+        }
+        body: to_json({
+            name: name
+        })
+    })
+      then(res)
+        return chain res.json()
+          then(body)
+            capture res
+            return {
+                status: res.status
+                token: res.headers.get("x-lango-token")
+                body: body
+            }
+
+scenario(address)
+    return chain call(address, "/save", "sync")
+      then(result)
+        capture address
+        assertPacket(result, "sync")
+        return call(address, "/asynchronous", "async")
+      then(result)
+        capture address
+        assertPacket(result, "async")
+        return call(address, "/fail", "error")
+      then(result)
+        capture address
+        assert result.status == 500
+        assert result.token == null
+        assert result.body.error == "InternalServerError"
+        assert result.body.cmds == null
+        return call(address, "/save", "recovered")
+      then(result)
+        assertPacket(result, "recovered")
+        return null
+
+assertPacket(result, name)
+    assert result.status == 200
+    assert is_string(result.token)
+    assert result.body.view.type == "Form"
+    assert result.body.view.controls[0].value == name
+    assert result.body.cmds.length == 2
+    assert result.body.cmds[0].type == "disable"
+    assert result.body.cmds[1].type == "values"
+    assert result.body.cmds[1].values.name == name
+    return null

@@ -1,0 +1,45 @@
+import js global Object
+import "./snapshot"
+    snapshot(value)
+    targetName(name)
+
+export class Commands()
+    methods
+        add(cmd)
+        setValue(name, value)
+        clear()
+        getCmds()
+
+Commands()
+    clear()
+
+Commands:add(cmd)
+    if !is_object(cmd) or is_array(cmd) or !is_string(cmd.type) or cmd.type == ""
+        throw "UI command requires a type"
+    if cmd.type == "values"
+        if !is_object(cmd.values) or is_array(cmd.values)
+            throw "Values command requires a map"
+        for cmd.values as name: value
+            setValue(name, value)
+      else
+          @commands.add(cmd)
+    return @this
+
+Commands:setValue(name, value)
+    targetName(name)
+    @values[name] = value
+    return @this
+
+Commands:clear()
+    @commands = []
+    @values = Object/create(null)
+    return @this
+
+Commands:getCmds()
+    result = @commands.slice()
+    if Object/keys(@values).length > 0
+        result.add({
+            type: "values"
+            values: @values
+        })
+    return snapshot(result)

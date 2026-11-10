@@ -1,0 +1,36 @@
+{
+  "name": "@lango-project/lango-ui",
+  "version": "0.3.0",
+  "description": "Control builders and request-scoped UI commands for Lango Server.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./dist/library.mjs",
+    "./controls": "./dist/controls.mjs"
+  },
+  "lango": {
+    "source": "src/library.lango",
+    "output": "dist/library.mjs"
+  },
+  "files": [
+    "dist/**",
+    "src/*.lango",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "lango run tools/clean.lango && lango build src/library.lango --out dist/library.mjs",
+    "test": "npm run build && lango test src/test/core.lango --build-dir .test-output/core && lango test src/test/middleware.lango --build-dir .test-output/middleware && lango test src/test/package.lango --build-dir .test-output/package",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@lango-project/lango-js": "^0.1.13"
+  }
+}

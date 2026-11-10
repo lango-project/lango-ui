@@ -1,0 +1,59 @@
+import js "node:fs" as fs
+import js "node:path" as path
+import js "node:child_process" as children
+import js global process
+
+npm(args, directory)
+    argv = [process.env.npm_execpath]
+    for args as arg
+        argv.add(arg)
+    return children/execFileSync(process.execPath, argv, {
+        cwd: directory
+        encoding: "utf8"
+        stdio: ["ignore", "pipe", "pipe"]
+    })
+
+pack(directory, destination)
+    result = from_json(npm(["pack", "--ignore-scripts", "--json", "--pack-destination", destination], directory))
+    return path/join(destination, result[0].filename)
+
+test "packed UI works without the compiler and optionally integrates with worker middleware"
+    root = process.cwd()
+    fs/mkdirSync(path/join(root, ".test-output"), {
+        recursive: true
+    })
+    dir = fs/mkdtempSync(path/join(root, ".test-output", "consumer-"))
+    try
+        archive = pack(root, dir)
+        app = {
+            name: "@lango-test/ui-application"
+            type: "module"
+            private: true
+            exports: {
+                ".": "./consumer.mjs"
+            }
+        }
+        fs/writeFileSync(path/join(dir, "package.json"), to_json(app))
+        install = ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive]
+        args = [path/join(dir, "consumer.mjs")]
+        if process.env.LANGO_UI_TEST_SERVER != null
+            serverRoot = path/resolve(process.env.LANGO_UI_TEST_SERVER)
+            install.add(pack(serverRoot, dir))
+            args.add("server")
+        npm(install, dir)
+        compiler = path/join(root, "node_modules", "@lango-project", "lango-js", "src", "cli.mjs")
+        children/execFileSync(process.execPath, [compiler, "build", "src/test/consumer.lango", "--out", args[0]], {
+            cwd: root
+            encoding: "utf8"
+        })
+        children/execFileSync(process.execPath, args, {
+            cwd: dir
+            encoding: "utf8"
+            timeout: 15000
+        })
+        assert !fs/existsSync(path/join(dir, "node_modules", "@lango-project", "lango-js"))
+    finally
+        fs/rmSync(dir, {
+            recursive: true
+            force: true
+        })

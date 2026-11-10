@@ -1,0 +1,21 @@
+import js global JSON
+
+export snapshot(value)
+export controlName(name)
+export targetName(name)
+
+snapshot(value)
+    return JSON/parse(JSON/stringify(value))
+
+controlName(name)
+    if name != null
+        targetName(name)
+    return name
+
+targetName(name)
+    if !is_string(name) or name.trim() == ""
+        throw "UI target requires a nonempty name"
+    for name.split("/") as part
+        if part == "" or part == "." or part == ".."
+            throw "Invalid UI name path: ${name}"
+    return name

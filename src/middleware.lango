@@ -1,0 +1,17 @@
+import js global Promise
+import "./commands"
+    class Commands
+
+export processHandlers(handler, path, input)
+
+processHandlers(handler, path, input)
+    context commands = new Commands()
+    return chain Promise/resolve(handler(input))
+      then(output)
+        capture commands
+        result = {
+            cmds: commands.getCmds()
+        }
+        if output != null
+            result.view = output
+        return result
