@@ -14,11 +14,13 @@ Commands()
     clear()
 
 Commands:add(cmd)
-    if !is_object(cmd) or is_array(cmd) or !is_string(cmd.type) or cmd.type == ""
+    if !is_object(cmd) or is_array(cmd) or !is_string(cmd.type) or cmd.type.trim() == ""
         throw "UI command requires a type"
     if cmd.type == "values"
         if !is_object(cmd.values) or is_array(cmd.values)
             throw "Values command requires a map"
+        for cmd.values as name: value
+            targetName(name)
         for cmd.values as name: value
             setValue(name, value)
       else

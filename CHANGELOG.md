@@ -2,6 +2,13 @@
 
 ## 0.3.0 — Unreleased
 
+- Reject cyclic control definitions explicitly and recover traversal state after
+  serialization or clone failures.
+- Validate command routing/timing metadata and merge explicit values commands
+  only after all target names are valid.
+- Preflight lifecycle option structures before registering Builder middleware.
+- Add a nested profile/address example with direct and installed HTTP tests.
+
 - Expand the definition catalog to 51 control classes with field inheritance,
   dedicated collection fields and map-based configuration.
 - Preserve independent nested control definitions when cloning composite views.

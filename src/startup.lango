@@ -25,6 +25,12 @@ configure(builder, options = null)
     for target as name: value
         if name != "module" and name != "handler"
             throw "Unknown UI start option: ${name}"
+    if !is_string(target.module) or target.module.trim() == "" or !is_string(target.handler) or target.handler.trim() == ""
+        throw "UI start requires both module and handler"
+    ping = channelOptions("ui-ping", options.ping, "ping")
+    error = channelOptions("ui-error", options.error, "clientError")
+    if ping != null and error != null and ping.path == error.path
+        throw "UI channel paths must be distinct"
     builder.addMiddleware("ui", {
         module: "@lango-project/lango-ui"
         handler: "processHandlers"
@@ -41,11 +47,11 @@ configure(builder, options = null)
         middleware: "ui-start"
         auth: "anonymous"
     })
-    channel(builder, "ui-ping", options.ping, "processPing", "ping")
-    channel(builder, "ui-error", options.error, "processClientError", "clientError")
+    channel(builder, "ui-ping", ping, "processPing")
+    channel(builder, "ui-error", error, "processClientError")
     return builder
 
-channel(builder, name, spec, middleware, defaultHandler)
+channelOptions(name, spec, defaultHandler)
     if spec == null
         return null
     if !is_object(spec) or is_array(spec)
@@ -54,16 +60,26 @@ channel(builder, name, spec, middleware, defaultHandler)
     for spec as key: value
         if !allowed.includes(key)
             throw "Unknown ${name} option: ${key}"
-    if !is_string(spec.path) or spec.path == "" or spec.path.includes("*")
-        throw "UI ${name} requires an exact path"
+    path = spec.path
+    if !is_string(path) or !path.startsWith("/") or path == "/" or path.includes("*") or path.includes("//") or path.includes("?") or path.includes("#") or path.includes("\\")
+        throw "UI ${name} requires an exact absolute path other than /"
     module = spec.module
     handler = spec.handler
     if module == null and handler == null
         module = "@lango-project/lango-ui"
         handler = defaultHandler
       else
-          if !is_string(module) or module == "" or !is_string(handler) or handler == ""
+          if !is_string(module) or module.trim() == "" or !is_string(handler) or handler.trim() == ""
               throw "UI ${name} requires both module and handler"
+    return {
+        path: path
+        module: module
+        handler: handler
+    }
+
+channel(builder, name, spec, middleware)
+    if spec == null
+        return null
     builder.addMiddleware(name, {
         module: "@lango-project/lango-ui"
         handler: middleware
@@ -71,8 +87,8 @@ channel(builder, name, spec, middleware, defaultHandler)
     })
     builder.endpoint({
         path: spec.path
-        module: module
-        handler: handler
+        module: spec.module
+        handler: spec.handler
         middleware: name
         auth: "anonymous"
     })

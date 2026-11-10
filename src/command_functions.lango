@@ -1,6 +1,10 @@
 import "./snapshot"
     controlName(name)
     targetName(name)
+import "./command_arguments"
+    commandUrl(url)
+    channelKey(key)
+    commandInterval(interval)
 
 export setValue(name, value)
 export showAlert(options)
@@ -40,6 +44,8 @@ showAlert(options)
     close = options.closeButton
     if close == null
         close = true
+    if !is_bool(close)
+        throw "showAlert closeButton must be boolean"
     return emit({
         type: "showAlert"
         name: controlName(options.name)
@@ -54,6 +60,8 @@ sendLongPoll(url, key)
     context server
     packet = null
     try
+        commandUrl(url)
+        channelKey(key)
         packet = {
             cmds: commands.getCmds()
         }
@@ -85,6 +93,8 @@ dismissAlert(name)
     })
 
 showDialog(dialog, keepPrev = false)
+    if !is_bool(keepPrev)
+        throw "showDialog keepPrev must be boolean"
     return emit({
         type: "showDialog"
         dialog: dialog
@@ -97,6 +107,8 @@ swapDialog()
     })
 
 startLongPoll(url, key)
+    commandUrl(url)
+    channelKey(key)
     return emit({
         type: "startLongPoll"
         url: url
@@ -104,6 +116,8 @@ startLongPoll(url, key)
     })
 
 stopLongPoll(url, key)
+    commandUrl(url)
+    channelKey(key)
     return emit({
         type: "stopLongPoll"
         url: url
@@ -111,6 +125,8 @@ stopLongPoll(url, key)
     })
 
 setTimer(url, interval)
+    commandUrl(url)
+    commandInterval(interval)
     return emit({
         type: "setTimer"
         url: url
@@ -118,12 +134,15 @@ setTimer(url, interval)
     })
 
 clearTimer(url)
+    commandUrl(url)
     return emit({
         type: "clearTimer"
         url: url
     })
 
 setInterval(url, interval)
+    commandUrl(url)
+    commandInterval(interval)
     return emit({
         type: "setInterval"
         url: url
@@ -131,6 +150,7 @@ setInterval(url, interval)
     })
 
 clearInterval(url)
+    commandUrl(url)
     return emit({
         type: "clearInterval"
         url: url
@@ -163,6 +183,7 @@ activateTabItem(name)
     })
 
 showToast(toast, stack = null)
+    controlName(stack)
     return emit({
         type: "showToast"
         toast: toast

@@ -1,0 +1,72 @@
+import js "@lango-project/lango-ui" as ui
+
+export showProfile(input)
+export saveProfile(input)
+export saveAddress(input)
+
+showProfile(input)
+    identity = new ui/Value("customerId")
+    identity.configure({
+        value: input.customerId
+    })
+    name = new ui/Input("name")
+    name.configure({
+        label: "Name"
+        value: input.name
+        required: true
+    })
+    save = new ui/Button("saveProfile")
+    save.configure({
+        caption: "Save profile"
+        theme: "Primary"
+        url: "/profile/save"
+    })
+    profile = new ui/Form("profile")
+    profile.add(identity).add(name).add(save)
+    street = new ui/Input("street")
+    street.configure({
+        label: "Street"
+        value: input.street
+        required: true
+    })
+    saveStreet = new ui/Button("saveAddress")
+    saveStreet.configure({
+        caption: "Save address"
+        variant: "outline"
+        url: "/address/save"
+    })
+    address = new ui/Form("address", ["customerId"])
+    address.add(street).add(saveStreet)
+    profile.add(address)
+    return profile
+
+saveProfile(input)
+    name = input.name
+    if !is_string(name) or name.trim() == ""
+        ui/invalid("name", "Name is required")
+        return null
+    ui/setValue("name", name.trim())
+    ui/disable("saveProfile")
+    ui/showToast(notice("Profile values accepted"))
+    return null
+
+saveAddress(input)
+    street = input.street
+    if !is_string(street) or street.trim() == ""
+        ui/invalid("street", "Street is required")
+        return null
+    ui/setValue("street", street.trim())
+    ui/showToast(notice("Address values accepted for ${input.customerId}"))
+    return null
+
+notice(message)
+    body = new ui/Text()
+    body.configure({
+        text: message
+    })
+    toast = new ui/Toast()
+    toast.configure({
+        theme: "Success"
+        body: body
+    })
+    return toast

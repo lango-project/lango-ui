@@ -1,9 +1,13 @@
 import js global Reflect
 import js global Object
+import js global WeakSet
 import "./snapshot"
     snapshot(value)
     controlName(name)
     targetName(name)
+
+global cloning = new WeakSet()
+global serializing = new WeakSet()
 
 export class Control(name = null)
     properties
@@ -107,18 +111,28 @@ Control:configure(options)
     return @this
 
 Control:clone(name = null)
-    if name == null
-        name = @name
-    result = Reflect/construct(@this.constructor, [name])
-    for @options as key: value
-        result.setOption(key, cloneOption(value))
-    return result
+    global cloning
+    enter(cloning, @this)
+    try
+        if name == null
+            name = @name
+        result = Reflect/construct(@this.constructor, [name])
+        for @options as key: value
+            result.setOption(key, cloneOption(value))
+        return result
+    finally
+        cloning.delete(@this)
 
 Control:toJSON()
-    result = snapshot(@options)
-    result.type = _type
-    result.name = controlName(@name)
-    return result
+    global serializing
+    enter(serializing, @this)
+    try
+        result = snapshot(@options)
+        result.type = _type
+        result.name = controlName(@name)
+        return result
+    finally
+        serializing.delete(@this)
 
 Container(name = null)
     super(name)
@@ -140,19 +154,29 @@ Container:add(control)
     return @this
 
 Container:clone(name = null)
+    global cloning
     result = super.clone(name)
-    for @controls as control
-        result.add(control.clone())
-    return result
+    enter(cloning, @this)
+    try
+        for @controls as control
+            result.add(control.clone())
+        return result
+    finally
+        cloning.delete(@this)
 
 Container:toJSON()
+    global serializing
     result = super.toJSON()
-    children = []
-    for @controls as control
-        children.add(control.toJSON())
-    field = _childrenField
-    result[field] = children
-    return result
+    enter(serializing, @this)
+    try
+        children = []
+        for @controls as control
+            children.add(control.toJSON())
+        field = _childrenField
+        result[field] = children
+        return result
+    finally
+        serializing.delete(@this)
 
 Form(name = null, inheritedNames = null)
     super(name)
@@ -199,21 +223,35 @@ Input(name = null)
     super(name)
     _type = "Input"
 
+enter(active, value)
+    if active.has(value)
+        throw "UI definition contains a cycle"
+    active.add(value)
+    return null
+
 cloneOption(value)
+    global cloning
     if is_kindof(value, Control)
         return value.clone()
-    if is_array(value)
-        result = []
-        for value as item
-            result.add(cloneOption(item))
-        return result
-    if is_object(value)
+    array = is_array(value)
+    plain = false
+    if is_object(value) and !array
         prototype = Object/getPrototypeOf(value)
-        if prototype == null or prototype == Object/getPrototypeOf({})
+        plain = prototype == null or prototype == Object/getPrototypeOf({})
+    if array or plain
+        enter(cloning, value)
+        try
+            if array
+                result = []
+                for value as item
+                    result.add(cloneOption(item))
+                return result
             result = Object/create(null)
             for value as name: item
                 result[name] = cloneOption(item)
             return result
+        finally
+            cloning.delete(value)
     return snapshot(value)
 
 Row(name = null)

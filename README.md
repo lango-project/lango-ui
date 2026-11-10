@@ -58,6 +58,11 @@ ui/configure(builder, {
 ```
 
 Omit `options` or `start` for a session without an application Start handler.
+Structural option errors (including missing handler/module pairs, invalid
+channel paths and duplicate channel paths) are checked before changing the
+builder. Module resolution and collisions with existing Builder routes still
+follow Lango Server's normal configuration rules.
+
 The helper returns the builder. It reserves POST `/`; an existing endpoint at
 that path is a configuration error. Do not register `ui` a second time when using
 this helper. Static file serving remains a separate server configuration:
@@ -241,6 +246,8 @@ insertion order, followed by one `{ type: "values", values: {...} }` command whe
 there are accumulated values. Reading commands does not clear them.
 `Commands.clear()` clears both commands and values. `Commands.add(cmd)` accepts
 custom commands; an explicit `values` command merges into the same accumulator.
+All names in an explicit `values` command are checked before merging; a malformed
+command leaves existing accumulated values unchanged.
 
 Built-in functions are:
 
@@ -256,17 +263,28 @@ Built-in functions are:
 - `disable(name)`, `enable(name)`, `changeCaption(name, caption)`
 
 Ordinary commands use the function name as `type` and named arguments as fields.
+Timer intervals are positive finite numbers in milliseconds. Subscription and
+clear commands require a nonempty URL; longpoll keys are nonempty strings of at
+most 1024 UTF-8 bytes. `keepPrev` and `closeButton` are booleans. An explicitly
+selected toast stack must have a nonempty logical name. These checks cover
+command metadata; field values and progress payloads retain their JSON values.
+
 `showAlert` accepts `name`, `message`, `theme`, `place` and `closeButton` (default
 true). A response's view is applied before commands. The final values command
 therefore targets the resulting control tree and does not trigger change events.
 
 `sendLongPoll(url, key)` publishes `{ cmds: [...] }` through `context server` and
 returns the publication Promise. It takes a snapshot and clears the current
-commands before publication, including when publication fails. Background code
+commands before publication, including invalid arguments, serialization errors
+and rejected publication. Background code
 must create its own `context commands = new Commands()` and provide the server
 context. Names are resolved within the subscribing form on the client.
 
 ## Development and current scope
+
+The [profile example](examples/README.md) demonstrates nested forms, inherited
+values, application validation and commands. Its handlers are tested directly
+and through the installed server consumer without a browser.
 
 Node.js 24 or later is required. Run `npm install`, then `npm test`.
 Maintained source, tooling and tests are Lango; build output goes in `dist/`.

@@ -58,6 +58,12 @@ copies options, children and controls in nested option slots independently.
 Null preserves the original name. Names inside a cloned subtree are retained.
 Other custom objects follow their JSON representation when cloned.
 
+Cycles through containers or control-valued slots fail with
+`UI definition contains a cycle` during serialization or cloning. Cyclic option
+maps also fail cloning. A shared child in separate acyclic branches is allowed;
+cloning copies each branch independently. Traversal guards are cleared on failure
+so correcting a definition allows it to be reused.
+
 ## Layout and tables
 
 | Classes | Child field | Options and content |

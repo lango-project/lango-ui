@@ -9,6 +9,10 @@ import js global Object
 import js "node:fs" as fs
 import "./lifecycle_consumer"
     alias exerciseChannels = exercise(api)
+import "../../examples/profile"
+    alias editProfile = showProfile(input)
+    alias acceptProfile = saveProfile(input)
+    alias acceptAddress = saveAddress(input)
 
 export main(args)
 export save(input)
@@ -17,6 +21,9 @@ export fail(input)
 export registered(input)
 export started(input)
 export catalog(input)
+export profile(input)
+export saveProfile(input)
+export saveAddress(input)
 
 main(args)
     assert ui.Form == controls.Form
@@ -79,6 +86,19 @@ serverTest()
                 middleware: "ui"
                 auth: "anonymous"
             })
+        for ["profile", "saveProfile", "saveAddress"] as handler
+            route = "/profile"
+            if handler == "saveProfile"
+                route = "/profile/save"
+            if handler == "saveAddress"
+                route = "/address/save"
+            builder.endpoint({
+                path: route
+                module: "@lango-test/ui-application"
+                handler: handler
+                middleware: "ui"
+                auth: "anonymous"
+            })
         server = builder.build()
         return chain server.start()
           then(address)
@@ -94,6 +114,11 @@ serverTest()
             return exerciseChannels(api)
 
 call(address, route, name, bearer = null)
+    input = name
+    if !is_object(input) or is_array(input)
+        input = {
+            name: name
+        }
     headers = {
         "Content-Type": "application/json"
     }
@@ -102,9 +127,7 @@ call(address, route, name, bearer = null)
     return chain fetch("http://127.0.0.1:${address.port}${route}", {
         method: "POST"
         headers: headers
-        body: to_json({
-            name: name
-        })
+        body: to_json(input)
     })
       then(res)
         return chain res.json()
@@ -139,6 +162,7 @@ scenario(address)
         assertPacket(result, "recovered")
         return call(address, "/catalog", "2026-11-10")
       then(result)
+        capture address
         assert result.status == 200
         assert result.body.view.type == "CardGroup"
         card = result.body.view.cards[0]
@@ -151,6 +175,53 @@ scenario(address)
         assert result.body.cmds[0].toast.body.type == "Text"
         assert result.body.cmds[1].type == "values"
         assert result.body.cmds[1].values.date == "2026-11-10"
+        return profileScenario(address)
+
+profile(input)
+    return editProfile(input)
+
+saveProfile(input)
+    return acceptProfile(input)
+
+saveAddress(input)
+    return acceptAddress(input)
+
+profileScenario(address)
+    return chain call(address, "/profile", {
+        customerId: "customer-1"
+        name: "Ada"
+        street: "Main Street"
+    })
+      then(result)
+        capture address
+        assert result.status == 200
+        assert result.body.view.name == "profile"
+        addressForm = result.body.view.controls[3]
+        assert addressForm.inheritedNames[0] == "customerId"
+        assert addressForm.controls[1].url == "/address/save"
+        return call(address, "/profile/save", {
+            name: " "
+        })
+      then(result)
+        capture address
+        assert result.status == 200
+        assert result.body.cmds[0].type == "invalid"
+        assert !Object/hasOwn(result.body, "view")
+        return call(address, "/profile/save", {
+            name: "  Ada  "
+        })
+      then(result)
+        capture address
+        assert result.status == 200
+        assert result.body.cmds[0].type == "disable"
+        assert result.body.cmds[2].values.name == "Ada"
+        return call(address, "/address/save", {
+            customerId: "customer-1"
+            street: "  Main Street  "
+        })
+      then(result)
+        assert result.status == 200
+        assert result.body.cmds[1].values.street == "Main Street"
         return null
 
 catalog(input)
@@ -224,6 +295,7 @@ startupSuite(api)
     })
     fs/writeFileSync("public/index.html", "<!doctype html><title>Pure HTML</title>")
     collision(api)
+    configurationRetry(api)
     return chain startupServer(api, "custom")
       then(ignored)
         capture api
@@ -245,6 +317,22 @@ collision(api)
     catch error
         failed = true
     assert failed
+    return null
+
+configurationRetry(api)
+    builder = Reflect/construct(api.Builder, [process.cwd()])
+    failed = false
+    try
+        ui/configure(builder, {
+            ping: {
+                path: "/retry"
+                module: "@lango-test/ui-application"
+            }
+        })
+    catch error
+        failed = true
+    assert failed
+    assert ui/configure(builder) == builder
     return null
 
 startupServer(api, mode)

@@ -1,0 +1,54 @@
+import js "@lango-project/lango-ui" as ui
+import "../../examples/profile"
+    showProfile(input)
+    saveProfile(input)
+    saveAddress(input)
+
+test "profile example declares independent form boundaries and inherited names"
+    result = showProfile({
+        customerId: "customer-1"
+        name: "Ada"
+        street: "Main Street"
+    })
+    wire = result.toJSON()
+    assert wire.type == "Form"
+    assert wire.name == "profile"
+    assert wire.controls[0].name == "customerId"
+    address = wire.controls[3]
+    assert address.type == "Form"
+    assert address.name == "address"
+    assert address.inheritedNames[0] == "customerId"
+    assert address.controls[0].name == "street"
+    assert address.controls[1].url == "/address/save"
+
+test "profile validation produces a field error without a replacement view"
+    return chain ui/processHandlers(saveProfile, "/profile/save", {
+        name: "   "
+    })
+      then(result)
+        assert result.cmds.length == 1
+        assert result.cmds[0].type == "invalid"
+        assert result.cmds[0].name == "name"
+        return null
+
+test "profile saves normalize explicitly and emit commands followed by values"
+    return chain ui/processHandlers(saveProfile, "/profile/save", {
+        name: "  Ada  "
+    })
+      then(result)
+        assert result.cmds.length == 3
+        assert result.cmds[0].type == "disable"
+        assert result.cmds[1].toast.body.text == "Profile values accepted"
+        assert result.cmds[2].type == "values"
+        assert result.cmds[2].values.name == "Ada"
+        return null
+
+test "address saves address names locally and use the supplied inherited value"
+    return chain ui/processHandlers(saveAddress, "/address/save", {
+        customerId: "customer-1"
+        street: "  Main Street  "
+    })
+      then(result)
+        assert result.cmds[0].toast.body.text == "Address values accepted for customer-1"
+        assert result.cmds[1].values.street == "Main Street"
+        return null

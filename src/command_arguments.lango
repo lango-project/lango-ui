@@ -1,0 +1,21 @@
+import js global Buffer
+import js global Number
+
+export commandUrl(url)
+export channelKey(key)
+export commandInterval(interval)
+
+commandUrl(url)
+    if !is_string(url) or url.trim() == ""
+        throw "UI command requires a nonempty URL"
+    return url
+
+channelKey(key)
+    if !is_string(key) or key == "" or Buffer/byteLength(key) > 1024
+        throw "Longpoll key must contain 1 to 1024 UTF-8 bytes"
+    return key
+
+commandInterval(interval)
+    if !is_number(interval) or !Number/isFinite(interval) or interval <= 0
+        throw "UI interval must be a positive finite number of milliseconds"
+    return interval

@@ -31,7 +31,7 @@ test "packed UI works without the compiler and optionally integrates with worker
             private: true
             exports: {
                 ".": "./consumer.mjs"
-                "./lifecycle": "./lifecycle_consumer.mjs"
+                "./lifecycle": "./src/test/lifecycle_consumer.mjs"
             }
         }
         fs/writeFileSync(path/join(dir, "package.json"), to_json(app))
