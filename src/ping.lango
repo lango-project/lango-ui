@@ -1,10 +1,14 @@
 import js global Object
 import js global Promise
 
-export processPing(handler, path, input)
+import "./request_localization"
+    selectI18n(localization)
+
+export processPing(handler, path, input, localization = null)
 export ping(input)
 
-processPing(handler, path, input)
+processPing(handler, path, input, localization = null)
+    context i18n = selectI18n(localization)
     context request
     context response
     context token
@@ -14,6 +18,7 @@ processPing(handler, path, input)
         return response.reject(400, "InvalidPing")
     return chain Promise/resolve(handler(input))
       then(ignored)
+        capture i18n
         capture token
         token.renew()
         return {}

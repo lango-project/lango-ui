@@ -5,12 +5,17 @@ import "./commands"
 import "./snapshot"
     snapshot(value)
 
-export processHandlers(handler, path, input)
+import "./request_localization"
+    selectI18n(localization)
 
-processHandlers(handler, path, input)
+export processHandlers(handler, path, input, localization = null)
+
+processHandlers(handler, path, input, localization = null)
+    context i18n = selectI18n(localization)
     context commands = new Commands()
     return chain Promise/resolve(handler(input))
       then(output)
+        capture i18n
         capture commands
         result = {
             cmds: commands.getCmds()

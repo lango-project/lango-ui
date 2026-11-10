@@ -56,3 +56,14 @@ responsibilities.
 Run `npm test` in the UI repository for direct handler tests. Run
 `LANGO_UI_TEST_SERVER=../lango-server npm test` to also compile the example into
 an installed consumer and exercise its handlers over real worker-backed HTTP.
+
+
+## Localized middleware
+
+`localized.lango` exports `processUI(handler, path, input)` and `welcome(input)`.
+Compile it as an application module, register its processUI export as middleware,
+and route a welcome handler through that middleware. Its catalogs are created
+once per worker. Accept-Language selects English/Turkish; a signed token locale
+preference takes precedence. Text and caption commands are prepared on the server.
+See [request localization](../docs/localization.md) for complete registration and
+compiler prerequisites. The packed worker consumer exercises this example.

@@ -238,6 +238,23 @@ form scopes, for example `address/street`. An unnamed control is display-only.
 The client resolves names and reports missing or duplicate names. This package
 does not interpret field values or implement browser validation or rendering.
 
+## Localization
+
+Use an application-owned `Localization` service in the worker middleware module.
+It chooses the locale from explicit user preferences, then Accept-Language, then
+an application default, and installs `context i18n` for the handler and response
+conversion. Token claims `locale`, `timeZone` and `currency` supply preferences;
+applications can also pass their own preference map to `select`.
+
+Catalogs and supported locales are application-owned. Time zone and currency are
+independent of language. Translators are reused without changing runtime-global
+configuration. Ordinary middleware calls retain the existing active i18n context.
+
+See [request localization](docs/localization.md) and the
+[worker middleware example](examples/localized.lango), including callback capture,
+lifecycle hooks, longpoll audience separation and compiler prerequisites. No
+client text catalogs or new client-side translation behavior are introduced.
+
 ## Commands
 
 Use command functions inside a UI handler. Asynchronous callbacks that emit

@@ -14,6 +14,14 @@ import "../../examples/profile"
     alias acceptProfile = saveProfile(input)
     alias acceptAddress = saveAddress(input)
 
+import "../../examples/localized"
+    alias localizedUI = processUI(handler, path, input)
+    alias localizedWelcome = welcome(input)
+
+export localizedMiddleware(handler, path, input)
+export localized(input)
+export chooseLocale(input)
+
 export main(args)
 export save(input)
 export asynchronous(input)
@@ -78,7 +86,7 @@ serverTest()
             module: "@lango-project/lango-ui"
             handler: "processHandlers"
         })
-        for ["save", "asynchronous", "fail", "catalog"] as handler
+        for ["save", "asynchronous", "fail", "catalog", "chooseLocale"] as handler
             builder.endpoint({
                 path: "/${handler}"
                 module: "@lango-test/ui-application"
@@ -86,6 +94,17 @@ serverTest()
                 middleware: "ui"
                 auth: "anonymous"
             })
+        builder.addMiddleware("localized-ui", {
+            module: "@lango-test/ui-application"
+            handler: "localizedMiddleware"
+        })
+        builder.endpoint({
+            path: "/localized"
+            module: "@lango-test/ui-application"
+            handler: "localized"
+            middleware: "localized-ui"
+            auth: "anonymous"
+        })
         for ["profile", "saveProfile", "saveAddress"] as handler
             route = "/profile"
             if handler == "saveProfile"
@@ -113,7 +132,7 @@ serverTest()
             capture api
             return exerciseChannels(api)
 
-call(address, route, name, bearer = null)
+call(address, route, name, bearer = null, extra = null)
     input = name
     if !is_object(input) or is_array(input)
         input = {
@@ -124,6 +143,8 @@ call(address, route, name, bearer = null)
     }
     if bearer != null
         headers.Authorization = "Bearer ${bearer}"
+    if extra != null
+        Object/assign(headers, extra)
     return chain fetch("http://127.0.0.1:${address.port}${route}", {
         method: "POST"
         headers: headers
@@ -175,7 +196,10 @@ scenario(address)
         assert result.body.cmds[0].toast.body.type == "Text"
         assert result.body.cmds[1].type == "values"
         assert result.body.cmds[1].values.date == "2026-11-10"
-        return profileScenario(address)
+        return chain profileScenario(address)
+          then(ignored)
+            capture address
+            return localizationScenario(address)
 
 profile(input)
     return editProfile(input)
@@ -449,3 +473,40 @@ badStartup(address, mode)
             assert result.token == null
             assert result.body.error == "InternalServerError"
             return null
+
+
+localizedMiddleware(handler, path, input)
+    return localizedUI(handler, path, input)
+
+localized(input)
+    return localizedWelcome(input)
+
+chooseLocale(input)
+    context token
+    token.set("locale", "tr")
+    return null
+
+localizationScenario(address)
+    return chain call(address, "/localized", "Ada", null, {
+        "Accept-Language": "de;q=1, tr-TR;q=0.8"
+    })
+      then(result)
+        capture address
+        assert result.status == 200
+        assert result.body.view.text == "Ada, merhaba"
+        assert result.body.cmds[0].caption == "Ada, merhaba"
+        return call(address, "/localized", "Bob", null, {
+            "Accept-Language": "en"
+        })
+      then(result)
+        capture address
+        assert result.body.view.text == "Hello Bob"
+        return call(address, "/chooseLocale", "ignored")
+      then(result)
+        capture address
+        return call(address, "/localized", "Ada", result.token, {
+            "Accept-Language": "en"
+        })
+      then(result)
+        assert result.body.view.text == "Ada, merhaba"
+        return null

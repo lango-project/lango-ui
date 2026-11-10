@@ -1,3 +1,5 @@
+import "./localization"
+    alias LocalizationClass = class Localization
 import "./controls"
     alias ControlClass = class Control
     alias ContainerClass = class Container
@@ -53,17 +55,17 @@ import "./controls"
 import "./commands"
     alias CommandsClass = class Commands
 import "./middleware"
-    alias process = processHandlers(handler, path, input)
+    alias process = processHandlers(handler, path, input, localization = null)
 import "./startup"
     alias configureUI = configure(builder, options = null)
-    alias processStartup = processStart(handler, path, input)
+    alias processStartup = processStart(handler, path, input, localization = null)
     alias validateStartup = validateStartRoutes(routes)
     alias defaultStart = start(input)
 import "./ping"
-    alias processHeartbeat = processPing(handler, path, input)
+    alias processHeartbeat = processPing(handler, path, input, localization = null)
     alias defaultPing = ping(input)
 import "./client_error"
-    alias processReport = processClientError(handler, path, input)
+    alias processReport = processClientError(handler, path, input, localization = null)
     alias defaultClientError = clientError(input)
 import "./command_functions"
     alias setValueCommand = setValue(name, value)
@@ -139,15 +141,16 @@ export global Tab
 export global TabItem
 export global Toast
 export global ToastStack
+export global Localization
 export global Commands
-export processHandlers(handler, path, input)
+export processHandlers(handler, path, input, localization = null)
 export configure(builder, options = null)
-export processStart(handler, path, input)
+export processStart(handler, path, input, localization = null)
 export validateStartRoutes(routes)
 export start(input)
-export processPing(handler, path, input)
+export processPing(handler, path, input, localization = null)
 export ping(input)
-export processClientError(handler, path, input)
+export processClientError(handler, path, input, localization = null)
 export clientError(input)
 export setValue(name, value)
 export showAlert(options)
@@ -222,16 +225,17 @@ global Tab = TabClass
 global TabItem = TabItemClass
 global Toast = ToastClass
 global ToastStack = ToastStackClass
+global Localization = LocalizationClass
 global Commands = CommandsClass
 
-processHandlers(handler, path, input)
-    return process(handler, path, input)
+processHandlers(handler, path, input, localization = null)
+    return process(handler, path, input, localization)
 
 configure(builder, options = null)
     return configureUI(builder, options)
 
-processStart(handler, path, input)
-    return processStartup(handler, path, input)
+processStart(handler, path, input, localization = null)
+    return processStartup(handler, path, input, localization)
 
 validateStartRoutes(routes)
     return validateStartup(routes)
@@ -239,14 +243,14 @@ validateStartRoutes(routes)
 start(input)
     return defaultStart(input)
 
-processPing(handler, path, input)
-    return processHeartbeat(handler, path, input)
+processPing(handler, path, input, localization = null)
+    return processHeartbeat(handler, path, input, localization)
 
 ping(input)
     return defaultPing(input)
 
-processClientError(handler, path, input)
-    return processReport(handler, path, input)
+processClientError(handler, path, input, localization = null)
+    return processReport(handler, path, input, localization)
 
 clientError(input)
     return defaultClientError(input)

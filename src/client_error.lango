@@ -10,10 +10,14 @@ import "./report_limiter"
 
 global limiter = new ReportLimiter()
 
-export processClientError(handler, path, input)
+import "./request_localization"
+    selectI18n(localization)
+
+export processClientError(handler, path, input, localization = null)
 export clientError(input)
 
-processClientError(handler, path, input)
+processClientError(handler, path, input, localization = null)
+    context i18n = selectI18n(localization)
     global limiter
     context request
     context response
@@ -30,6 +34,7 @@ processClientError(handler, path, input)
     log.err("UI client error: ${to_json(report)}")
     return chain Promise/resolve(handler(report))
       then(ignored)
+        capture i18n
         capture response
         response.status(202)
         return {}

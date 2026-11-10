@@ -1,0 +1,327 @@
+import js "@lango-project/lango-ui" as ui
+import js global Promise
+import js global Object
+import js global Intl
+
+catalogs()
+    return {
+        en: {
+            "Hello {0}": "Hello {0}"
+            "Render": "Rendered"
+        }
+        tr: {
+            "Hello {0}": "{0}, merhaba"
+            "Render": "Hazır"
+        }
+        de: {
+            "Hello {0}": "Hallo {0}"
+            "Render": "Fertig"
+        }
+    }
+
+localization()
+    return new ui/Localization({
+        locale: "en"
+        locales: ["en", "tr", "de"]
+        catalogs: catalogs()
+    })
+
+headers(language)
+    return {
+        "accept-language": language
+        authorization: "Bearer test"
+    }
+
+test "Accept-Language honors weights, regional lookup, exclusions and stable ties"
+    loc = localization()
+    cases = []
+    cases.add(["de;q=0.2, tr-TR;q=0.9", "tr"])
+    cases.add(["de;q=0, tr;q=0.5", "tr"])
+    cases.add(["de;q=0.8, tr;q=0.8", "de"])
+    cases.add(["fr, de-CH;q=0.7", "de"])
+    cases.add(["bad_tag, tr;q=2, de;q=0.1234", "en"])
+    cases.add(["tr;q=0, *;q=0.5", "en"])
+    cases.add(["*;q=0, de;q=0.7", "de"])
+    cases.add(["*;q=0", "en"])
+    cases.add(["fr", "en"])
+    cases.add([null, "en"])
+    for cases as item
+        candidate = loc.select(headers(item[0]))
+        assert candidate.locale == item[1]
+    selected = loc.select({
+        "Accept-Language": "TR-tr"
+    })
+    assert selected.locale == "tr"
+    regional = new ui/Localization({
+        locale: "en"
+        locales: ["en", "en-US", "tr"]
+    })
+    selected = regional.select(headers("en-US;q=0, en;q=0.5"))
+    assert selected.locale == "en"
+
+test "explicit application preferences precede headers and do not infer currency or time zone"
+    loc = localization()
+    selected = loc.select(headers("de"), {
+        locale: "tr-TR"
+    })
+    assert selected.locale == "tr"
+    assert selected.timeZone == "UTC"
+    assert selected.currency == null
+    assert selected.formatNumber(1234.5) == "1.234,5"
+    preferred = loc.select(headers("de"), {
+        locale: "tr"
+        timeZone: "Asia/Tokyo"
+        currency: "EUR"
+    })
+    assert preferred.timeZone == "Asia/Tokyo"
+    assert preferred.currency == "EUR"
+    fallback = loc.select(headers("de"), {
+        locale: "fr"
+    })
+    assert fallback.locale == "de"
+
+test "translators are reused and application catalog mutation cannot change an existing service"
+    translations = catalogs()
+    loc = new ui/Localization({
+        catalogs: translations
+    })
+    first = loc.select(headers("tr"))
+    second = loc.select(headers("tr-TR"))
+    assert first == second
+    translations.tr = {}
+    assert first.translate("Hello {0}", ["Ada"]) == "Ada, merhaba"
+    zones = Intl/supportedValuesOf("timeZone")
+    for zones.slice(0, 65) as zone
+        loc.select(null, {
+            currency: "USD"
+            timeZone: zone
+            locale: "en"
+        })
+    recreated = loc.select(headers("tr"))
+    assert recreated.locale == "tr"
+    assert recreated != first
+
+class Identity(preferences)
+    methods
+        get(name)
+        set(name, value)
+        renew()
+
+Identity(preferences)
+    @preferences = preferences
+
+Identity:get(name)
+    return @preferences[name]
+
+Identity:set(name, value)
+    @preferences[name] = value
+    return @this
+
+Identity:renew()
+    return null
+
+class View()
+    methods
+        toMap()
+
+View()
+    return null
+
+View:toMap()
+    return {
+        type: "Text"
+        text: _("Render")
+    }
+
+request(loc, language, preferences = null)
+    if preferences == null
+        preferences = {}
+    context request = {
+        headers: headers(language)
+    }
+    context token = new Identity(preferences)
+    return loc.processHandlers(translated, "/view", {
+        name: "Ada"
+    })
+
+translated(input)
+    context i18n
+    context commands
+    return chain Promise/resolve(input)
+      then(values)
+        capture i18n
+        capture commands
+        capture ui
+        ui/changeCaption("save", _("Hello ${values.name}"))
+        ui/showToast(new View())
+        return new View()
+
+test "overlapping requests keep selected contexts through handlers, view conversion and command snapshots"
+    loc = localization()
+    tr = request(loc, "de", {
+        locale: "tr"
+    })
+    de = request(loc, "de")
+    return chain Promise/all([tr, de])
+      then(results)
+        assert results[0].view.text == "Hazır"
+        assert results[0].cmds[0].caption == "Ada, merhaba"
+        assert results[0].cmds[1].toast.text == "Hazır"
+        assert results[1].view.text == "Fertig"
+        assert results[1].cmds[0].caption == "Hallo Ada"
+        assert _("Render") == "Render"
+        return null
+
+test "ordinary middleware retains an explicitly supplied context when no localization service is selected"
+    return retainedContext()
+
+retainedContext()
+    context i18n = createI18n({
+        locale: "tr"
+        catalog: {
+            "Render": "Hazır"
+        }
+    })
+    handler = (input)
+        return new View()
+    return chain ui/processHandlers(handler, "/view", {})
+      then(result)
+        assert result.view.text == "Hazır"
+        return null
+
+test "invalid localization configuration fails during construction"
+    cases = []
+    cases.add({
+            locale: "bad_tag"
+    })
+    cases.add({
+            locales: []
+    })
+    cases.add({
+            locales: ["tr"]
+    })
+    cases.add({
+            locales: ["en", "EN"]
+    })
+    cases.add({
+            timeZone: "Mars/Olympus"
+    })
+    cases.add({
+            unknown: true
+    })
+    for cases as options
+        failed = false
+        try
+            loc = new ui/Localization(options)
+        catch error
+            failed = true
+        assert failed
+
+class Routes()
+    methods
+        routes()
+
+Routes()
+    return null
+
+Routes:routes()
+    definitions = []
+    definitions.add({
+        path: "/"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-start"
+    })
+    return definitions
+
+class Response()
+    properties
+        code
+    methods
+        status(code)
+        reject(code, message)
+
+Response()
+    @code = 200
+
+Response:status(code)
+    @code = code
+    return @this
+
+Response:reject(code, message)
+    throw message
+
+test "localized lifecycle hooks use the same selection without creating a commands context"
+    return lifecycle()
+
+lifecycle()
+    loc = localization()
+    hook = lifecycleHook
+    context request = {
+        headers: headers("tr")
+        remoteAddress: "localization-test"
+    }
+    context token = new Identity({})
+    context server = new Routes()
+    context response = new Response()
+    return chain loc.processStart(hook, "/", {})
+      then(result)
+        capture hook
+        capture loc
+        capture request
+        capture token
+        capture server
+        capture response
+        assert token.get("label") == "Hazır"
+        assert !Object/hasOwn(result, "cmds")
+        return loc.processPing(hook, "/ping", {})
+      then(result)
+        capture hook
+        capture loc
+        capture request
+        capture token
+        capture response
+        assert token.get("label") == "Hazır"
+        return loc.processClientError(hook, "/error", {
+            source: "ui"
+            code: "Example"
+        })
+      then(result)
+        capture token
+        capture response
+        assert token.get("label") == "Hazır"
+        assert response.code == 202
+        assert !Object/hasOwn(result, "cmds")
+        return null
+
+lifecycleHook(input)
+    context token
+    context i18n
+    return chain Promise/resolve(null)
+      then(ignored)
+        capture token
+        capture i18n
+        token.set("label", _("Render"))
+        return null
+
+test "rejected localized handlers restore context before a later request"
+    loc = localization()
+    return chain rejected(loc)
+      then(result)
+        throw "Unexpected success"
+      catch(error)
+        capture loc
+        assert error == "Hazır"
+        assert _("Render") == "Render"
+        return request(loc, "de")
+      then(result)
+        assert result.view.text == "Fertig"
+        return null
+
+rejected(loc)
+    context request = {
+        headers: headers("tr")
+    }
+    handler = (input)
+        return Promise/reject(_("Render"))
+    return loc.processHandlers(handler, "/failure", {})

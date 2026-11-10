@@ -1,0 +1,111 @@
+import js global Object
+import js global Reflect
+import "./language_preferences"
+    canonicalLocale(value)
+    preferredLocale(header, supported, fallback)
+    lookupLocale(range, supported)
+import "./middleware"
+    alias processUI = processHandlers(handler, path, input, localization = null)
+import "./startup"
+    alias processStartUI = processStart(handler, path, input, localization = null)
+import "./ping"
+    alias processPingUI = processPing(handler, path, input, localization = null)
+import "./client_error"
+    alias processErrorUI = processClientError(handler, path, input, localization = null)
+
+export class Localization(options = null)
+    methods
+        select(headers = null, preferences = null)
+        processHandlers(handler, path, input)
+        processStart(handler, path, input)
+        processPing(handler, path, input)
+        processClientError(handler, path, input)
+
+Localization(options = null)
+    if options == null
+        options = {}
+    if !is_object(options) or is_array(options)
+        throw "Localization options must be a map"
+    allowed = ["locale", "fallbackLocale", "locales", "catalogs", "timeZone", "currency"]
+    for options as name: value
+        if !allowed.includes(name)
+            throw "Unknown localization option: ${name}"
+    defaults = createI18n(options)
+    @locale = defaults.locale
+    @fallbackLocale = defaults.fallbackLocale
+    @timeZone = defaults.timeZone
+    @currency = defaults.currency
+    catalogs = options.catalogs
+    if catalogs == null
+        catalogs = {}
+    @catalogs = from_json(to_json(catalogs))
+    locales = options.locales
+    if locales == null
+        locales = Object/keys(catalogs)
+        if !locales.includes(@locale)
+            locales.add(@locale)
+    if !is_array(locales) or locales.length == 0
+        throw "Localization locales must be a nonempty array"
+    @locales = []
+    for locales as value
+        locale = canonicalLocale(value)
+        if locale == null or @locales.includes(locale)
+            throw "Localization locales must contain distinct language tags"
+        @locales.add(locale)
+    if !@locales.includes(@locale)
+        throw "Localization default locale must be supported"
+    @cache = {}
+    @recent = []
+    for @locales as locale
+        translator(locale, @timeZone, @currency)
+
+Localization:select(headers = null, preferences = null)
+    if preferences == null
+        preferences = {}
+    if !is_object(preferences) or is_array(preferences)
+        throw "Localization preferences must be a map"
+    locale = lookupLocale(canonicalLocale(preferences.locale), @locales)
+    if locale == null
+        header = null
+        if is_object(headers)
+            for headers as name: value
+                if name.toLowerCase() == "accept-language"
+                    header = value
+        locale = preferredLocale(header, @locales, @locale)
+    zone = preferences.timeZone
+    if zone == null
+        zone = @timeZone
+    currency = preferences.currency
+    if currency == null
+        currency = @currency
+    return translator(locale, zone, currency)
+
+Localization:translator(locale, timeZone, currency)
+    key = to_json([locale, timeZone, currency])
+    if key in @cache
+        return @cache[key]
+    result = createI18n({
+        locale: locale
+        fallbackLocale: @fallbackLocale
+        timeZone: timeZone
+        currency: currency
+        catalogs: @catalogs
+    })
+    if @recent.length == 64
+        oldest = @recent.shift()
+        Reflect/deleteProperty(@cache, oldest)
+    @cache[key] = result
+    @recent.add(key)
+    return result
+
+Localization:processHandlers(handler, path, input)
+    return processUI(handler, path, input, @this)
+
+Localization:processStart(handler, path, input)
+    return processStartUI(handler, path, input, @this)
+
+Localization:processPing(handler, path, input)
+    return processPingUI(handler, path, input, @this)
+
+Localization:processClientError(handler, path, input)
+    return processErrorUI(handler, path, input, @this)

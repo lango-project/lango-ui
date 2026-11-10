@@ -1,0 +1,104 @@
+import js global Intl
+import js global RegExp
+import js global Number
+
+export canonicalLocale(value)
+export preferredLocale(header, supported, fallback)
+export lookupLocale(range, supported)
+
+canonicalLocale(value)
+    if !is_string(value) or value.trim() == ""
+        return null
+    try
+        locales = Intl/getCanonicalLocales(value.trim())
+        return locales[0]
+    catch error
+        return null
+
+lookupLocale(range, supported)
+    if range == null
+        return null
+    range = range.toLowerCase()
+    loop
+        for supported as locale
+            if locale.toLowerCase() == range
+                return locale
+        for supported as locale
+            if locale.toLowerCase().startsWith("${range}-")
+                return locale
+        dash = range.lastIndexOf("-")
+        if dash == -1
+            return null
+        range = range.slice(0, dash)
+        if range.length > 1 and range[range.length - 2] == "-"
+            range = range.slice(0, -2)
+
+preferredLocale(header, supported, fallback)
+    if !is_string(header)
+        return fallback
+    entries = []
+    quality = new RegExp("^(?:0(?:[.][0-9]{0,3})?|1(?:[.]0{0,3})?)$")
+    for header.split(",") as item
+        text = item.trim()
+        parts = text.split(";")
+        if parts.length > 2
+            continue
+        range = parts[0].trim()
+        if range != "*"
+            range = canonicalLocale(range)
+            if range == null
+                continue
+        q = 1
+        if parts.length == 2
+            pair = parts[1].trim()
+            parameter = pair.split("=")
+            if parameter.length != 2
+                continue
+            name = parameter[0].trim()
+            weight = parameter[1].trim()
+            if name.toLowerCase() != "q" or !quality.test(weight)
+                continue
+            q = Number(weight)
+        entries.add({
+            range: range.toLowerCase()
+            quality: q
+        })
+    ordered = entries.slice()
+    ordered.sort((first, second)
+        return second.quality - first.quality
+    )
+    for ordered as entry
+        if entry.quality == 0
+            continue
+        candidates = []
+        if entry.range == "*"
+            candidates.add(fallback)
+            for supported as locale
+                if locale != fallback
+                    candidates.add(locale)
+          else
+              candidates = rankedLocales(entry.range, supported)
+        for candidates as locale
+            if allowed(locale, entry, entries)
+                return locale
+    return fallback
+
+rankedLocales(range, supported)
+    remaining = supported.slice()
+    result = []
+    loop
+        found = lookupLocale(range, remaining)
+        if found == null
+            return result
+        result.add(found)
+        remaining.remove(found)
+
+allowed(locale, positive, entries)
+    locale = locale.toLowerCase()
+    for entries as entry
+        if entry.quality != 0
+            continue
+        matches = entry.range == "*" or locale == entry.range or locale.startsWith("${entry.range}-")
+        if matches and entry.range.length >= positive.range.length
+            return false
+    return true

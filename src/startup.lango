@@ -1,8 +1,11 @@
 import js "node:crypto" as crypto
 import js global Promise
 
+import "./request_localization"
+    selectI18n(localization)
+
 export configure(builder, options = null)
-export processStart(handler, path, input)
+export processStart(handler, path, input, localization = null)
 export validateStartRoutes(routes)
 export start(input)
 
@@ -124,7 +127,8 @@ lifecyclePath(routes, name)
             found = route.path
     return found
 
-processStart(handler, path, input)
+processStart(handler, path, input, localization = null)
+    context i18n = selectI18n(localization)
     context server
     context token
     if path != "/"
@@ -133,5 +137,6 @@ processStart(handler, path, input)
     token.set("sessionId", crypto/randomUUID())
     return chain Promise/resolve(handler(input))
       then(ignored)
+        capture i18n
         capture result
         return result

@@ -1,0 +1,28 @@
+import js "@lango-project/lango-ui" as ui
+
+global localization = createLocalization()
+
+export processUI(handler, path, input)
+export welcome(input)
+
+processUI(handler, path, input)
+    global localization
+    return localization.processHandlers(handler, path, input)
+
+welcome(input)
+    text = new ui/Text()
+    text.text = _("Hello ${input.name}")
+    ui/changeCaption("save", text.text)
+    return text
+
+createLocalization()
+    return new ui/Localization({
+        locale: "en"
+        locales: ["en", "tr"]
+        timeZone: "UTC"
+        catalogs: {
+            tr: {
+                "Hello {0}": "{0}, merhaba"
+            }
+        }
+    })

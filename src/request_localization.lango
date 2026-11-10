@@ -1,0 +1,36 @@
+export selectI18n(localization)
+
+selectI18n(localization)
+    if localization == null
+        context i18n
+        return i18n
+    request = currentRequest()
+    preferences = currentPreferences()
+    headers = null
+    if request != null
+        headers = request.headers
+    return localization.select(headers, preferences)
+
+currentRequest()
+    try
+        context request
+        return request
+    catch error
+        return null
+
+currentPreferences()
+    token = currentToken()
+    if token == null
+        return null
+    return {
+        locale: token.get("locale")
+        timeZone: token.get("timeZone")
+        currency: token.get("currency")
+    }
+
+currentToken()
+    try
+        context token
+        return token
+    catch error
+        return null

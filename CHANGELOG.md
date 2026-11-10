@@ -2,6 +2,14 @@
 
 ## 0.3.0 — Unreleased
 
+- Add worker-local Localization services with application preference,
+  Accept-Language and default-locale selection, plus bounded translator reuse.
+- Preserve request i18n contexts through ordinary/lifecycle handlers and response
+  conversion; retain existing contexts for unconfigured library calls.
+- Test weighted language negotiation, concurrent requests, token precedence and
+  localized payloads in an installed worker consumer. Document background channel
+  language separation and the localization-enabled compiler requirement.
+
 - Replace generic control option bags with class-specific public properties and
   explicit map conversion. Convenience setters reject unknown fields.
 - Separate action Buttons from value Fields; preserve button icon, border, tag
