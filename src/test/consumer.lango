@@ -4,11 +4,16 @@ import js global process
 import js global fetch
 import js global Promise
 import js global Reflect
+import js global Buffer
+import js global Object
+import js "node:fs" as fs
 
 export main(args)
 export save(input)
 export asynchronous(input)
 export fail(input)
+export registered(input)
+export started(input)
 
 main(args)
     assert ui.Form == controls.Form
@@ -78,13 +83,19 @@ serverTest()
           finally
             capture server
             return server.close()
+          then(ignored)
+            capture api
+            return startupSuite(api)
 
-call(address, route, name)
+call(address, route, name, bearer = null)
+    headers = {
+        "Content-Type": "application/json"
+    }
+    if bearer != null
+        headers.Authorization = "Bearer ${bearer}"
     return chain fetch("http://127.0.0.1:${address.port}${route}", {
         method: "POST"
-        headers: {
-            "Content-Type": "application/json"
-        }
+        headers: headers
         body: to_json({
             name: name
         })
@@ -96,6 +107,7 @@ call(address, route, name)
             return {
                 status: res.status
                 token: res.headers.get("x-lango-token")
+                cache: res.headers.get("cache-control")
                 body: body
             }
 
@@ -114,7 +126,7 @@ scenario(address)
         assert result.status == 500
         assert result.token == null
         assert result.body.error == "InternalServerError"
-        assert result.body.cmds == null
+        assert !Object/hasOwn(result.body, "cmds")
         return call(address, "/save", "recovered")
       then(result)
         assertPacket(result, "recovered")
@@ -130,3 +142,164 @@ assertPacket(result, name)
     assert result.body.cmds[1].type == "values"
     assert result.body.cmds[1].values.name == name
     return null
+
+registered(input)
+    context token
+    token.set("registered", true)
+    return null
+
+started(input)
+    context token
+    assert token.get("registered") == true
+    assert is_string(token.get("sessionId"))
+    if input.name == "fail"
+        throw "Private Start failure"
+    return chain Promise/resolve(null)
+      then(ignored)
+        capture token
+        token.set("started", true)
+        return new ui/Form("ignored")
+
+startupSuite(api)
+    fs/mkdirSync("public", {
+        recursive: true
+    })
+    fs/writeFileSync("public/index.html", "<!doctype html><title>Pure HTML</title>")
+    collision(api)
+    return chain startupServer(api, "custom")
+      then(ignored)
+        capture api
+        return startupServer(api, "default")
+      then(ignored)
+        capture api
+        return startupServer(api, "xml")
+
+collision(api)
+    builder = Reflect/construct(api.Builder, [process.cwd()])
+    builder.endpoint({
+        path: "/"
+        module: "@lango-test/ui-application"
+        handler: "save"
+    })
+    failed = false
+    try
+        ui/configure(builder)
+    catch error
+        failed = true
+    assert failed
+    return null
+
+startupServer(api, mode)
+    server = null
+    if mode == "xml"
+        xml = <routes>
+            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+            <ui-start path="/" module="@lango-test/ui-application" handler="started" auth="anonymous"/>
+            <event name="register" module="@lango-test/ui-application" handler="registered"/>
+        </routes>
+        fs/writeFileSync("routes.xml", "${xml}")
+        xml = <deploy>
+            <http port="0"/>
+            <workers workers="1"/>
+            <jwt keyEnv="LANGO_UI_TEST_KEY"/>
+            <static directory="./public"/>
+        </deploy>
+        fs/writeFileSync("deploy.xml", "${xml}")
+        process.env.LANGO_UI_TEST_KEY = "01234567890123456789012345678901"
+        server = Reflect/construct(api.Server, [process.cwd()])
+      else
+          builder = Reflect/construct(api.Builder, [process.cwd()])
+          builder.configure({
+              key: "01234567890123456789012345678901"
+              workers: 1
+              port: 0
+              static: {
+                  directory: "./public"
+              }
+          })
+          options = {}
+          if mode == "custom"
+              options.start = {
+                  module: "@lango-test/ui-application"
+                  handler: "started"
+              }
+          assert ui/configure(builder, options) == builder
+          builder.event({
+              name: "register"
+              module: "@lango-test/ui-application"
+              handler: "registered"
+          })
+          server = builder.build()
+    return chain server.start()
+      then(address)
+        capture mode
+        return startupScenario(address, mode)
+      catch(error)
+        capture mode
+        throw "UI ${mode} scenario failed: ${error}"
+      finally
+        capture server
+        return server.close()
+
+readClaims(encoded)
+    parts = encoded.split(".")
+    buffer = Buffer/from(parts[1], "base64url")
+    return from_json(buffer.toString("utf8"))
+
+startupScenario(address, mode)
+    return chain fetch("http://127.0.0.1:${address.port}/")
+      then(res)
+        assert res.status == 200
+        assert res.headers.get("x-lango-token") == null
+        return res.text()
+      then(html)
+        capture address
+        assert html == "<!doctype html><title>Pure HTML</title>"
+        return fetch("http://127.0.0.1:${address.port}/", {
+            method: "HEAD"
+        })
+      then(res)
+        capture address
+        assert res.status == 200
+        assert res.headers.get("x-lango-token") == null
+        return call(address, "/", "start")
+      then(result)
+        capture address
+        capture mode
+        assert result.status == 200
+        assert result.cache == "no-store"
+        assert result.body.pingUrl == null
+        assert result.body.clientErrorUrl == null
+        assert !Object/hasOwn(result.body, "view")
+        assert !Object/hasOwn(result.body, "cmds")
+        claims = readClaims(result.token)
+        assert claims.registered == true
+        assert is_string(claims.sessionId)
+        if mode != "default"
+            assert claims.started == true
+        return chain call(address, "/", "again", result.token)
+          then(second)
+            capture claims
+            capture address
+            capture mode
+            assert second.status == 200
+            updated = readClaims(second.token)
+            assert updated.clientId == claims.clientId
+            assert updated.sessionId != claims.sessionId
+            return badStartup(address, mode)
+
+badStartup(address, mode)
+    return chain call(address, "/", "invalid", "bad-token")
+      then(result)
+        capture address
+        capture mode
+        assert result.status == 401
+        assert result.token == null
+        if mode == "default"
+            return null
+        return chain call(address, "/", "fail")
+          then(result)
+            assert result.status == 500
+            assert result.token == null
+            assert result.body.error == "InternalServerError"
+            return null

@@ -1,0 +1,86 @@
+import js "node:crypto" as crypto
+import js global Promise
+
+export configure(builder, options = null)
+export processStart(handler, path, input)
+export validateStartRoutes(routes)
+export start(input)
+
+configure(builder, options = null)
+    if options == null
+        options = {}
+    if !is_object(options) or is_array(options)
+        throw "UI configuration must be a map"
+    for options as name: value
+        if name != "start"
+            throw "Unknown UI option: ${name}"
+    target = options.start
+    if target == null
+        target = {
+            module: "@lango-project/lango-ui"
+            handler: "start"
+        }
+    if !is_object(target) or is_array(target)
+        throw "UI start must be a module/handler map"
+    for target as name: value
+        if name != "module" and name != "handler"
+            throw "Unknown UI start option: ${name}"
+    builder.addMiddleware("ui", {
+        module: "@lango-project/lango-ui"
+        handler: "processHandlers"
+    })
+    builder.addMiddleware("ui-start", {
+        module: "@lango-project/lango-ui"
+        handler: "processStart"
+        validate: "validateStartRoutes"
+    })
+    builder.endpoint({
+        path: "/"
+        module: target.module
+        handler: target.handler
+        middleware: "ui-start"
+        auth: "anonymous"
+    })
+    return builder
+
+start(input)
+    return null
+
+validateStartRoutes(routes)
+    bootstrap(routes)
+    return null
+
+bootstrap(routes)
+    starts = 0
+    for routes as route
+        if route.middleware == "ui-start"
+            if route.path != "/" or route.auth != "anonymous"
+                throw "UI start requires an anonymous endpoint at /"
+            starts = starts + 1
+    if starts != 1
+        throw "UI requires exactly one start endpoint at /"
+    return {
+        pingUrl: lifecyclePath(routes, "ui-ping")
+        clientErrorUrl: lifecyclePath(routes, "ui-error")
+    }
+
+lifecyclePath(routes, name)
+    found = null
+    for routes as route
+        if route.middleware == name
+            if found != null or route.kind != "endpoint" or route.path.includes("*")
+                throw "UI requires at most one exact ${name} endpoint"
+            found = route.path
+    return found
+
+processStart(handler, path, input)
+    context server
+    context token
+    if path != "/"
+        throw "UI start requires /"
+    result = bootstrap(server.routes())
+    token.set("sessionId", crypto/randomUUID())
+    return chain Promise/resolve(handler(input))
+      then(ignored)
+        capture result
+        return result

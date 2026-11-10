@@ -1,0 +1,9 @@
+import js "@lango-test/ui-application" as app
+
+export main(args)
+
+main(args)
+    return chain app/main(args)
+      then(ignored)
+        println("UI consumer completed")
+        return null

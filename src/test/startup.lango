@@ -1,0 +1,153 @@
+import js "@lango-project/lango-ui" as ui
+import js global Promise
+import js global Object
+
+class RouteContext(routes)
+    methods
+        routes()
+
+RouteContext(routes)
+    @routes = routes
+
+RouteContext:routes()
+    return from_json(to_json(@routes))
+
+class Identity()
+    methods
+        set(name, value)
+        get(name)
+
+Identity()
+    @claims = {}
+
+Identity:set(name, value)
+    @claims[name] = value
+    return @this
+
+Identity:get(name)
+    return @claims[name]
+
+routes()
+    result = []
+    result.add({
+        path: "/"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-start"
+    })
+    return result
+
+test "startup ignores handler output and advertises absent optional channels as null"
+    return startWithoutChannels()
+
+startWithoutChannels()
+    context server = new RouteContext(routes())
+    context token = new Identity()
+    handler = (input)
+        return new ui/Form("not-an-initial-screen")
+    return chain ui/processStart(handler, "/", {})
+      then(result)
+        capture token
+        assert result.pingUrl == null
+        assert result.clientErrorUrl == null
+        assert !Object/hasOwn(result, "view")
+        assert !Object/hasOwn(result, "cmds")
+        assert is_string(token.get("sessionId"))
+        return null
+
+test "startup discovers configured channel paths and creates a new session each time"
+    return startWithChannels()
+
+startWithChannels()
+    definitions = routes()
+    definitions.add({
+        path: "/events/custom-ping"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-ping"
+    })
+    definitions.add({
+        path: "/events/custom-error"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-error"
+    })
+    context server = new RouteContext(definitions)
+    context token = new Identity()
+    return chain ui/processStart(started, "/", {
+        value: "input"
+    })
+      then(result)
+        capture ui
+        capture server
+        capture token
+        assert result.pingUrl == "/events/custom-ping"
+        assert result.clientErrorUrl == "/events/custom-error"
+        assert token.get("started") == "input"
+        previous = token.get("sessionId")
+        return chain ui/processStart(ui.start, "/", {})
+          then(result)
+            capture token
+            capture previous
+            assert token.get("sessionId") != previous
+            return null
+
+started(input)
+    context token
+    return chain Promise/resolve(input)
+      then(values)
+        capture token
+        token.set("started", values.value)
+        return null
+
+test "startup validator rejects missing, misplaced and ambiguous lifecycle routes"
+    expectFailure([])
+    definitions = routes()
+    route = definitions[0]
+    route.path = "/elsewhere"
+    expectFailure(definitions)
+    definitions = routes()
+    route = definitions[0]
+    route.auth = "login"
+    expectFailure(definitions)
+    definitions = routes()
+    for ["/one", "/two"] as path
+        definitions.add({
+            path: path
+            kind: "endpoint"
+            auth: "anonymous"
+            middleware: "ui-ping"
+        })
+    expectFailure(definitions)
+    definitions = routes()
+    definitions.add({
+        path: "/errors/*"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-error"
+    })
+    expectFailure(definitions)
+
+expectFailure(definitions)
+    failed = false
+    try
+        ui/validateStartRoutes(definitions)
+    catch error
+        failed = true
+    assert failed
+    return null
+
+test "a rejected Start handler never produces a bootstrap response"
+    return failedStart()
+
+failedStart()
+    context server = new RouteContext(routes())
+    context token = new Identity()
+    handler = (input)
+        return Promise/reject("Start failed")
+    return chain ui/processStart(handler, "/", {})
+      then(result)
+        throw "Unexpected startup success"
+      catch(error)
+        assert error == "Start failed"
+        return null

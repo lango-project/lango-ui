@@ -10,6 +10,11 @@ import "./commands"
     alias CommandsClass = class Commands
 import "./middleware"
     alias process = processHandlers(handler, path, input)
+import "./startup"
+    alias configureUI = configure(builder, options = null)
+    alias processStartup = processStart(handler, path, input)
+    alias validateStartup = validateStartRoutes(routes)
+    alias defaultStart = start(input)
 import "./command_functions"
     alias setValueCommand = setValue(name, value)
     alias showAlertCommand = showAlert(options)
@@ -42,6 +47,10 @@ export global Value
 export global Input
 export global Commands
 export processHandlers(handler, path, input)
+export configure(builder, options = null)
+export processStart(handler, path, input)
+export validateStartRoutes(routes)
+export start(input)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -75,6 +84,18 @@ global Commands = CommandsClass
 
 processHandlers(handler, path, input)
     return process(handler, path, input)
+
+configure(builder, options = null)
+    return configureUI(builder, options)
+
+processStart(handler, path, input)
+    return processStartup(handler, path, input)
+
+validateStartRoutes(routes)
+    return validateStartup(routes)
+
+start(input)
+    return defaultStart(input)
 
 setValue(name, value)
     return setValueCommand(name, value)

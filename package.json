@@ -27,7 +27,7 @@
   ],
   "scripts": {
     "build": "lango run tools/clean.lango && lango build src/library.lango --out dist/library.mjs",
-    "test": "npm run build && lango test src/test/core.lango --build-dir .test-output/core && lango test src/test/middleware.lango --build-dir .test-output/middleware && lango test src/test/package.lango --build-dir .test-output/package",
+    "test": "npm run build && lango test src/test/core.lango --build-dir .test-output/core && lango test src/test/middleware.lango --build-dir .test-output/middleware && lango test src/test/startup.lango --build-dir .test-output/startup && lango test src/test/package.lango --build-dir .test-output/package",
     "prepack": "npm run build"
   },
   "devDependencies": {

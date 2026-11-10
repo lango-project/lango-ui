@@ -41,6 +41,67 @@ result, and returns `{ cmds: [...] }` with an optional `view` field. A handler
 returning null omits `view`. Exceptions propagate through the server's normal
 error pipeline; no successful UI response is produced.
 
+## Session startup
+
+Use `configure(builder, options = null)` to register the ordinary `ui` middleware,
+the `ui-start` middleware and its anonymous POST `/` endpoint:
+
+```lango
+import js "@lango-project/lango-ui" as ui
+
+ui/configure(builder, {
+    start: {
+        module: "@shop/lifecycle"
+        handler: "opened"
+    }
+})
+```
+
+Omit `options` or `start` for a session without an application Start handler.
+The helper returns the builder. It reserves POST `/`; an existing endpoint at
+that path is a configuration error. Do not register `ui` a second time when using
+this helper. Static file serving remains a separate server configuration:
+
+```lango
+builder.configure({
+    static: {
+        directory: "./public"
+    }
+})
+```
+
+GET/HEAD `/` serve unchanged HTML and do not start a session. The client then
+sends POST `/` with an object body, normally `{}`, and `Content-Type:
+application/json`. Lango Server verifies a supplied token or creates an anonymous
+token and invokes Register when no token was supplied. UI then sets a new
+`sessionId` claim and invokes the optional Start handler in the worker. A valid
+supplied token retains its `clientId`; each successful start gets a new session.
+Start may return a Promise, and its return value is ignored. It does not create
+the first view or install a commands context.
+
+The response body contains `pingUrl` and `clientErrorUrl`, discovered from the
+configured routes selecting `ui-ping` and `ui-error`. An absent channel is null.
+The signed token is returned in `x-lango-token`; the response is not cached.
+Handler failures return the server's normal error without a token or bootstrap
+data. Invalid or expired supplied tokens are rejected rather than replaced.
+
+For XML configuration, the equivalent startup declaration is:
+
+```xml
+<routes>
+    <middleware name="ui-start" module="@lango-project/lango-ui"
+                handler="processStart" validate="validateStartRoutes"/>
+    <ui-start path="/" module="@shop/lifecycle" handler="opened" auth="anonymous"/>
+</routes>
+```
+
+For no application hook, use `module="@lango-project/lango-ui" handler="start"`
+on the endpoint. Ordinary UI routes still need their own `ui` registration when
+configuring XML directly. The startup validator runs before listening and
+requires exactly one anonymous `ui-start` route at `/` and at most one exact
+route per lifecycle channel. This feature requires the updated Lango Server
+with middleware startup validators and `context server.routes()` support.
+
 ## Building a view
 
 ```lango
@@ -134,6 +195,11 @@ The consumer test packs and installs the packages in a temporary application.
 It checks synchronous and Promise handlers, serialization, failure recovery and
 compiler-free execution.
 
-Start (`POST /`), Ping, client error reporting, token renewal, and the remaining
+Ping, client error reporting, token renewal, and the remaining
 control catalog are not implemented yet. This increment does not change the
 existing Lango Client or provide a complete runnable browser application.
+
+The packed consumer test uses a separate executable runner and checks its
+completion marker. When testing unreleased compiler changes, install a local
+compiler archive first. XML literals containing hyphenated tag names require
+the XML/kebab normalization fix currently in the local compiler.

@@ -35,22 +35,27 @@ test "packed UI works without the compiler and optionally integrates with worker
         }
         fs/writeFileSync(path/join(dir, "package.json"), to_json(app))
         install = ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive]
-        args = [path/join(dir, "consumer.mjs")]
+        args = [path/join(dir, "runner.mjs")]
         if process.env.LANGO_UI_TEST_SERVER != null
             serverRoot = path/resolve(process.env.LANGO_UI_TEST_SERVER)
             install.add(pack(serverRoot, dir))
             args.add("server")
         npm(install, dir)
         compiler = path/join(root, "node_modules", "@lango-project", "lango-js", "src", "cli.mjs")
-        children/execFileSync(process.execPath, [compiler, "build", "src/test/consumer.lango", "--out", args[0]], {
+        children/execFileSync(process.execPath, [compiler, "build", "src/test/consumer.lango", "--out", path/join(dir, "consumer.mjs")], {
             cwd: root
             encoding: "utf8"
         })
-        children/execFileSync(process.execPath, args, {
+        children/execFileSync(process.execPath, [compiler, "build", "src/test/consumer_runner.lango", "--out", args[0], "--executable"], {
+            cwd: root
+            encoding: "utf8"
+        })
+        output = children/execFileSync(process.execPath, args, {
             cwd: dir
             encoding: "utf8"
             timeout: 15000
         })
+        assert output.includes("UI consumer completed")
         assert !fs/existsSync(path/join(dir, "node_modules", "@lango-project", "lango-js"))
     finally
         fs/rmSync(dir, {
