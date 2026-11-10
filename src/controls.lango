@@ -1,4 +1,5 @@
 import js global Reflect
+import js global Object
 import "./snapshot"
     snapshot(value)
     controlName(name)
@@ -9,11 +10,13 @@ export class Control(name = null)
         name
     methods
         setOption(name, value)
+        configure(options)
         clone(name = null)
         toJSON()
 
 export class Container(name = null) : Control
     methods
+        setOption(name, value)
         add(control)
         clone(name = null)
         toJSON()
@@ -26,9 +29,54 @@ export class Form(name = null, inheritedNames = null) : Container
         toJSON()
 
 export class Text(name = null) : Control
-export class Button(name = null) : Control
-export class Value(name = null) : Control
-export class Input(name = null) : Control
+export class Field(name = null) : Control
+export class Button(name = null) : Field
+export class Value(name = null) : Field
+export class Input(name = null) : Field
+
+export class Row(name = null) : Container
+export class Col(name = null) : Container
+export class Table(name = null) : Container
+export class TableHeader(name = null) : Container
+export class TableRow(name = null) : Container
+export class TableCol(name = null) : Control
+export class TableCell(name = null) : Container
+export class TableDivider(name = null) : Control
+export class Image(name = null) : Control
+export class Markdown(name = null) : Control
+export class FormSpinner(name = null) : Control
+export class Checkbox(name = null) : Field
+export class Radio(name = null) : Field
+export class RadioOption(name = null) : Control
+export class Switch(name = null) : Field
+export class Range(name = null) : Field
+export class InputGroup(name = null) : Container
+export class Select(name = null) : Field
+export class Chip(name = null) : Field
+export class ComboBox(name = null) : Field
+export class Accordion(name = null) : Container
+export class AccordionItem(name = null) : Control
+export class Alert(name = null) : Control
+export class Avatar(name = null) : Control
+export class Badge(name = null) : Control
+export class Breadcrumb(name = null) : Container
+export class BreadcrumbItem(name = null) : Control
+export class Toolbar(name = null) : Container
+export class Card(name = null) : Control
+export class CardGroup(name = null) : Container
+export class Dialog(name = null) : Control
+export class ListGroup(name = null) : Container
+export class Menu(name = null) : Container
+export class MenuItem(name = null) : Container
+export class Nav(name = null) : Container
+export class NavItem(name = null) : Control
+export class NavBar(name = null) : Container
+export class NavBarItem(name = null) : NavItem
+export class Progress(name = null) : Control
+export class Tab(name = null) : Container
+export class TabItem(name = null) : Control
+export class Toast(name = null) : Control
+export class ToastStack(name = null) : Container
 
 Control(name = null)
     @name = controlName(name)
@@ -51,12 +99,19 @@ Control:setOption(name, value)
           @options[name] = value
     return @this
 
+Control:configure(options)
+    if !is_object(options) or is_array(options)
+        throw "Control.configure requires an options map"
+    for options as name: value
+        setOption(name, value)
+    return @this
+
 Control:clone(name = null)
     if name == null
         name = @name
     result = Reflect/construct(@this.constructor, [name])
     for @options as key: value
-        result.setOption(key, snapshot(value))
+        result.setOption(key, cloneOption(value))
     return result
 
 Control:toJSON()
@@ -69,6 +124,12 @@ Container(name = null)
     super(name)
     _type = "Container"
     @controls = []
+    _childrenField = "controls"
+
+Container:setOption(name, value)
+    if name == _childrenField
+        throw "Use add() to populate ${name}"
+    return super.setOption(name, value)
 
 Container:add(control)
     if not is_kindof(control, Control)
@@ -89,7 +150,8 @@ Container:toJSON()
     children = []
     for @controls as control
         children.add(control.toJSON())
-    result.controls = children
+    field = _childrenField
+    result[field] = children
     return result
 
 Form(name = null, inheritedNames = null)
@@ -121,6 +183,10 @@ Text(name = null)
     super(name)
     _type = "Text"
 
+Field(name = null)
+    super(name)
+    _type = "Field"
+
 Button(name = null)
     super(name)
     _type = "Button"
@@ -132,3 +198,203 @@ Value(name = null)
 Input(name = null)
     super(name)
     _type = "Input"
+
+cloneOption(value)
+    if is_kindof(value, Control)
+        return value.clone()
+    if is_array(value)
+        result = []
+        for value as item
+            result.add(cloneOption(item))
+        return result
+    if is_object(value)
+        prototype = Object/getPrototypeOf(value)
+        if prototype == null or prototype == Object/getPrototypeOf({})
+            result = Object/create(null)
+            for value as name: item
+                result[name] = cloneOption(item)
+            return result
+    return snapshot(value)
+
+Row(name = null)
+    super(name)
+    _type = "Row"
+
+Col(name = null)
+    super(name)
+    _type = "Col"
+
+Table(name = null)
+    super(name)
+    _type = "Table"
+
+TableHeader(name = null)
+    super(name)
+    _type = "TableHeader"
+
+TableRow(name = null)
+    super(name)
+    _type = "TableRow"
+
+TableCol(name = null)
+    super(name)
+    _type = "TableCol"
+
+TableCell(name = null)
+    super(name)
+    _type = "TableCell"
+
+TableDivider(name = null)
+    super(name)
+    _type = "TableDivider"
+
+Image(name = null)
+    super(name)
+    _type = "Image"
+
+Markdown(name = null)
+    super(name)
+    _type = "Markdown"
+
+FormSpinner(name = null)
+    super(name)
+    _type = "FormSpinner"
+
+Checkbox(name = null)
+    super(name)
+    _type = "Checkbox"
+
+Radio(name = null)
+    super(name)
+    _type = "Radio"
+
+RadioOption(name = null)
+    super(name)
+    _type = "RadioOption"
+
+Switch(name = null)
+    super(name)
+    _type = "Switch"
+
+Range(name = null)
+    super(name)
+    _type = "Range"
+
+InputGroup(name = null)
+    super(name)
+    _type = "InputGroup"
+
+Select(name = null)
+    super(name)
+    _type = "Select"
+
+Chip(name = null)
+    super(name)
+    _type = "Chip"
+
+ComboBox(name = null)
+    super(name)
+    _type = "ComboBox"
+
+Accordion(name = null)
+    super(name)
+    _type = "Accordion"
+    _childrenField = "items"
+
+AccordionItem(name = null)
+    super(name)
+    _type = "AccordionItem"
+
+Alert(name = null)
+    super(name)
+    _type = "Alert"
+
+Avatar(name = null)
+    super(name)
+    _type = "Avatar"
+
+Badge(name = null)
+    super(name)
+    _type = "Badge"
+
+Breadcrumb(name = null)
+    super(name)
+    _type = "Breadcrumb"
+    _childrenField = "items"
+
+BreadcrumbItem(name = null)
+    super(name)
+    _type = "BreadcrumbItem"
+
+Toolbar(name = null)
+    super(name)
+    _type = "Toolbar"
+    _childrenField = "items"
+
+Card(name = null)
+    super(name)
+    _type = "Card"
+
+CardGroup(name = null)
+    super(name)
+    _type = "CardGroup"
+    _childrenField = "cards"
+
+Dialog(name = null)
+    super(name)
+    _type = "Dialog"
+
+ListGroup(name = null)
+    super(name)
+    _type = "ListGroup"
+    _childrenField = "items"
+
+Menu(name = null)
+    super(name)
+    _type = "Menu"
+    _childrenField = "items"
+
+MenuItem(name = null)
+    super(name)
+    _type = "MenuItem"
+    _childrenField = "subItems"
+
+Nav(name = null)
+    super(name)
+    _type = "Nav"
+    _childrenField = "items"
+
+NavItem(name = null)
+    super(name)
+    _type = "NavItem"
+
+NavBar(name = null)
+    super(name)
+    _type = "NavBar"
+    _childrenField = "items"
+
+NavBarItem(name = null)
+    super(name)
+    _type = "NavBarItem"
+
+Progress(name = null)
+    super(name)
+    _type = "Progress"
+
+Tab(name = null)
+    super(name)
+    _type = "Tab"
+    _childrenField = "items"
+
+TabItem(name = null)
+    super(name)
+    _type = "TabItem"
+
+Toast(name = null)
+    super(name)
+    _type = "Toast"
+
+ToastStack(name = null)
+    super(name)
+    _type = "ToastStack"
+    _childrenField = "toasts"

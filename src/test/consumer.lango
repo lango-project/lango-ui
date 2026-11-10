@@ -16,6 +16,7 @@ export asynchronous(input)
 export fail(input)
 export registered(input)
 export started(input)
+export catalog(input)
 
 main(args)
     assert ui.Form == controls.Form
@@ -70,7 +71,7 @@ serverTest()
             module: "@lango-project/lango-ui"
             handler: "processHandlers"
         })
-        for ["save", "asynchronous", "fail"] as handler
+        for ["save", "asynchronous", "fail", "catalog"] as handler
             builder.endpoint({
                 path: "/${handler}"
                 module: "@lango-test/ui-application"
@@ -134,8 +135,60 @@ scenario(address)
         assert !Object/hasOwn(result.body, "cmds")
         return call(address, "/save", "recovered")
       then(result)
+        capture address
         assertPacket(result, "recovered")
+        return call(address, "/catalog", "2026-11-10")
+      then(result)
+        assert result.status == 200
+        assert result.body.view.type == "CardGroup"
+        card = result.body.view.cards[0]
+        assert card.type == "Card"
+        assert card.body.type == "Tab"
+        assert card.body.variant == "pills"
+        field = card.body.items[0].content
+        assert field.type == "Input"
+        assert field.variant == "Date"
+        assert result.body.cmds[0].toast.body.type == "Text"
+        assert result.body.cmds[1].type == "values"
+        assert result.body.cmds[1].values.date == "2026-11-10"
         return null
+
+catalog(input)
+    assert ui.Card == controls.Card
+    assert ui.Tab == controls.Tab
+    field = new ui/Input("date")
+    field.configure({
+        variant: "Date"
+        value: input.name
+    })
+    item = new ui/TabItem("details")
+    item.configure({
+        label: "Details"
+        content: field
+    })
+    tabs = new ui/Tab("sections")
+    tabs.configure({
+        variant: "pills"
+    })
+    tabs.add(item)
+    card = new ui/Card("detailsCard")
+    card.configure({
+        body: tabs
+    })
+    cards = new ui/CardGroup("cards")
+    cards.add(card)
+    text = new ui/Text()
+    text.configure({
+        text: "Loaded"
+    })
+    toast = new ui/Toast("loaded")
+    toast.configure({
+        body: text
+        theme: "Success"
+    })
+    ui/showToast(toast, "notifications")
+    ui/setValue("date", input.name)
+    return cards
 
 assertPacket(result, name)
     assert result.status == 200

@@ -201,19 +201,24 @@ save(input)
     return form
 ```
 
-Available controls in this first increment are `Control`, `Container`, `Form`,
-`Text`, `Button`, `Value` and `Input`. All controls are exported from both the
-package root and `@lango-project/lango-ui/controls`.
+The [control catalog](docs/controls.md) covers the 51 definition builders,
+including layout, tables, fields, cards, navigation, dialogs and notifications.
+All are exported from both the package root and
+`@lango-project/lango-ui/controls`.
 
 - Constructors accept an optional name. Form also accepts `inheritedNames` as
   its second argument, an array of names whose values the client collects from
   the parent form.
+- `configure(options)` sets multiple fields from a map and returns the control.
 - `setOption(name, value)` adds renderer-independent definition fields and
   returns the control. Structural fields (`type`, `name`, `controls`,
   `inheritedNames`) use the dedicated constructor, property or method instead.
-- `Container.add(control)` appends a child and returns the container.
+- `Container.add(control)` appends a child and returns the container. Collection
+  controls use their dedicated field (`items`, `cards`, `subItems` or `toasts`)
+  instead of `controls`. Populate that list with `add`, not `setOption`.
 - `clone(name = null)` preserves the concrete class and deeply copies its JSON
-  options and children. Null preserves the original name. Custom option values
+  options and children, including controls in nested slots. Null preserves the
+  original name. Other custom option values
   follow their JSON representation, including any `toJSON()` conversion.
 - `toJSON()` returns the wire definition. Containers have a `controls` array;
   forms also have `inheritedNames`. Use native `JSON.stringify()` for the wire
@@ -277,9 +282,10 @@ The consumer test packs and installs the packages in a temporary application.
 It checks synchronous and Promise handlers, serialization, failure recovery and
 compiler-free execution.
 
-The remaining control catalog and the replacement browser client are not
-implemented yet. This increment does not change the
-existing Lango Client or provide a complete runnable browser application.
+The catalog currently constructs JSON definitions. The replacement browser
+renderer/client is a separate stage; this package does not change the existing
+Lango Client or provide a complete runnable browser application. Deferred
+controls and client-specific behavior are listed in the catalog.
 
 The packed consumer test uses a separate executable runner and checks its
 completion marker. When testing unreleased compiler changes, install a local

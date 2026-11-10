@@ -1,0 +1,230 @@
+import js "@lango-project/lango-ui" as ui
+import js "@lango-project/lango-ui/controls" as controls
+import js "node:assert/strict" as check
+import js global JSON
+
+test "a form layout combines field inheritance, input variants and arbitrary values"
+    row = new ui/Row()
+    column = new ui/Col("details")
+    column.configure({
+        width: 6
+    })
+    input = new ui/Input("amount")
+    assert is_kindof(input, ui.Field)
+    assert input.configure({
+        variant: "Decimal"
+        label: "Amount"
+        value: "12345678901234567890.123456789"
+        required: true
+        aria: {
+            description: "Enter the amount"
+        }
+    }) == input
+    column.add(input)
+    row.add(column)
+    form = new ui/Form("order", ["customerId"])
+    form.add(row)
+    wire = from_json(JSON/stringify(form))
+    assert wire.controls[0].type == "Row"
+    assert wire.controls[0].controls[0].width == 6
+    field = wire.controls[0].controls[0].controls[0]
+    assert field.type == "Input"
+    assert field.variant == "Decimal"
+    assert field.value == "12345678901234567890.123456789"
+    assert field.aria.description == "Enter the amount"
+    assert ui.Field == controls.Field
+    assert ui.Row == controls.Row
+
+test "clones independently copy controls nested in card slots, maps and arrays"
+    title = new ui/Text("heading")
+    title.configure({
+        text: "Before"
+    })
+    button = new ui/Button("save")
+    button.configure({
+        caption: "Save"
+        variant: "outline"
+    })
+    body = new ui/Container()
+    body.add(new ui/Image("photo"))
+    style = {
+        color: "red"
+    }
+    card = new ui/Card("original")
+    card.configure({
+        header: title
+        body: body
+        buttons: [button]
+        style: style
+    })
+    copy = card.clone("copy")
+    title.setOption("text", "After")
+    button.setOption("caption", "Changed")
+    style.color = "blue"
+    body.add(new ui/Markdown("extra"))
+    wire = copy.toJSON()
+    assert wire.type == "Card"
+    assert wire.name == "copy"
+    assert wire.header.text == "Before"
+    assert wire.body.controls.length == 1
+    assert wire.buttons[0].caption == "Save"
+    assert wire.style.color == "red"
+    assert card.toJSON().name == "original"
+
+test "menus and navigation serialize their dedicated item collections"
+    nested = new ui/MenuItem("open")
+    nested.configure({
+        label: "Open"
+        url: "/open"
+    })
+    menu = new ui/Menu("actions")
+    branch = new ui/MenuItem("files")
+    branch.add(nested)
+    menu.add(branch)
+    copy = menu.clone()
+    branch.add(new ui/MenuItem("another"))
+    wire = copy.toJSON()
+    assert wire.items[0].subItems.length == 1
+    assert wire.items[0].subItems[0].url == "/open"
+    assert !("controls" in wire)
+    nav = new ui/NavBar("navigation")
+    item = new ui/NavBarItem("home")
+    assert is_kindof(item, ui.NavItem)
+    item.configure({
+        active: true
+        content: new ui/Text()
+    })
+    nav.add(item)
+    navigation = nav.toJSON()
+    assert navigation.items[0].type == "NavBarItem"
+    assert navigation.items[0].content.type == "Text"
+
+test "select, radio and combobox options retain values and nested control definitions"
+    radio = new ui/Radio("delivery")
+    option = new ui/RadioOption()
+    option.configure({
+        value: {
+            code: "express"
+        }
+        label: "Express"
+        enabled: true
+    })
+    radio.configure({
+        options: [option]
+        selectedIndex: 0
+    })
+    assert is_kindof(radio, ui.Field)
+    select = new ui/Select("country")
+    choices = []
+    choices.add({
+        value: null
+        label: "Choose a country"
+    })
+    select.configure({
+        options: choices
+    })
+    combo = new ui/ComboBox("products")
+    options = []
+    options.add({
+        value: null
+        control: new ui/Text("group")
+    })
+    options.add({
+        value: 7
+        control: new ui/Card("product")
+    })
+    combo.configure({
+        multi: true
+        value: [7]
+        options: options
+    })
+    cloned = combo.clone().toJSON()
+    assert cloned.options[0].value == null
+    assert cloned.options[1].control.type == "Card"
+    check/deepStrictEqual(cloned.value, [7])
+    definition = radio.toJSON()
+    assert definition.options[0].value.code == "express"
+    selected = select.toJSON()
+    assert selected.options.length == 1
+
+test "table builders preserve headers, rows, columns, rich cells and dividers"
+    table = new ui/Table("orders")
+    table.configure({
+        stripedRows: true
+        hoverableRows: true
+        caption: "Orders"
+    })
+    col = new ui/TableCol()
+    col.configure({
+        width: 4
+        resize: true
+    })
+    heading = new ui/TableCell()
+    heading.configure({
+        colSpan: 2
+    })
+    heading.add(new ui/Text("title"))
+    headerRow = new ui/TableRow()
+    headerRow.add(heading)
+    header = new ui/TableHeader()
+    header.add(headerRow)
+    row = new ui/TableRow("first")
+    cell = new ui/TableCell()
+    cell.add(new ui/Button("open"))
+    row.add(cell)
+    table.add(col).add(header).add(row).add(new ui/TableDivider())
+    wire = table.clone().toJSON()
+    assert wire.controls.length == 4
+    assert wire.controls[0].type == "TableCol"
+    assert wire.controls[1].controls[0].controls[0].colSpan == 2
+    assert wire.controls[2].controls[0].controls[0].type == "Button"
+    assert wire.controls[3].type == "TableDivider"
+
+test "tabs, accordion, cards and toast stacks keep structural lists separate from options"
+    tabs = new ui/Tab("tabs")
+    tabs.configure({
+        variant: "pills"
+        active: "details"
+    })
+    item = new ui/TabItem("details")
+    item.configure({
+        label: "Details"
+        content: new ui/Form("detailsForm")
+    })
+    tabs.add(item)
+    accordion = new ui/Accordion("sections")
+    accordion.add(new ui/AccordionItem("summary"))
+    cards = new ui/CardGroup("cards")
+    cards.add(new ui/Card("card"))
+    toasts = new ui/ToastStack("notifications")
+    toasts.add(new ui/Toast("saved"))
+    result = tabs.clone().toJSON()
+    assert result.items[0].content.type == "Form"
+    assert result.variant == "pills"
+    folded = accordion.toJSON()
+    assert folded.items.length == 1
+    grouped = cards.toJSON()
+    assert grouped.cards.length == 1
+    stacked = toasts.toJSON()
+    assert stacked.toasts.length == 1
+    expectStructuralFailure(tabs, "items")
+    expectStructuralFailure(cards, "cards")
+    expectStructuralFailure(toasts, "toasts")
+
+test "cloning option maps preserves prototype-like data keys without changing prototypes"
+    data = from_json("{\"__proto__\":{\"safe\":true}}")
+    value = new ui/Value("data")
+    value.setOption("value", data)
+    copy = value.clone()
+    wire = copy.toJSON()
+    assert wire.value["__proto__"].safe == true
+    check/deepStrictEqual(from_json(JSON/stringify(wire)).value, data)
+
+expectStructuralFailure(control, field)
+    failed = false
+    try
+        control.setOption(field, [])
+    catch error
+        failed = true
+    assert failed
+    return null

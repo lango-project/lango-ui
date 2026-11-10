@@ -2,6 +2,12 @@
 
 ## 0.3.0 — Unreleased
 
+- Expand the definition catalog to 51 control classes with field inheritance,
+  dedicated collection fields and map-based configuration.
+- Preserve independent nested control definitions when cloning composite views.
+- Document the catalog, variant convention and collection wire shapes; verify
+  rich views and command payloads through an installed worker consumer.
+
 - Add optional Ping and client error endpoints with application-defined paths
   and hooks, successful-request token renewal and bounded error reporting.
 - Validate the channel payloads, discard hook return values and return explicit
