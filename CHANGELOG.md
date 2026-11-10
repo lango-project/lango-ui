@@ -2,6 +2,10 @@
 
 ## 0.3.0 — Unreleased
 
+- Add optional Ping and client error endpoints with application-defined paths
+  and hooks, successful-request token renewal and bounded error reporting.
+- Validate the channel payloads, discard hook return values and return explicit
+  JWT-free HTTP failures for invalid reports and exceeded quotas.
 - Add POST / session startup with optional application hooks, per-start session
   ids, route-derived lifecycle URLs and pre-listen configuration validation.
 - Execute the installed consumer test through a separate runner and require a

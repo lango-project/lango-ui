@@ -1,0 +1,21 @@
+import "../report_limiter"
+    class ReportLimiter
+
+test "report quotas bound each IP and reset at the next minute"
+    limiter = new ReportLimiter(2, 10)
+    assert limiter.allow("client", 1000)
+    assert limiter.allow("client", 2000)
+    assert !limiter.allow("client", 3000)
+    assert limiter.allow("another", 3000)
+    assert limiter.allow("client", 60000)
+    assert limiter.allow("client", 61000)
+    assert !limiter.allow("client", 62000)
+
+test "the worker quota bounds distinct IP entries and prototype-like keys are safe"
+    limiter = new ReportLimiter(2, 3)
+    assert limiter.allow("__proto__", 1000)
+    assert limiter.allow("constructor", 1000)
+    assert limiter.allow("new", 1000)
+    assert !limiter.allow("fourth", 1000)
+    assert !limiter.allow("__proto__", 1000)
+    assert limiter.allow("fourth", 60000)

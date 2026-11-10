@@ -31,6 +31,7 @@ test "packed UI works without the compiler and optionally integrates with worker
             private: true
             exports: {
                 ".": "./consumer.mjs"
+                "./lifecycle": "./lifecycle_consumer.mjs"
             }
         }
         fs/writeFileSync(path/join(dir, "package.json"), to_json(app))
@@ -53,7 +54,7 @@ test "packed UI works without the compiler and optionally integrates with worker
         output = children/execFileSync(process.execPath, args, {
             cwd: dir
             encoding: "utf8"
-            timeout: 15000
+            timeout: 30000
         })
         assert output.includes("UI consumer completed")
         assert !fs/existsSync(path/join(dir, "node_modules", "@lango-project", "lango-js"))

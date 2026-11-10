@@ -7,6 +7,8 @@ import js global Reflect
 import js global Buffer
 import js global Object
 import js "node:fs" as fs
+import "./lifecycle_consumer"
+    alias exerciseChannels = exercise(api)
 
 export main(args)
 export save(input)
@@ -86,6 +88,9 @@ serverTest()
           then(ignored)
             capture api
             return startupSuite(api)
+          then(ignored)
+            capture api
+            return exerciseChannels(api)
 
 call(address, route, name, bearer = null)
     headers = {

@@ -1,0 +1,337 @@
+import js "@lango-project/lango-ui" as ui
+import js global Reflect
+import js global process
+import js global fetch
+import js global Promise
+import js global Date
+import js global Math
+import js global Buffer
+import js global Object
+import js "node:fs" as fs
+
+export exercise(api)
+export registered(input)
+export validate(input)
+export heartbeat(input)
+export issue(report)
+
+exercise(api)
+    return chain serve(api, "default")
+      then(ignored)
+        capture api
+        return serve(api, "custom")
+      then(ignored)
+        capture api
+        return serve(api, "xml")
+
+registered(input)
+    context token
+    token.AddAuth("user")
+    token.set("marker", "preserved")
+    return null
+
+validate(input)
+    context request
+    return request.headers["x-deny"] != "yes"
+
+heartbeat(input)
+    context token
+    context request
+    return chain Promise/resolve(null)
+      then(ignored)
+        capture token
+        capture request
+        if request.headers["x-fail"] == "yes"
+            throw "Private Ping failure"
+        token.set("pinged", true)
+        return new ui/Form("ignored")
+
+issue(report)
+    context token
+    context request
+    return chain Promise/resolve(report)
+      then(value)
+        capture token
+        capture request
+        if request.headers["x-fail"] == "yes"
+            throw "Private report failure"
+        assert value.count >= 1
+        token.set("reported", value.code)
+        return new ui/Form("ignored")
+
+serve(api, mode)
+    server = null
+    if mode == "xml"
+        xml = <routes>
+            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+            <middleware name="ui-ping" module="@lango-project/lango-ui" handler="processPing" validate="validateStartRoutes"/>
+            <middleware name="ui-error" module="@lango-project/lango-ui" handler="processClientError" validate="validateStartRoutes"/>
+            <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
+            <ui-ping path="/events/custom-ping" module="@lango-test/ui-application/lifecycle" handler="heartbeat" auth="anonymous"/>
+            <ui-error path="/events/custom-error" module="@lango-test/ui-application/lifecycle" handler="issue" auth="anonymous"/>
+            <event name="register" module="@lango-test/ui-application/lifecycle" handler="registered"/>
+            <event name="validate" module="@lango-test/ui-application/lifecycle" handler="validate"/>
+        </routes>
+        fs/writeFileSync("routes.xml", "${xml}")
+        server = Reflect/construct(api.Server, [process.cwd()])
+      else
+          builder = Reflect/construct(api.Builder, [process.cwd()])
+          builder.configure({
+              key: "01234567890123456789012345678901"
+              port: 0
+              workers: 1
+          })
+          options = {
+              ping: {
+                  path: "/events/custom-ping"
+              }
+              error: {
+                  path: "/events/custom-error"
+              }
+          }
+          if mode == "custom"
+              options.ping.module = "@lango-test/ui-application/lifecycle"
+              options.ping.handler = "heartbeat"
+              options.error.module = "@lango-test/ui-application/lifecycle"
+              options.error.handler = "issue"
+          ui/configure(builder, options)
+          for ["register", "validate"] as name
+              handler = name
+              if name == "register"
+                  handler = "registered"
+              builder.event({
+                  name: name
+                  module: "@lango-test/ui-application/lifecycle"
+                  handler: handler
+              })
+          server = builder.build()
+    return chain server.start()
+      then(address)
+        capture mode
+        return scenario(address, mode)
+      catch(error)
+        capture mode
+        throw "UI channels ${mode}: ${error}"
+      finally
+        capture server
+        return server.close()
+
+request(address, url, input, bearer = null, extra = null)
+    headers = {
+        "Content-Type": "application/json"
+    }
+    if bearer != null
+        headers.Authorization = "Bearer ${bearer}"
+    if extra != null
+        Object/assign(headers, extra)
+    return chain fetch("http://127.0.0.1:${address.port}${url}", {
+        method: "POST"
+        headers: headers
+        body: to_json(input)
+    })
+      then(res)
+        return chain res.json()
+          then(body)
+            capture res
+            return {
+                status: res.status
+                token: res.headers.get("x-lango-token")
+                retry: res.headers.get("retry-after")
+                body: body
+            }
+
+readClaims(encoded)
+    parts = encoded.split(".")
+    buffer = Buffer/from(parts[1], "base64url")
+    return from_json(buffer.toString("utf8"))
+
+agedToken(encoded, expired = false)
+    claims = readClaims(encoded)
+    claims.iat = Math/floor(Date/now() / 1000) - 5
+    claims.exp = claims.iat + 900
+    claims.validatedAt = Date/now() - 2000
+    if expired
+        claims.iat = claims.iat - 1000
+        claims.exp = claims.iat + 900
+        claims.validatedAt = claims.iat * 1000
+    return chain import_module("jsonwebtoken")
+      then(module)
+        capture claims
+        jwt = module.default
+        return jwt.sign(claims, "01234567890123456789012345678901", {
+            algorithm: "HS256"
+            header: {
+                typ: "JWT"
+                kid: "current"
+            }
+        })
+
+scenario(address, mode)
+    return chain request(address, "/", {})
+      then(result)
+        assert result.status == 200
+        assert result.body.pingUrl == "/events/custom-ping"
+        assert result.body.clientErrorUrl == "/events/custom-error"
+        return chain agedToken(result.token)
+          then(token)
+            capture address
+            capture mode
+            return pingScenario(address, mode, token)
+
+pingScenario(address, mode, token)
+    old = readClaims(token)
+    return chain request(address, "/events/custom-ping", {}, token)
+      then(result)
+        capture address
+        capture mode
+        capture old
+        assert result.status == 200
+        assert to_json(result.body) == "{}"
+        renewed = readClaims(result.token)
+        assert renewed.exp > old.exp
+        assert renewed.clientId == old.clientId
+        assert renewed.sessionId == old.sessionId
+        assert renewed.auth == old.auth
+        assert renewed.marker == "preserved"
+        if mode != "default"
+            assert renewed.pinged == true
+        return chain request(address, "/events/custom-ping", {}, result.token)
+          then(followup)
+            capture address
+            capture mode
+            capture token
+            assert followup.status == 200
+            return pingFailures(address, mode, token)
+      then(ignored)
+        capture address
+        capture mode
+        capture token
+        return reportScenario(address, mode, token)
+
+pingFailures(address, mode, token)
+    return chain request(address, "/events/custom-ping", {})
+      then(result)
+        capture address
+        capture token
+        rejected(result, 401)
+        return request(address, "/events/custom-ping", {
+            name: "not a form request"
+        }, token)
+      then(result)
+        capture address
+        rejected(result, 400)
+        return request(address, "/events/custom-ping", {}, "invalid")
+      then(result)
+        capture address
+        capture token
+        rejected(result, 401)
+        return request(address, "/events/custom-ping", {}, token, {
+            "x-deny": "yes"
+        })
+      then(result)
+        capture token
+        rejected(result, 401)
+        return chain agedToken(token, true)
+          then(expired)
+            capture address
+            return request(address, "/events/custom-ping", {}, expired)
+      then(result)
+        capture address
+        capture mode
+        capture token
+        rejected(result, 401)
+        if mode == "default"
+            return null
+        return chain request(address, "/events/custom-ping", {}, token, {
+            "x-fail": "yes"
+        })
+          then(result)
+            rejected(result, 500)
+            return null
+
+report()
+    return {
+        source: "ui"
+        code: "MissingControl"
+        name: "address/street"
+        count: 2
+    }
+
+reportScenario(address, mode, token)
+    return chain request(address, "/events/custom-error", report())
+      then(result)
+        capture address
+        capture token
+        assert result.status == 202
+        assert is_string(result.token)
+        return request(address, "/events/custom-error", report(), token)
+      then(result)
+        capture address
+        capture mode
+        capture token
+        assert result.status == 202
+        assert to_json(result.body) == "{}"
+        before = readClaims(token)
+        after = readClaims(result.token)
+        assert after.exp == before.exp
+        if mode != "default"
+            assert after.reported == "MissingControl"
+        return reportFailures(address, mode, token)
+      then(ignored)
+        capture address
+        capture token
+        return fillQuota(address, token, 25)
+
+reportFailures(address, mode, token)
+    value = report()
+    value.token = "must not be logged"
+    return chain request(address, "/events/custom-error", value, token)
+      then(result)
+        capture address
+        capture token
+        rejected(result, 400)
+        huge = report()
+        text = "x"
+        huge.name = text.repeat(2200)
+        return request(address, "/events/custom-error", huge, token)
+      then(result)
+        capture address
+        capture token
+        rejected(result, 413)
+        value = report()
+        value.count = 0
+        return request(address, "/events/custom-error", value, token)
+      then(result)
+        capture address
+        capture mode
+        capture token
+        rejected(result, 400)
+        if mode == "default"
+            return null
+        return chain request(address, "/events/custom-error", report(), token, {
+            "x-fail": "yes"
+        })
+          then(result)
+            rejected(result, 500)
+            return null
+
+fillQuota(address, token, remaining)
+    return chain request(address, "/events/custom-error", report(), token)
+      then(result)
+        capture address
+        capture token
+        capture remaining
+        if result.status == 429
+            rejected(result, 429)
+            assert result.retry == "60"
+            return null
+        assert remaining > 0
+        assert result.status == 202
+        return fillQuota(address, token, remaining - 1)
+
+rejected(result, status)
+    assert result.status == status
+    assert result.token == null
+    assert !Object/hasOwn(result.body, "view")
+    assert !Object/hasOwn(result.body, "cmds")
+    return null

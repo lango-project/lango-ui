@@ -15,6 +15,12 @@ import "./startup"
     alias processStartup = processStart(handler, path, input)
     alias validateStartup = validateStartRoutes(routes)
     alias defaultStart = start(input)
+import "./ping"
+    alias processHeartbeat = processPing(handler, path, input)
+    alias defaultPing = ping(input)
+import "./client_error"
+    alias processReport = processClientError(handler, path, input)
+    alias defaultClientError = clientError(input)
 import "./command_functions"
     alias setValueCommand = setValue(name, value)
     alias showAlertCommand = showAlert(options)
@@ -51,6 +57,10 @@ export configure(builder, options = null)
 export processStart(handler, path, input)
 export validateStartRoutes(routes)
 export start(input)
+export processPing(handler, path, input)
+export ping(input)
+export processClientError(handler, path, input)
+export clientError(input)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -96,6 +106,18 @@ validateStartRoutes(routes)
 
 start(input)
     return defaultStart(input)
+
+processPing(handler, path, input)
+    return processHeartbeat(handler, path, input)
+
+ping(input)
+    return defaultPing(input)
+
+processClientError(handler, path, input)
+    return processReport(handler, path, input)
+
+clientError(input)
+    return defaultClientError(input)
 
 setValue(name, value)
     return setValueCommand(name, value)

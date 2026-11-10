@@ -1,0 +1,67 @@
+import js global Buffer
+import js global JSON
+import js global Number
+import js global Object
+import js global RegExp
+import js global Date
+import js global Promise
+import "./report_limiter"
+    class ReportLimiter
+
+global limiter = new ReportLimiter()
+
+export processClientError(handler, path, input)
+export clientError(input)
+
+processClientError(handler, path, input)
+    global limiter
+    context request
+    context response
+    context log
+    if Buffer/byteLength(JSON/stringify(input)) > 2048
+        return response.reject(413, "ClientReportTooLarge")
+    report = parseReport(input)
+    if report == null
+        return response.reject(400, "InvalidClientReport")
+    if !limiter.allow(request.remoteAddress, Date/now())
+        response.header("Retry-After", "60")
+        return response.reject(429, "ClientReportLimit")
+    Object/freeze(report)
+    log.err("UI client error: ${to_json(report)}")
+    return chain Promise/resolve(handler(report))
+      then(ignored)
+        capture response
+        response.status(202)
+        return {}
+
+parseReport(input)
+    if !is_object(input) or is_array(input)
+        return null
+    fields = ["source", "code", "name", "count"]
+    for input as key: value
+        if !fields.includes(key)
+            return null
+    sources = ["ui", "window", "promise"]
+    if !sources.includes(input.source)
+        return null
+    code = new RegExp("^[A-Za-z][A-Za-z0-9_]{0,63}$")
+    if !is_string(input.code) or !code.test(input.code)
+        return null
+    count = input.count
+    if count == null
+        count = 1
+    if !is_number(count) or !Number/isSafeInteger(count) or count < 1 or count > 100
+        return null
+    report = {
+        source: input.source
+        code: input.code
+        count: count
+    }
+    if input.name != null
+        if !is_string(input.name) or input.name.trim() == "" or input.name.length > 256
+            return null
+        report.name = input.name
+    return report
+
+clientError(input)
+    return null

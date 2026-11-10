@@ -12,7 +12,7 @@ configure(builder, options = null)
     if !is_object(options) or is_array(options)
         throw "UI configuration must be a map"
     for options as name: value
-        if name != "start"
+        if name != "start" and name != "ping" and name != "error"
             throw "Unknown UI option: ${name}"
     target = options.start
     if target == null
@@ -41,7 +41,42 @@ configure(builder, options = null)
         middleware: "ui-start"
         auth: "anonymous"
     })
+    channel(builder, "ui-ping", options.ping, "processPing", "ping")
+    channel(builder, "ui-error", options.error, "processClientError", "clientError")
     return builder
+
+channel(builder, name, spec, middleware, defaultHandler)
+    if spec == null
+        return null
+    if !is_object(spec) or is_array(spec)
+        throw "UI ${name} must be a map"
+    allowed = ["path", "module", "handler"]
+    for spec as key: value
+        if !allowed.includes(key)
+            throw "Unknown ${name} option: ${key}"
+    if !is_string(spec.path) or spec.path == "" or spec.path.includes("*")
+        throw "UI ${name} requires an exact path"
+    module = spec.module
+    handler = spec.handler
+    if module == null and handler == null
+        module = "@lango-project/lango-ui"
+        handler = defaultHandler
+      else
+          if !is_string(module) or module == "" or !is_string(handler) or handler == ""
+              throw "UI ${name} requires both module and handler"
+    builder.addMiddleware(name, {
+        module: "@lango-project/lango-ui"
+        handler: middleware
+        validate: "validateStartRoutes"
+    })
+    builder.endpoint({
+        path: spec.path
+        module: module
+        handler: handler
+        middleware: name
+        auth: "anonymous"
+    })
+    return null
 
 start(input)
     return null
@@ -68,7 +103,7 @@ lifecyclePath(routes, name)
     found = null
     for routes as route
         if route.middleware == name
-            if found != null or route.kind != "endpoint" or route.path.includes("*")
+            if found != null or route.kind != "endpoint" or route.path.includes("*") or route.auth != "anonymous"
                 throw "UI requires at most one exact ${name} endpoint"
             found = route.path
     return found

@@ -1,0 +1,28 @@
+import js global Object
+import js global Math
+
+export class ReportLimiter(perIp = 10, perWorker = 1000)
+    methods
+        allow(ip, now)
+
+ReportLimiter(perIp = 10, perWorker = 1000)
+    @perIp = perIp
+    @perWorker = perWorker
+    @window = null
+    @total = 0
+    @counts = Object/create(null)
+
+ReportLimiter:allow(ip, now)
+    window = Math/floor(now / 60000)
+    if window != @window
+        @window = window
+        @counts = Object/create(null)
+        @total = 0
+    count = @counts[ip]
+    if count == null
+        count = 0
+    if count >= @perIp or @total >= @perWorker
+        return false
+    @counts[ip] = count + 1
+    @total = @total + 1
+    return true

@@ -102,6 +102,88 @@ requires exactly one anonymous `ui-start` route at `/` and at most one exact
 route per lifecycle channel. This feature requires the updated Lango Server
 with middleware startup validators and `context server.routes()` support.
 
+## Ping and client error channels
+
+Enable either channel with an application-chosen exact path:
+
+```lango
+ui/configure(builder, {
+    ping: {
+        path: "/events/a83f/keepalive"
+    }
+    error: {
+        path: "/events/b92e/report"
+        module: "@shop/lifecycle"
+        handler: "browserIssue"
+    }
+})
+```
+
+Each channel is optional. Omit `module` and `handler` together for the default
+behavior, or supply both for an application hook. The server loads and validates
+the hooks before listening. Their return values are ignored; neither channel
+installs a commands context or produces a view. Promise hooks are supported.
+
+Ping accepts only `{}` and requires a valid Bearer token even though its endpoint
+uses `auth="anonymous"`. Standard JWT and Validate checks run first. After the
+hook, serialization and SQL cleanup succeed, the token's expiry is renewed using
+the server's configured `ttlSeconds`. Identity, session, permissions and custom
+claims are preserved. The reply is HTTP 200 `{}` with `x-lango-token`. Missing,
+invalid or expired credentials produce 401. Unexpected payload fields produce
+400. Hook failures, unfinished transactions and expiration during the request
+prevent renewal. Ordinary UI replies do not automatically extend expiry.
+
+The client error channel accepts this JSON report:
+
+```json
+{
+    "source": "ui",
+    "code": "MissingControl",
+    "name": "address/street",
+    "count": 2
+}
+```
+
+`source` is `ui`, `window` or `promise`. `code` starts with an ASCII letter and
+contains at most 64 letters, digits or underscores. `name` is optional, nonempty
+when supplied, and at most 256 characters. `count` defaults to 1 and must be an
+integer from 1 to 100. Other fields are rejected: reports do not carry form
+values, raw messages, stacks or credentials. The JSON representation is limited
+to 2 KiB. Malformed reports produce 400; oversized reports produce 413.
+
+Accepted reports are logged through `context log` before the optional application
+hook. The normalized report passed to the hook is frozen. Success returns HTTP
+202 `{}` and does not automatically renew the token. A tokenless report is allowed
+so a client can report startup failures; the server's normal Register flow still
+applies. Supplying an invalid or expired token produces 401.
+
+Accepted report quotas are 10 per remote IP per minute and 1000 per worker per
+minute. Exceeding a quota returns JWT-free 429 with `Retry-After: 60`. Counters
+are local to each worker and reset each minute or when the worker restarts;
+these are not distributed deployment quotas. The IP comes from the connection,
+not a client-supplied forwarding header. Rejected reports do not invoke the hook.
+A hook failure produces the normal server error and is not retried by this
+package. Client-side aggregation, validation-error exclusion and avoiding
+recursive error reports belong to the client.
+
+For direct XML configuration, add these declarations alongside the startup
+declaration and choose application hook names freely:
+
+```xml
+<middleware name="ui-ping" module="@lango-project/lango-ui"
+            handler="processPing" validate="validateStartRoutes"/>
+<middleware name="ui-error" module="@lango-project/lango-ui"
+            handler="processClientError" validate="validateStartRoutes"/>
+<ui-ping path="/events/a83f/keepalive" module="@lango-project/lango-ui"
+         handler="ping" auth="anonymous"/>
+<ui-error path="/events/b92e/report" module="@shop/lifecycle"
+          handler="browserIssue" auth="anonymous"/>
+```
+
+Use `handler="clientError"` with the UI package for the default error hook.
+Each channel must be an anonymous exact endpoint and occur at most once.
+Their paths are advertised automatically by POST `/`.
+
 ## Building a view
 
 ```lango
@@ -195,8 +277,8 @@ The consumer test packs and installs the packages in a temporary application.
 It checks synchronous and Promise handlers, serialization, failure recovery and
 compiler-free execution.
 
-Ping, client error reporting, token renewal, and the remaining
-control catalog are not implemented yet. This increment does not change the
+The remaining control catalog and the replacement browser client are not
+implemented yet. This increment does not change the
 existing Lango Client or provide a complete runnable browser application.
 
 The packed consumer test uses a separate executable runner and checks its
