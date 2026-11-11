@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Use lowerCamelCase wire type identifiers for all 51 control classes, including
+  nested definitions, command payloads and clones.
+- Add redirect(url) for client navigation and setUrl(url) for address-only changes.
+  Preserve ordinary command ordering and reject invalid URLs before queuing.
+- Verify navigation commands and lowerCamelCase definitions through the packed
+  worker/HTTP consumer. History policy remains a client design decision.
+
 ## 0.3.0 — Unreleased
 
 - Add worker-local Localization services with application preference,

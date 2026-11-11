@@ -68,6 +68,8 @@ import "./client_error"
     alias processReport = processClientError(handler, path, input, localization = null)
     alias defaultClientError = clientError(input)
 import "./command_functions"
+    alias redirectCommand = redirect(url)
+    alias setUrlCommand = setUrl(url)
     alias setValueCommand = setValue(name, value)
     alias showAlertCommand = showAlert(options)
     alias sendLongPollCommand = sendLongPoll(url, key)
@@ -152,6 +154,8 @@ export processPing(handler, path, input, localization = null)
 export ping(input)
 export processClientError(handler, path, input, localization = null)
 export clientError(input)
+export redirect(url)
+export setUrl(url)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -317,3 +321,10 @@ enable(name)
 
 changeCaption(name, caption)
     return changeCaptionCommand(name, caption)
+
+
+redirect(url)
+    return redirectCommand(url)
+
+setUrl(url)
+    return setUrlCommand(url)

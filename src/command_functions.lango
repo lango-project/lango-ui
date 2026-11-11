@@ -6,6 +6,8 @@ import "./command_arguments"
     channelKey(key)
     commandInterval(interval)
 
+export redirect(url)
+export setUrl(url)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -210,4 +212,19 @@ changeCaption(name, caption)
         type: "changeCaption"
         name: name
         caption: caption
+    })
+
+
+redirect(url)
+    commandUrl(url)
+    return emit({
+        type: "redirect"
+        url: url
+    })
+
+setUrl(url)
+    commandUrl(url)
+    return emit({
+        type: "setUrl"
+        url: url
     })

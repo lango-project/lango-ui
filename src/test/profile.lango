@@ -11,11 +11,11 @@ test "profile example declares independent form boundaries and inherited names"
         street: "Main Street"
     })
     wire = result.toMap()
-    assert wire.type == "Form"
+    assert wire.type == "form"
     assert wire.name == "profile"
     assert wire.controls[0].name == "customerId"
     address = wire.controls[3]
-    assert address.type == "Form"
+    assert address.type == "form"
     assert address.name == "address"
     assert address.inheritedNames[0] == "customerId"
     assert address.controls[0].name == "street"

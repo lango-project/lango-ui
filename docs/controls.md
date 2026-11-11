@@ -9,6 +9,11 @@ subpath. Maintained implementations live in `src/controls.lango`.
 
 ## Property-based API
 
+Wire `type` identifiers use lowerCamelCase: `Button` emits `button`,
+`TableHeader` emits `tableHeader`, and `FormSpinner` emits `formSpinner`.
+Public class names remain the constructors shown below. Match wire identifiers
+exactly when registering client control types.
+
 Each class declares its own public properties and explicitly adds them to its
 map definition. Use ordinary property assignment:
 
@@ -72,59 +77,59 @@ primitive values are rejected. Nonfinite JavaScript numbers become null.
 
 Each row lists fields introduced by that class; also include its ancestors' fields.
 
-| Class | Base | Own public properties |
-| --- | --- | --- |
-| Control | — | `name`, `theme`, `style`, `aria` |
-| Container | Control | — |
-| Form | Container | `inheritedNames`, `spinner` |
-| Text | Control | `text`, `typography`, `font`, `lists` |
-| Field | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
-| Button | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
-| Value | Field | — |
-| Input | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters` |
-| Row | Container | — |
-| Col | Container | `width` |
-| Table | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
-| TableHeader | Container | — |
-| TableRow | Container | `rowSpan`, `url` |
-| TableCol | Control | `width`, `colSpan`, `resize` |
-| TableCell | Container | `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
-| TableDivider | Control | — |
-| Image | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
-| Markdown | Control | `text` |
-| FormSpinner | Control | `status`, `variant` |
-| Checkbox | Field | `indeterminate` |
-| Radio | Field | `options`, `selectedIndex` |
-| RadioOption | Control | `value`, `label`, `enabled` |
-| Switch | Field | `width` |
-| Range | Field | `min`, `max`, `steps`, `bubble`, `ticks` |
-| InputGroup | Container | — |
-| Select | Field | `options` |
-| Chip | Field | `icon`, `button`, `active` |
-| ComboBox | Field | `options`, `multi` |
-| Accordion | Container | `small`, `gap`, `multi`, `url` |
-| AccordionItem | Control | `opened`, `summary`, `body`, `value` |
-| Alert | Control | `message`, `closeButton` |
-| Avatar | Control | `size`, `content`, `status` |
-| Badge | Control | `text` |
-| Breadcrumb | Container | `divider` |
-| BreadcrumbItem | Control | `url`, `text` |
-| Toolbar | Container | — |
-| Card | Control | `image`, `translucent`, `imageLocation`, `horizontal`, `header`, `footer`, `body`, `title`, `subTitle`, `text`, `buttons` |
-| CardGroup | Container | — |
-| Dialog | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
-| ListGroup | Container | `activeIndex`, `flush`, `numbered`, `horizontal` |
-| Menu | Container | `label`, `dark`, `translucent` |
-| MenuItem | Container | `variant`, `url`, `label`, `icon`, `description` |
-| Nav | Container | `alignment`, `overflow` |
-| NavItem | Control | `active`, `content`, `keepVisible` |
-| NavBar | Container | `brand` |
-| NavBarItem | NavItem | `dark`, `translucent`, `placement` |
-| Progress | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
-| Tab | Container | `active`, `variant`, `vertical` |
-| TabItem | Control | `label`, `content` |
-| Toast | Control | `header`, `body`, `translucent`, `instant`, `position` |
-| ToastStack | Container | — |
+| Class | Wire type | Base | Own public properties |
+| --- | --- | --- | --- |
+| Control | `control` | — | `name`, `theme`, `style`, `aria` |
+| Container | `container` | Control | — |
+| Form | `form` | Container | `inheritedNames`, `spinner` |
+| Text | `text` | Control | `text`, `typography`, `font`, `lists` |
+| Field | `field` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
+| Button | `button` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
+| Value | `value` | Field | — |
+| Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters` |
+| Row | `row` | Container | — |
+| Col | `col` | Container | `width` |
+| Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
+| TableHeader | `tableHeader` | Container | — |
+| TableRow | `tableRow` | Container | `rowSpan`, `url` |
+| TableCol | `tableCol` | Control | `width`, `colSpan`, `resize` |
+| TableCell | `tableCell` | Container | `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
+| TableDivider | `tableDivider` | Control | — |
+| Image | `image` | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
+| Markdown | `markdown` | Control | `text` |
+| FormSpinner | `formSpinner` | Control | `status`, `variant` |
+| Checkbox | `checkbox` | Field | `indeterminate` |
+| Radio | `radio` | Field | `options`, `selectedIndex` |
+| RadioOption | `radioOption` | Control | `value`, `label`, `enabled` |
+| Switch | `switch` | Field | `width` |
+| Range | `range` | Field | `min`, `max`, `steps`, `bubble`, `ticks` |
+| InputGroup | `inputGroup` | Container | — |
+| Select | `select` | Field | `options` |
+| Chip | `chip` | Field | `icon`, `button`, `active` |
+| ComboBox | `comboBox` | Field | `options`, `multi` |
+| Accordion | `accordion` | Container | `small`, `gap`, `multi`, `url` |
+| AccordionItem | `accordionItem` | Control | `opened`, `summary`, `body`, `value` |
+| Alert | `alert` | Control | `message`, `closeButton` |
+| Avatar | `avatar` | Control | `size`, `content`, `status` |
+| Badge | `badge` | Control | `text` |
+| Breadcrumb | `breadcrumb` | Container | `divider` |
+| BreadcrumbItem | `breadcrumbItem` | Control | `url`, `text` |
+| Toolbar | `toolbar` | Container | — |
+| Card | `card` | Control | `image`, `translucent`, `imageLocation`, `horizontal`, `header`, `footer`, `body`, `title`, `subTitle`, `text`, `buttons` |
+| CardGroup | `cardGroup` | Container | — |
+| Dialog | `dialog` | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
+| ListGroup | `listGroup` | Container | `activeIndex`, `flush`, `numbered`, `horizontal` |
+| Menu | `menu` | Container | `label`, `dark`, `translucent` |
+| MenuItem | `menuItem` | Container | `variant`, `url`, `label`, `icon`, `description` |
+| Nav | `nav` | Container | `alignment`, `overflow` |
+| NavItem | `navItem` | Control | `active`, `content`, `keepVisible` |
+| NavBar | `navBar` | Container | `brand` |
+| NavBarItem | `navBarItem` | NavItem | `dark`, `translucent`, `placement` |
+| Progress | `progress` | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
+| Tab | `tab` | Container | `active`, `variant`, `vertical` |
+| TabItem | `tabItem` | Control | `label`, `content` |
+| Toast | `toast` | Control | `header`, `body`, `translucent`, `instant`, `position` |
+| ToastStack | `toastStack` | Container | — |
 
 `style` is presentation data; `aria` can contain `label` and `description`.
 They are ordinary maps. Themes are `Default`, `Primary`, `Success`, `Danger`,

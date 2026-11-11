@@ -34,7 +34,7 @@ test "cycles through control slots and option maps can be corrected after a fail
     expectFailure(clone, "UI definition contains a cycle")
     card.setOption("body", new ui/Text())
     corrected = card.clone().toMap()
-    assert corrected.body.type == "Text"
+    assert corrected.body.type == "text"
     data = {}
     data.self = data
     card.setOption("body", data)
@@ -48,6 +48,18 @@ test "invalid infrastructure command arguments do not append partial commands"
 
 commandArguments()
     context commands = new ui/Commands()
+    for [null, "", "   ", false, 42] as url
+        redirect = ()
+            capture ui
+            capture url
+            ui/redirect(url)
+        expectFailure(redirect)
+        setUrl = ()
+            capture ui
+            capture url
+            ui/setUrl(url)
+        expectFailure(setUrl)
+    assert commands.getCmds().length == 0
     for [null, "", "   ", false] as url
         action = ()
             capture ui

@@ -208,7 +208,9 @@ save(input)
 
 The [control catalog](docs/controls.md) covers the 51 definition builders,
 including layout, tables, fields, cards, navigation, dialogs and notifications.
-All are exported from both the package root and
+Wire type identifiers use lowerCamelCase (`button`, `tableHeader`, `formSpinner`),
+while constructor names retain their public class spelling. All are exported
+from both the package root and
 `@lango-project/lango-ui/controls`.
 
 - Constructors accept an optional name. Form also accepts `inheritedNames` as
@@ -272,6 +274,7 @@ command leaves existing accumulated values unchanged.
 
 Built-in functions are:
 
+- `redirect(url)`, `setUrl(url)`
 - `set(name, control)`, `invalid(name, message)`
 - `showAlert(options)`, `dismissAlert(name)`
 - `showDialog(dialog, keepPrev = false)`, `swapDialog()`
@@ -289,6 +292,16 @@ clear commands require a nonempty URL; longpoll keys are nonempty strings of at
 most 1024 UTF-8 bytes. `keepPrev` and `closeButton` are booleans. An explicitly
 selected toast stack must have a nonempty logical name. These checks cover
 command metadata; field values and progress payloads retain their JSON values.
+
+`setUrl(url)` emits `{ type: "setUrl", url }` to update the displayed URL
+without fetching or replacing the current view. `redirect(url)` emits
+`{ type: "redirect", url }` to navigate to a target screen through the client.
+Both validate a nonempty string URL and retain it unchanged. They are ordinary
+commands: the server returns its normal JSON response rather than issuing an HTTP
+3xx redirect, fetching the target itself, or adding a Location header. Command
+ordering and the final values command retain their existing behavior.
+The client navigation contract will define URL resolution, request/form scope
+and push/replace history policy; these commands add no history-invalidation API.
 
 `showAlert` accepts `name`, `message`, `theme`, `place` and `closeButton` (default
 true). A response's view is applied before commands. The final values command

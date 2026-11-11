@@ -25,10 +25,10 @@ test "a form layout combines field inheritance, input variants and arbitrary val
     form = new ui/Form("order", ["customerId"])
     form.add(row)
     wire = from_json(form.toJSON())
-    assert wire.controls[0].type == "Row"
+    assert wire.controls[0].type == "row"
     assert wire.controls[0].controls[0].width == 6
     field = wire.controls[0].controls[0].controls[0]
-    assert field.type == "Input"
+    assert field.type == "input"
     assert field.variant == "Decimal"
     assert field.value == "12345678901234567890.123456789"
     assert field.aria.description == "Enter the amount"
@@ -63,7 +63,7 @@ test "clones independently copy controls nested in card slots, maps and arrays"
     style.color = "blue"
     body.add(new ui/Markdown("extra"))
     wire = copy.toMap()
-    assert wire.type == "Card"
+    assert wire.type == "card"
     assert wire.name == "copy"
     assert wire.header.text == "Before"
     assert wire.body.controls.length == 1
@@ -96,8 +96,8 @@ test "menus and navigation serialize their dedicated item collections"
     })
     nav.add(item)
     navigation = nav.toMap()
-    assert navigation.items[0].type == "NavBarItem"
-    assert navigation.items[0].content.type == "Text"
+    assert navigation.items[0].type == "navBarItem"
+    assert navigation.items[0].content.type == "text"
 
 test "select, radio and combobox options retain values and nested control definitions"
     radio = new ui/Radio("delivery")
@@ -140,7 +140,7 @@ test "select, radio and combobox options retain values and nested control defini
     })
     cloned = combo.clone().toMap()
     assert cloned.options[0].value == null
-    assert cloned.options[1].control.type == "Card"
+    assert cloned.options[1].control.type == "card"
     check/deepStrictEqual(cloned.value, [7])
     definition = radio.toMap()
     assert definition.options[0].value.code == "express"
@@ -175,10 +175,11 @@ test "table builders preserve headers, rows, columns, rich cells and dividers"
     table.add(col).add(header).add(row).add(new ui/TableDivider())
     wire = table.clone().toMap()
     assert wire.controls.length == 4
-    assert wire.controls[0].type == "TableCol"
+    assert wire.controls[0].type == "tableCol"
+    assert wire.controls[1].type == "tableHeader"
     assert wire.controls[1].controls[0].controls[0].colSpan == 2
-    assert wire.controls[2].controls[0].controls[0].type == "Button"
-    assert wire.controls[3].type == "TableDivider"
+    assert wire.controls[2].controls[0].controls[0].type == "button"
+    assert wire.controls[3].type == "tableDivider"
 
 test "tabs, accordion, cards and toast stacks keep structural lists separate from options"
     tabs = new ui/Tab("tabs")
@@ -199,7 +200,7 @@ test "tabs, accordion, cards and toast stacks keep structural lists separate fro
     toasts = new ui/ToastStack("notifications")
     toasts.add(new ui/Toast("saved"))
     result = tabs.clone().toMap()
-    assert result.items[0].content.type == "Form"
+    assert result.items[0].content.type == "form"
     assert result.variant == "pills"
     folded = accordion.toMap()
     assert folded.items.length == 1

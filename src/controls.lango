@@ -405,7 +405,7 @@ export class ToastStack(name = null) : Container
 
 Control(name = null)
     @name = controlName(name)
-    _type = "Control"
+    _type = "control"
 
 Control:setOption(name, value)
     if !is_string(name) or name == ""
@@ -465,7 +465,7 @@ Control:toJSON()
 
 Container(name = null)
     super(name)
-    _type = "Container"
+    _type = "container"
     @controls = []
     _childrenField = "controls"
 
@@ -500,7 +500,7 @@ Container:toMap()
 
 Form(name = null, inheritedNames = null)
     super(name)
-    _type = "Form"
+    _type = "form"
     @inheritedNames = inheritedNames
 
 Form:toMap()
@@ -522,7 +522,7 @@ Form:toMap()
 
 Text(name = null)
     super(name)
-    _type = "Text"
+    _type = "text"
 
 Text:toMap()
     map = super.toMap()
@@ -538,7 +538,7 @@ Text:toMap()
 
 Field(name = null)
     super(name)
-    _type = "Field"
+    _type = "field"
 
 Field:toMap()
     map = super.toMap()
@@ -562,7 +562,7 @@ Field:toMap()
 
 Button(name = null)
     super(name)
-    _type = "Button"
+    _type = "button"
 
 Button:toMap()
     map = super.toMap()
@@ -588,11 +588,11 @@ Button:toMap()
 
 Value(name = null)
     super(name)
-    _type = "Value"
+    _type = "value"
 
 Input(name = null)
     super(name)
-    _type = "Input"
+    _type = "input"
 
 Input:toMap()
     map = super.toMap()
@@ -632,11 +632,11 @@ Input:toMap()
 
 Row(name = null)
     super(name)
-    _type = "Row"
+    _type = "row"
 
 Col(name = null)
     super(name)
-    _type = "Col"
+    _type = "col"
 
 Col:toMap()
     map = super.toMap()
@@ -646,7 +646,7 @@ Col:toMap()
 
 Table(name = null)
     super(name)
-    _type = "Table"
+    _type = "table"
 
 Table:toMap()
     map = super.toMap()
@@ -666,11 +666,11 @@ Table:toMap()
 
 TableHeader(name = null)
     super(name)
-    _type = "TableHeader"
+    _type = "tableHeader"
 
 TableRow(name = null)
     super(name)
-    _type = "TableRow"
+    _type = "tableRow"
 
 TableRow:toMap()
     map = super.toMap()
@@ -682,7 +682,7 @@ TableRow:toMap()
 
 TableCol(name = null)
     super(name)
-    _type = "TableCol"
+    _type = "tableCol"
 
 TableCol:toMap()
     map = super.toMap()
@@ -696,7 +696,7 @@ TableCol:toMap()
 
 TableCell(name = null)
     super(name)
-    _type = "TableCell"
+    _type = "tableCell"
 
 TableCell:toMap()
     map = super.toMap()
@@ -712,11 +712,11 @@ TableCell:toMap()
 
 TableDivider(name = null)
     super(name)
-    _type = "TableDivider"
+    _type = "tableDivider"
 
 Image(name = null)
     super(name)
-    _type = "Image"
+    _type = "image"
 
 Image:toMap()
     map = super.toMap()
@@ -734,7 +734,7 @@ Image:toMap()
 
 Markdown(name = null)
     super(name)
-    _type = "Markdown"
+    _type = "markdown"
 
 Markdown:toMap()
     map = super.toMap()
@@ -744,7 +744,7 @@ Markdown:toMap()
 
 FormSpinner(name = null)
     super(name)
-    _type = "FormSpinner"
+    _type = "formSpinner"
 
 FormSpinner:toMap()
     map = super.toMap()
@@ -756,7 +756,7 @@ FormSpinner:toMap()
 
 Checkbox(name = null)
     super(name)
-    _type = "Checkbox"
+    _type = "checkbox"
 
 Checkbox:toMap()
     map = super.toMap()
@@ -766,7 +766,7 @@ Checkbox:toMap()
 
 Radio(name = null)
     super(name)
-    _type = "Radio"
+    _type = "radio"
 
 Radio:toMap()
     map = super.toMap()
@@ -778,7 +778,7 @@ Radio:toMap()
 
 RadioOption(name = null)
     super(name)
-    _type = "RadioOption"
+    _type = "radioOption"
 
 RadioOption:toMap()
     map = super.toMap()
@@ -792,7 +792,7 @@ RadioOption:toMap()
 
 Switch(name = null)
     super(name)
-    _type = "Switch"
+    _type = "switch"
 
 Switch:toMap()
     map = super.toMap()
@@ -802,7 +802,7 @@ Switch:toMap()
 
 Range(name = null)
     super(name)
-    _type = "Range"
+    _type = "range"
 
 Range:toMap()
     map = super.toMap()
@@ -820,11 +820,11 @@ Range:toMap()
 
 InputGroup(name = null)
     super(name)
-    _type = "InputGroup"
+    _type = "inputGroup"
 
 Select(name = null)
     super(name)
-    _type = "Select"
+    _type = "select"
 
 Select:toMap()
     map = super.toMap()
@@ -834,7 +834,7 @@ Select:toMap()
 
 Chip(name = null)
     super(name)
-    _type = "Chip"
+    _type = "chip"
 
 Chip:toMap()
     map = super.toMap()
@@ -848,7 +848,7 @@ Chip:toMap()
 
 ComboBox(name = null)
     super(name)
-    _type = "ComboBox"
+    _type = "comboBox"
 
 ComboBox:toMap()
     map = super.toMap()
@@ -860,7 +860,7 @@ ComboBox:toMap()
 
 Accordion(name = null)
     super(name)
-    _type = "Accordion"
+    _type = "accordion"
     _childrenField = "items"
 
 Accordion:toMap()
@@ -877,7 +877,7 @@ Accordion:toMap()
 
 AccordionItem(name = null)
     super(name)
-    _type = "AccordionItem"
+    _type = "accordionItem"
 
 AccordionItem:toMap()
     map = super.toMap()
@@ -893,7 +893,7 @@ AccordionItem:toMap()
 
 Alert(name = null)
     super(name)
-    _type = "Alert"
+    _type = "alert"
 
 Alert:toMap()
     map = super.toMap()
@@ -905,7 +905,7 @@ Alert:toMap()
 
 Avatar(name = null)
     super(name)
-    _type = "Avatar"
+    _type = "avatar"
 
 Avatar:toMap()
     map = super.toMap()
@@ -919,7 +919,7 @@ Avatar:toMap()
 
 Badge(name = null)
     super(name)
-    _type = "Badge"
+    _type = "badge"
 
 Badge:toMap()
     map = super.toMap()
@@ -929,7 +929,7 @@ Badge:toMap()
 
 Breadcrumb(name = null)
     super(name)
-    _type = "Breadcrumb"
+    _type = "breadcrumb"
     _childrenField = "items"
 
 Breadcrumb:toMap()
@@ -940,7 +940,7 @@ Breadcrumb:toMap()
 
 BreadcrumbItem(name = null)
     super(name)
-    _type = "BreadcrumbItem"
+    _type = "breadcrumbItem"
 
 BreadcrumbItem:toMap()
     map = super.toMap()
@@ -952,12 +952,12 @@ BreadcrumbItem:toMap()
 
 Toolbar(name = null)
     super(name)
-    _type = "Toolbar"
+    _type = "toolbar"
     _childrenField = "items"
 
 Card(name = null)
     super(name)
-    _type = "Card"
+    _type = "card"
 
 Card:toMap()
     map = super.toMap()
@@ -987,12 +987,12 @@ Card:toMap()
 
 CardGroup(name = null)
     super(name)
-    _type = "CardGroup"
+    _type = "cardGroup"
     _childrenField = "cards"
 
 Dialog(name = null)
     super(name)
-    _type = "Dialog"
+    _type = "dialog"
 
 Dialog:toMap()
     map = super.toMap()
@@ -1016,7 +1016,7 @@ Dialog:toMap()
 
 ListGroup(name = null)
     super(name)
-    _type = "ListGroup"
+    _type = "listGroup"
     _childrenField = "items"
 
 ListGroup:toMap()
@@ -1033,7 +1033,7 @@ ListGroup:toMap()
 
 Menu(name = null)
     super(name)
-    _type = "Menu"
+    _type = "menu"
     _childrenField = "items"
 
 Menu:toMap()
@@ -1048,7 +1048,7 @@ Menu:toMap()
 
 MenuItem(name = null)
     super(name)
-    _type = "MenuItem"
+    _type = "menuItem"
     _childrenField = "subItems"
 
 MenuItem:toMap()
@@ -1067,7 +1067,7 @@ MenuItem:toMap()
 
 Nav(name = null)
     super(name)
-    _type = "Nav"
+    _type = "nav"
     _childrenField = "items"
 
 Nav:toMap()
@@ -1080,7 +1080,7 @@ Nav:toMap()
 
 NavItem(name = null)
     super(name)
-    _type = "NavItem"
+    _type = "navItem"
 
 NavItem:toMap()
     map = super.toMap()
@@ -1094,7 +1094,7 @@ NavItem:toMap()
 
 NavBar(name = null)
     super(name)
-    _type = "NavBar"
+    _type = "navBar"
     _childrenField = "items"
 
 NavBar:toMap()
@@ -1105,7 +1105,7 @@ NavBar:toMap()
 
 NavBarItem(name = null)
     super(name)
-    _type = "NavBarItem"
+    _type = "navBarItem"
 
 NavBarItem:toMap()
     map = super.toMap()
@@ -1119,7 +1119,7 @@ NavBarItem:toMap()
 
 Progress(name = null)
     super(name)
-    _type = "Progress"
+    _type = "progress"
 
 Progress:toMap()
     map = super.toMap()
@@ -1139,7 +1139,7 @@ Progress:toMap()
 
 Tab(name = null)
     super(name)
-    _type = "Tab"
+    _type = "tab"
     _childrenField = "items"
 
 Tab:toMap()
@@ -1154,7 +1154,7 @@ Tab:toMap()
 
 TabItem(name = null)
     super(name)
-    _type = "TabItem"
+    _type = "tabItem"
 
 TabItem:toMap()
     map = super.toMap()
@@ -1166,7 +1166,7 @@ TabItem:toMap()
 
 Toast(name = null)
     super(name)
-    _type = "Toast"
+    _type = "toast"
 
 Toast:toMap()
     map = super.toMap()
@@ -1184,7 +1184,7 @@ Toast:toMap()
 
 ToastStack(name = null)
     super(name)
-    _type = "ToastStack"
+    _type = "toastStack"
     _childrenField = "toasts"
 
 enter(active, value)

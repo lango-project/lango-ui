@@ -22,6 +22,7 @@ export localizedMiddleware(handler, path, input)
 export localized(input)
 export chooseLocale(input)
 
+export navigation(input)
 export main(args)
 export save(input)
 export asynchronous(input)
@@ -86,7 +87,7 @@ serverTest()
             module: "@lango-project/lango-ui"
             handler: "processHandlers"
         })
-        for ["save", "asynchronous", "fail", "catalog", "chooseLocale"] as handler
+        for ["save", "asynchronous", "fail", "catalog", "chooseLocale", "navigation"] as handler
             builder.endpoint({
                 path: "/${handler}"
                 module: "@lango-test/ui-application"
@@ -158,6 +159,7 @@ call(address, route, name, bearer = null, extra = null)
                 status: res.status
                 token: res.headers.get("x-lango-token")
                 cache: res.headers.get("cache-control")
+                location: res.headers.get("location")
                 body: body
             }
 
@@ -185,21 +187,34 @@ scenario(address)
       then(result)
         capture address
         assert result.status == 200
-        assert result.body.view.type == "CardGroup"
+        assert result.body.view.type == "cardGroup"
         card = result.body.view.cards[0]
-        assert card.type == "Card"
-        assert card.body.type == "Tab"
+        assert card.type == "card"
+        assert card.body.type == "tab"
         assert card.body.variant == "pills"
         field = card.body.items[0].content
-        assert field.type == "Input"
+        assert field.type == "input"
         assert field.variant == "Date"
-        assert result.body.cmds[0].toast.body.type == "Text"
+        assert result.body.cmds[0].toast.body.type == "text"
         assert result.body.cmds[1].type == "values"
         assert result.body.cmds[1].values.date == "2026-11-10"
         return chain profileScenario(address)
           then(ignored)
             capture address
             return localizationScenario(address)
+          then(ignored)
+            capture address
+            return call(address, "/navigation", "ignored")
+          then(result)
+            assert result.status == 200
+            assert result.location == null
+            assert result.body.view.type == "form"
+            assert result.body.cmds[0].type == "setUrl"
+            assert result.body.cmds[0].url == "/orders?state=saved#details"
+            assert result.body.cmds[1].type == "redirect"
+            assert result.body.cmds[1].url == "/orders/42"
+            assert result.body.cmds[2].type == "values"
+            return null
 
 profile(input)
     return editProfile(input)
@@ -288,7 +303,7 @@ catalog(input)
 assertPacket(result, name)
     assert result.status == 200
     assert is_string(result.token)
-    assert result.body.view.type == "Form"
+    assert result.body.view.type == "form"
     assert result.body.view.controls[0].value == name
     assert result.body.cmds.length == 2
     assert result.body.cmds[0].type == "disable"
@@ -510,3 +525,10 @@ localizationScenario(address)
       then(result)
         assert result.body.view.text == "Ada, merhaba"
         return null
+
+
+navigation(input)
+    ui/setValue("status", "Saved")
+    ui/setUrl("/orders?state=saved#details")
+    ui/redirect("/orders/42")
+    return new ui/Form("navigation")

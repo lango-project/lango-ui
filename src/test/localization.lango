@@ -129,7 +129,7 @@ View()
 
 View:toMap()
     return {
-        type: "Text"
+        type: "text"
         text: _("Render")
     }
 

@@ -16,6 +16,7 @@ test "button properties are explicit and JSON conversion produces text only on r
     button.url = "/save"
     button.theme = "Primary"
     wire = button.toMap()
+    assert wire.type == "button"
     assert is_object(wire)
     assert wire.caption == ""
     assert wire.icon == "save"
@@ -29,6 +30,7 @@ test "button properties are explicit and JSON conversion produces text only on r
     assert !Object/hasOwn(button, "required")
     text = button.toJSON()
     assert is_string(text)
+    assert from_json(text).type == "button"
     check/deepStrictEqual(from_json(text), wire)
     button.setOption("caption", "Save")
     assert button.caption == "Save"
@@ -74,11 +76,11 @@ test "control builders serialize renderer-independent definitions"
     button.setOption("caption", "Save").setOption("url", "/save")
     assert form.add(input).add(button) == form
     result = from_json(form.toJSON())
-    assert result.type == "Form"
+    assert result.type == "form"
     assert result.name == "order"
     check/deepStrictEqual(result.inheritedNames, ["customerId"])
     assert result.controls.length == 2
-    assert result.controls[0].type == "Input"
+    assert result.controls[0].type == "input"
     assert result.controls[0].value == "Main Street"
     assert result.controls[1].caption == "Save"
 
@@ -150,7 +152,7 @@ valueCommands()
     assert result[1].type == "set"
     assert result[2].type == "values"
     assert result[2].values["address/street"] == "Last"
-    assert result[1].control.type == "Container"
+    assert result[1].control.type == "container"
 
 test "explicit values commands use the same accumulator and snapshots are independent"
     commands = new ui/Commands()
@@ -206,16 +208,26 @@ commandFunctions()
     ui/showToast(new ui/Text(), "notifications")
     ui/enable("save")
     ui/changeCaption("save", "Done")
+    ui/setUrl("/orders?state=saved#details")
+    ui/redirect("/orders/42")
     result = commands.getCmds()
-    assert result.length == 17
+    assert result.length == 19
     assert result[1].closeButton == true
     assert result[3].keepPrev == false
     assert result[5].key == "secret"
     assert result[7].interval == 100
     assert result[11].value == null
     assert result[12].label == "Working"
-    assert result[14].toast.type == "Text"
+    assert result[14].toast.type == "text"
     assert result[16].caption == "Done"
+    check/deepStrictEqual(result[17], {
+        type: "setUrl"
+        url: "/orders?state=saved#details"
+    })
+    check/deepStrictEqual(result[18], {
+        type: "redirect"
+        url: "/orders/42"
+    })
 
 expectFailure(action)
     failed = false
