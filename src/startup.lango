@@ -15,7 +15,7 @@ configure(builder, options = null)
     if !is_object(options) or is_array(options)
         throw "UI configuration must be a map"
     for options as name: value
-        if name != "start" and name != "ping" and name != "error"
+        if name != "start" and name != "ping" and name != "error" and name != "templates"
             throw "Unknown UI option: ${name}"
     target = options.start
     if target == null
@@ -34,6 +34,10 @@ configure(builder, options = null)
     error = channelOptions("ui-error", options.error, "clientError")
     if ping != null and error != null and ping.path == error.path
         throw "UI channel paths must be distinct"
+    templates = templateOptions(options.templates)
+    for templates as spec
+        if (ping != null and spec.path == ping.path) or (error != null and spec.path == error.path)
+            throw "UI template and channel paths must be distinct"
     builder.addMiddleware("ui", {
         module: "@lango-project/lango-ui"
         handler: "processHandlers"
@@ -52,7 +56,65 @@ configure(builder, options = null)
     })
     channel(builder, "ui-ping", ping, "processPing")
     channel(builder, "ui-error", error, "processClientError")
+    if templates.length > 0
+        for ["ui-template", "ui-template-default"] as name
+            builder.addMiddleware(name, {
+                module: "@lango-project/lango-ui"
+                handler: "processHandlers"
+                validate: "validateStartRoutes"
+            })
+        for templates as spec
+            builder.endpoint(spec)
     return builder
+
+templateOptions(specs)
+    if specs == null
+        return []
+    if !is_array(specs)
+        throw "UI templates must be an array"
+    result = []
+    paths = []
+    defaultFound = false
+    allowed = ["path", "module", "handler", "auth", "default"]
+    for specs as spec
+        if !is_object(spec) or is_array(spec)
+            throw "UI template must be a map"
+        for spec as name: value
+            if !allowed.includes(name)
+                throw "Unknown UI template option: ${name}"
+        path = spec.path
+        templatePath(path)
+        if paths.includes(path)
+            throw "Duplicate UI template path: ${path}"
+        paths.add(path)
+        if !is_string(spec.module) or spec.module.trim() == "" or !is_string(spec.handler) or spec.handler.trim() == ""
+            throw "UI template requires module and handler"
+        middleware = "ui-template"
+        if spec.default != null and !is_bool(spec.default)
+            throw "UI template default must be boolean"
+        if spec.default == true
+            if defaultFound
+                throw "UI permits only one default template"
+            defaultFound = true
+            middleware = "ui-template-default"
+        auth = spec.auth
+        if auth == null
+            auth = "anonymous"
+        if !is_string(auth) or auth.trim() == ""
+            throw "UI template auth must be a nonempty string"
+        result.add({
+            path: path
+            module: spec.module
+            handler: spec.handler
+            auth: auth
+            middleware: middleware
+        })
+    return result
+
+templatePath(path)
+    if !is_string(path) or !path.startsWith("/") or path == "/" or path.endsWith("/") or path.includes("//") or path.includes("*") or path.includes("{") or path.includes("}") or path.includes("?") or path.includes("#") or path.includes("\\")
+        throw "UI template requires an exact path other than /"
+    return null
 
 channelOptions(name, spec, defaultHandler)
     if spec == null
@@ -106,7 +168,21 @@ validateStartRoutes(routes)
 
 bootstrap(routes)
     starts = 0
+    templates = []
+    defaultTemplate = null
     for routes as route
+        if route.middleware == "ui-template" or route.middleware == "ui-template-default"
+            templatePath(route.path)
+            if route.kind != "endpoint"
+                throw "UI template requires an endpoint"
+            if templates.includes(route.path) or defaultTemplate == route.path
+                throw "Duplicate UI template path"
+            if route.middleware == "ui-template-default"
+                if defaultTemplate != null
+                    throw "UI permits only one default template"
+                defaultTemplate = route.path
+              else
+                  templates.add(route.path)
         if route.middleware == "ui-start"
             if route.path != "/" or route.auth != "anonymous"
                 throw "UI start requires an anonymous endpoint at /"
@@ -116,6 +192,8 @@ bootstrap(routes)
     return {
         pingUrl: lifecyclePath(routes, "ui-ping")
         clientErrorUrl: lifecyclePath(routes, "ui-error")
+        templates: templates
+        defaultTemplate: defaultTemplate
     }
 
 lifecyclePath(routes, name)

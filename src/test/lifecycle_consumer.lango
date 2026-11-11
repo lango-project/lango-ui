@@ -14,6 +14,17 @@ export registered(input)
 export validate(input)
 export heartbeat(input)
 export issue(report)
+export layout(input)
+export audit(input)
+
+audit(input)
+    fs/appendFileSync("ping-audit.log", "1\n")
+    return null
+
+layout(input)
+    result = new ui/Form("layout")
+    result.add(new ui/Form("__content__"))
+    return result
 
 exercise(api)
     return chain serve(api, "default")
@@ -66,9 +77,13 @@ serve(api, mode)
             <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
             <middleware name="ui-ping" module="@lango-project/lango-ui" handler="processPing" validate="validateStartRoutes"/>
             <middleware name="ui-error" module="@lango-project/lango-ui" handler="processClientError" validate="validateStartRoutes"/>
+            <middleware name="ui-template" module="@lango-project/lango-ui" handler="processHandlers" validate="validateStartRoutes"/>
+            <middleware name="ui-template-default" module="@lango-project/lango-ui" handler="processHandlers" validate="validateStartRoutes"/>
             <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
             <ui-ping path="/events/custom-ping" module="@lango-test/ui-application/lifecycle" handler="heartbeat" auth="anonymous"/>
             <ui-error path="/events/custom-error" module="@lango-test/ui-application/lifecycle" handler="issue" auth="anonymous"/>
+            <ui-template path="/admin" module="@lango-test/ui-application/lifecycle" handler="layout" auth="anonymous"/>
+            <ui-template-default path="/layout" module="@lango-test/ui-application/lifecycle" handler="layout" auth="anonymous"/>
             <event name="register" module="@lango-test/ui-application/lifecycle" handler="registered"/>
             <event name="validate" module="@lango-test/ui-application/lifecycle" handler="validate"/>
         </routes>
@@ -80,8 +95,19 @@ serve(api, mode)
               key: "01234567890123456789012345678901"
               port: 0
               workers: 1
+              requestEvent: true
           })
           options = {
+              templates: [{
+                  path: "/admin"
+                  module: "@lango-test/ui-application/lifecycle"
+                  handler: "layout"
+              }, {
+                  path: "/layout"
+                  module: "@lango-test/ui-application/lifecycle"
+                  handler: "layout"
+                  default: true
+              }]
               ping: {
                   path: "/events/custom-ping"
               }
@@ -95,10 +121,12 @@ serve(api, mode)
               options.error.module = "@lango-test/ui-application/lifecycle"
               options.error.handler = "issue"
           ui/configure(builder, options)
-          for ["register", "validate"] as name
+          for ["register", "validate", "request"] as name
               handler = name
               if name == "register"
                   handler = "registered"
+              if name == "request"
+                  handler = "audit"
               builder.event({
                   name: name
                   module: "@lango-test/ui-application/lifecycle"
@@ -145,11 +173,15 @@ readClaims(encoded)
     buffer = Buffer/from(parts[1], "base64url")
     return from_json(buffer.toString("utf8"))
 
-agedToken(encoded, expired = false)
+agedToken(encoded, expired = false, marker = null, clientId = null)
     claims = readClaims(encoded)
     claims.iat = Math/floor(Date/now() / 1000) - 5
     claims.exp = claims.iat + 900
     claims.validatedAt = Date/now() - 2000
+    if marker != null
+        claims.marker = marker
+    if clientId != null
+        claims.clientId = clientId
     if expired
         claims.iat = claims.iat - 1000
         claims.exp = claims.iat + 900
@@ -172,11 +204,30 @@ scenario(address, mode)
         assert result.status == 200
         assert result.body.pingUrl == "/events/custom-ping"
         assert result.body.clientErrorUrl == "/events/custom-error"
+        assert result.body.templates[0] == "/admin"
+        assert result.body.defaultTemplate == "/layout"
         return chain agedToken(result.token)
           then(token)
             capture address
-            capture mode
-            return pingScenario(address, mode, token)
+            return chain templateScenario(address, token)
+              then(ignored)
+                capture address
+                capture mode
+                capture token
+                return pingScenario(address, mode, token)
+
+templateScenario(address, token)
+    return chain request(address, "/admin", {}, token)
+      then(result)
+        capture address
+        capture token
+        assert result.status == 200
+        assert result.body.view.type == "form"
+        assert result.body.view.controls[0].name == "__content__"
+        return request(address, "/layout", {}, token)
+      then(result)
+        assert result.status == 200
+        assert result.body.view.controls[0].name == "__content__"
 
 pingScenario(address, mode, token)
     old = readClaims(token)
@@ -206,7 +257,50 @@ pingScenario(address, mode, token)
         capture address
         capture mode
         capture token
+        return batchScenario(address, mode, token)
+      then(ignored)
+        capture address
+        capture mode
+        capture token
         return reportScenario(address, mode, token)
+
+batchScenario(address, mode, token)
+    before = 0
+    if mode != "xml"
+        text = fs/readFileSync("ping-audit.log", "utf8")
+        before = text.split("\n").length
+    return chain Promise/all([agedToken(token, false, "second-form"), agedToken(token, false, null, "another-client"), agedToken(token, true)])
+      then(entries)
+        capture address
+        capture token
+        return request(address, "/events/custom-ping", {
+            tokens: [token, entries[0], entries[1], entries[2], "invalid"]
+        }, token)
+      then(result)
+        capture mode
+        capture before
+        capture fs
+        assert result.status == 200
+        assert result.body.tokens.length == 5
+        first = result.body.tokens[0]
+        second = result.body.tokens[1]
+        assert first.status == 200
+        assert second.status == 200
+        a = readClaims(first.token)
+        b = readClaims(second.token)
+        assert a.marker == "preserved"
+        assert b.marker == "second-form"
+        assert a.clientId == b.clientId
+        if mode != "default"
+            assert a.pinged == true
+            assert b.pinged == true
+        for result.body.tokens.slice(2) as invalid
+            assert invalid.status == 401
+            assert invalid.token == null
+        if mode != "xml"
+            text = fs/readFileSync("ping-audit.log", "utf8")
+            assert text.split("\n").length == before + 1
+        return null
 
 pingFailures(address, mode, token)
     return chain request(address, "/events/custom-ping", {})
@@ -273,7 +367,7 @@ reportScenario(address, mode, token)
         assert to_json(result.body) == "{}"
         before = readClaims(token)
         after = readClaims(result.token)
-        assert after.exp == before.exp
+        assert after.exp >= before.exp
         if mode != "default"
             assert after.reported == "MissingControl"
         return reportFailures(address, mode, token)

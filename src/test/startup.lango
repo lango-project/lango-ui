@@ -151,3 +151,47 @@ failedStart()
       catch(error)
         assert error == "Start failed"
         return null
+
+test "startup advertises scoped and default templates from middleware routes"
+    definitions = routes()
+    definitions.add({
+        path: "/admin"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-template"
+    })
+    definitions.add({
+        path: "/layout"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-template-default"
+    })
+    return templateStartup(definitions)
+
+templateStartup(definitions)
+    context server = new RouteContext(definitions)
+    context token = new Identity()
+    return chain ui/processStart(started, "/", {})
+      then(result)
+        assert result.templates.length == 1
+        assert result.templates[0] == "/admin"
+        assert result.defaultTemplate == "/layout"
+
+test "template validators reject wildcard paths and multiple defaults"
+    definitions = routes()
+    definitions.add({
+        path: "/admin/*"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-template"
+    })
+    expectFailure(definitions)
+    definitions = routes()
+    for ["/layout", "/another"] as path
+        definitions.add({
+            path: path
+            kind: "endpoint"
+            auth: "anonymous"
+            middleware: "ui-template-default"
+        })
+    expectFailure(definitions)

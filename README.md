@@ -84,7 +84,8 @@ supplied token retains its `clientId`; each successful start gets a new session.
 Start may return a Promise, and its return value is ignored. It does not create
 the first view or install a commands context.
 
-The response body contains `pingUrl` and `clientErrorUrl`, discovered from the
+The response body contains `pingUrl`, `clientErrorUrl`, `templates` and
+`defaultTemplate`. Lifecycle paths are discovered from the
 configured routes selecting `ui-ping` and `ui-error`. An absent channel is null.
 The signed token is returned in `x-lango-token`; the response is not cached.
 Handler failures return the server's normal error without a token or bootstrap
@@ -136,7 +137,32 @@ the server's configured `ttlSeconds`. Identity, session, permissions and custom
 claims are preserved. The reply is HTTP 200 `{}` with `x-lango-token`. Missing,
 invalid or expired credentials produce 401. Unexpected payload fields produce
 400. Hook failures, unfinished transactions and expiration during the request
-prevent renewal. Ordinary UI replies do not automatically extend expiry.
+prevent renewal. Ordinary UI replies also extend expiry when the server performs successful
+validation; the existing one-second validation freshness window remains in place.
+
+Batch Ping also accepts `{ tokens: [encodedToken, ...] }` with 1–64 distinct
+nonempty token strings. The request still requires a valid Bearer token; the
+client uses its most recently refreshed live token for this envelope. Each item
+runs the same Ping endpoint independently with `{}` and its own `context token`
+and database scope. Custom Ping hooks run once per item. All items must belong
+to the envelope token's `clientId`; invalid, expired and foreign-client entries
+return status 401 individually. Duplicate entries and malformed batches produce
+400 before running any item. The endpoint replies HTTP 200:
+
+```json
+{
+    "tokens": [
+        { "previous": "old-token", "token": "renewed-token", "status": 200 },
+        { "previous": "invalid-token", "token": null, "status": 401 }
+    ]
+}
+```
+
+Clients update forms from the per-item replacements, not the envelope's
+`x-lango-token`. If envelope authentication fails, no batch is processed. Token
+validation/signing and separate SQL scopes are supplied by the updated Lango
+Server `context server.refreshTokens()` support. Deploy that server update
+before enabling batch Ping in a client.
 
 The client error channel accepts this JSON report:
 
@@ -343,3 +369,43 @@ The packed consumer test uses a separate executable runner and checks its
 completion marker. When testing unreleased compiler changes, install a local
 compiler archive first. XML literals containing hyphenated tag names require
 the XML/kebab normalization fix currently in the local compiler.
+
+## Page templates
+
+Configure reserved template endpoints with the application handlers:
+
+```lango
+ui/configure(builder, {
+    templates: [{
+        path: "/admin"
+        module: "@shop/screens"
+        handler: "adminLayout"
+        auth: "admin"
+    }, {
+        path: "/layout"
+        module: "@shop/screens"
+        handler: "layout"
+        default: true
+    }]
+})
+```
+
+Template handlers return a Form containing a child Form named `__content__`.
+They use normal UI response/command handling. Auth defaults to `anonymous`;
+module and handler are required. Paths must be exact absolute URLs other than
+`/`, with no trailing slash, parameters, query or wildcard. Template paths must
+not collide with configured lifecycle channels.
+
+Startup advertises `templates: ["/admin"]` and `defaultTemplate: "/layout"`.
+The client fetches `/admin` before a page under `/admin/...`, but not for
+`/administrator/...`. The longest matching scope wins. The default template
+applies to unmatched pages and has its own reserved endpoint, because POST `/`
+is reserved for startup. At most one default is allowed; either metadata field
+may be empty (`[]` or `null`). Template URLs are not page URLs.
+
+For XML, register middleware `ui-template` or `ui-template-default` with
+`module="@lango-project/lango-ui" handler="processHandlers"
+validate="validateStartRoutes"`, then use that middleware name as the route
+element. Builder routes can equivalently set `middleware` explicitly. Startup
+validation discovers template routes through `context server.routes()`, including
+composed group/include prefixes. HTML remains unchanged static content.
