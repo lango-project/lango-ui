@@ -304,7 +304,7 @@ Built-in functions are:
 - `set(name, control)`, `invalid(name, message)`
 - `showAlert(options)`, `dismissAlert(name)`
 - `showDialog(dialog, keepPrev = false)`, `swapDialog()`
-- `startLongPoll(url, key)`, `stopLongPoll(url, key)`
+- `startLongPoll(url, key, cursor = null)`, `stopLongPoll(url, key)`
 - `setTimer(url, interval)`, `clearTimer(url)`
 - `setInterval(url, interval)`, `clearInterval(url)`
 - `setProgress(name, min, max, value = null)`
@@ -409,3 +409,14 @@ validate="validateStartRoutes"`, then use that middleware name as the route
 element. Builder routes can equivalently set `middleware` explicitly. Startup
 validation discovers template routes through `context server.routes()`, including
 composed group/include prefixes. HTML remains unchanged static content.
+
+## Longpoll snapshot cursors
+
+`startLongPoll(url, key, cursor = null)` optionally includes an opaque `cursor`
+field in its command. Existing two-argument calls keep their original wire
+shape. A supplied cursor must be a nonempty string; the UI does not parse it.
+
+Use the application's snapshot cursor when restarting after a longpoll 409
+fallback. The fallback handler returns fresh UI state and emits the start
+command explicitly. The client does not infer a cursor from a view or invent
+a replacement position. The application still owns snapshot/cursor consistency.

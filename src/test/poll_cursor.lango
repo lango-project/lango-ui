@@ -1,0 +1,17 @@
+import js "@lango-project/lango-ui" as ui
+
+test "longpoll subscriptions preserve an optional opaque snapshot cursor"
+    return cursorCommands()
+
+cursorCommands()
+    context commands = new ui/Commands()
+    ui/startLongPoll("/updates", "secret", "opaque-cursor")
+    assert commands.getCmds()[0].cursor == "opaque-cursor"
+    failed = false
+    try
+        ui/startLongPoll("/updates", "secret", "")
+    catch error
+        failed = true
+    assert failed
+    assert commands.getCmds().length == 1
+    return null

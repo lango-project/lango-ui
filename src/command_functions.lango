@@ -16,7 +16,7 @@ export invalid(name, message)
 export dismissAlert(name)
 export showDialog(dialog, keepPrev = false)
 export swapDialog()
-export startLongPoll(url, key)
+export startLongPoll(url, key, cursor = null)
 export stopLongPoll(url, key)
 export setTimer(url, interval)
 export clearTimer(url)
@@ -108,14 +108,19 @@ swapDialog()
         type: "swapDialog"
     })
 
-startLongPoll(url, key)
+startLongPoll(url, key, cursor = null)
     commandUrl(url)
     channelKey(key)
-    return emit({
+    if cursor != null and (!is_string(cursor) or cursor == "")
+        throw "Longpoll cursor must be a nonempty string or null"
+    command = {
         type: "startLongPoll"
         url: url
         key: key
-    })
+    }
+    if cursor != null
+        command.cursor = cursor
+    return emit(command)
 
 stopLongPoll(url, key)
     commandUrl(url)
