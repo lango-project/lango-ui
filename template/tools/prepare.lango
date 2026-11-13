@@ -1,0 +1,18 @@
+import js "node:fs" as fs
+import js "node:crypto" as crypto
+
+export main(args)
+
+main(args)
+    fs/mkdirSync(".lango", {
+        recursive: true
+    })
+    if !fs/existsSync(".lango/keys.json")
+        key = crypto/randomBytes(32).toString("hex")
+        fs/writeFileSync(".lango/keys.json", to_json({
+            local: key
+        }), {
+            flag: "wx"
+            mode: 384
+        })
+    return null

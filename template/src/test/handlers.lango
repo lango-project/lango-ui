@@ -1,0 +1,27 @@
+import js "@lango-project/lango-ui" as ui
+import "../handlers"
+    home(input)
+    greet(input)
+
+test "home declares the name form and its application action"
+    view = home({}).toMap()
+    assert view.type == "form"
+    assert view.controls[1].name == "name"
+    assert view.controls[2].url == "/greet"
+
+test "greeting validates an empty name without replacing the form"
+    return chain ui/processHandlers(greet, "/greet", {
+        name: " "
+    })
+      then(result)
+        assert result.cmds[0].type == "invalid"
+        assert result.cmds[0].name == "name"
+
+test "greeting normalizes the value and returns commands"
+    return chain ui/processHandlers(greet, "/greet", {
+        name: " Ada "
+    })
+      then(result)
+        assert result.cmds[0].caption == "Hello, Ada!"
+        assert result.cmds[1].type == "values"
+        assert result.cmds[1].values.name == "Ada"

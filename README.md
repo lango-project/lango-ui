@@ -360,10 +360,10 @@ The consumer test packs and installs the packages in a temporary application.
 It checks synchronous and Promise handlers, serialization, failure recovery and
 compiler-free execution.
 
-The catalog currently constructs JSON definitions. The replacement browser
-renderer/client is a separate stage; this package does not change the existing
-Lango Client or provide a complete runnable browser application. Deferred
-controls and client-specific behavior are listed in the catalog.
+The catalog constructs JSON definitions consumed by the separate Lango Client
+browser runtime. The application generator below combines that runtime with
+server-side Lango UI handlers. Deferred controls and client-specific behavior
+are listed in the catalog.
 
 The packed consumer test uses a separate executable runner and checks its
 completion marker. When testing unreleased compiler changes, install a local
@@ -420,3 +420,40 @@ Use the application's snapshot cursor when restarting after a longpoll 409
 fallback. The fallback handler returns fresh UI state and emits the start
 command explicitly. The client does not infer a cursor from a view or invent
 a replacement position. The application still owns snapshot/cursor consistency.
+
+
+## Generate a runnable application
+
+After publishing UI 0.4.0, Client 0.4.0 and Server 0.2.0:
+
+```sh
+npm exec --package=@lango-project/lango-ui@0.4.0 -- create-lango-ui my-app
+cd my-app
+npm install
+npm test
+npm run dev
+```
+
+The destination must be empty or contain only `.git`. `--name @scope/app` can
+set an npm package name independently of the directory name. Generation never
+runs npm install, initializes Git or overwrites existing application files.
+
+The project contains English Lango handler examples/tests, an npm public export,
+`routes.xml`, `deploy.xml` and a Lango preparation tool. `npm run build` compiles
+handlers, generates a persistent local signing key if absent, and invokes
+`lango-client .lango/public --update` to copy the complete ready browser runtime.
+Both the build output and local signing key are outside Git. Existing keys are
+preserved across builds. The compiled application can run without the compiler
+when development dependencies are removed.
+
+GET `/profile` serves the unchanged browser shell using the explicit server
+fallback. Its bootstrap POST `/` creates the session, then POST `/profile`
+builds the form. The Greet action validates and normalizes input and returns UI
+commands. Start a new tab or refresh the deep link to repeat the startup flow.
+The static root contains only browser assets; business handlers stay on the
+server. This first generator targets same-origin Web/Bootstrap and restarts
+rather than hot-reloading source.
+
+See the generated README for local commands and deployment settings. The
+packed generator/application/Chromium test is `npm run test:starter` in the
+Lango Client checkout; normal `npm test` here also checks generator safety.

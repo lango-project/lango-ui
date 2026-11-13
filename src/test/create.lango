@@ -1,0 +1,47 @@
+import js "node:fs" as fs
+import js "node:path" as path
+import "../create"
+    createProject(template, destination, name = null)
+
+test "UI application generation preserves git and declares separated handler and browser builds"
+    fs/mkdirSync(".test-output", {
+        recursive: true
+    })
+    dir = fs/mkdtempSync(path/resolve(".test-output/create-"))
+    fs/mkdirSync(path/join(dir, ".git"))
+    fs/writeFileSync(path/join(dir, ".git", "HEAD"), "keep")
+    try
+        createProject(path/resolve("template"), dir, "@test/my-app")
+        manifest = from_json(fs/readFileSync(path/join(dir, "package.json"), "utf8"))
+        assert manifest.name == "@test/my-app"
+        assert manifest.exports["."] == "./dist/handlers.mjs"
+        assert manifest.scripts.build.includes("lango-client .lango/public --update")
+        assert fs/readFileSync(path/join(dir, ".git", "HEAD"), "utf8") == "keep"
+        assert fs/existsSync(path/join(dir, ".gitignore"))
+        assert !fs/existsSync(path/join(dir, "gitignore"))
+        assert !fs/existsSync(path/join(dir, ".lango", "keys.json"))
+        routes = xml2obj(fs/readFileSync(path/join(dir, "routes.xml"), "utf8"))
+        children = routes.children()
+        group = children[3]
+        assert group.module == "@test/my-app"
+        failed = false
+        try
+            createProject(path/resolve("template"), dir, "@test/my-app")
+        catch error
+            failed = true
+        assert failed
+    finally
+        fs/rmSync(dir, {
+            recursive: true
+            force: true
+        })
+
+test "invalid UI application names do not create a destination"
+    dir = path/resolve(".test-output", "invalid-name-destination")
+    failed = false
+    try
+        createProject(path/resolve("template"), dir, "Not Valid")
+    catch error
+        failed = true
+    assert failed
+    assert !fs/existsSync(dir)

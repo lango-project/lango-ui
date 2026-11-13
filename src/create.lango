@@ -1,0 +1,107 @@
+import js "node:fs" as fs
+import js "node:path" as path
+import js global process
+import js global RegExp
+import js global Object
+
+export main(args)
+export createProject(template, destination, name = null)
+
+createProject(template, destination, name = null)
+    destination = path/resolve(destination)
+    if name == null
+        name = path/basename(destination)
+    pattern = new RegExp("^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$")
+    if !is_string(name) or name.length > 214 or !pattern.test(name)
+        throw "Application name must be a lowercase npm package name; use --name to set one"
+    if !fs/existsSync(template) or !fs/statSync(template).isDirectory()
+        throw "Application template is missing"
+    if fs/existsSync(destination)
+        if !fs/statSync(destination).isDirectory()
+            throw "Application destination must be a directory"
+        for fs/readdirSync(destination) as entry
+            if entry != ".git"
+                throw "Application destination must be empty or contain only .git"
+    manifest = {
+        name: name
+        version: "0.1.0"
+        private: true
+        type: "module"
+        license: "UNLICENSED"
+        engines: {
+            node: ">=24"
+        }
+        exports: {
+            ".": "./dist/handlers.mjs"
+        }
+        lango: {
+            source: "src/handlers.lango"
+            output: "dist/handlers.mjs"
+        }
+        scripts: {
+            build: "lango build src/handlers.lango --out dist/handlers.mjs && lango run tools/prepare.lango && lango-client .lango/public --update"
+            start: "lango-server ."
+            dev: "npm run build && npm start"
+            test: "lango test src/test/handlers.lango --build-dir .test-output/handlers"
+        }
+        dependencies: {
+            "@lango-project/lango-server": "^0.2.0"
+            "@lango-project/lango-ui": "^0.4.0"
+            "@lango-project/lango-client": "^0.4.0"
+        }
+        devDependencies: {
+            "@lango-project/lango-js": "^0.1.16"
+        }
+    }
+    deploy = <deploy>
+        <http host="127.0.0.1" port="3000"/>
+        <jwt keysFile=".lango/keys.json" activeKeyId="local"/>
+        <static directory=".lango/public" fallback="index.html" runtime="true"/>
+    </deploy>
+    routes = <routes>
+        <middleware name="ui" module="@lango-project/lango-ui" handler="processHandlers"/>
+        <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+        <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
+        <group path="/" module="${name}" auth="anonymous">
+            <ui path="/index" handler="home"/>
+            <ui path="/profile" handler="home"/>
+            <ui path="/greet" handler="greet"/>
+        </group>
+    </routes>
+    files = {
+        "package.json": "${to_json(manifest)}\n"
+        "deploy.xml": "${deploy}\n"
+        "routes.xml": "${routes}\n"
+    }
+    fs/mkdirSync(destination, {
+        recursive: true
+    })
+    fs/cpSync(template, destination, {
+        recursive: true
+        force: false
+        errorOnExist: true
+    })
+    fs/renameSync(path/join(destination, "gitignore"), path/join(destination, ".gitignore"))
+    for files as file: content
+        fs/writeFileSync(path/join(destination, file), content, {
+            flag: "wx"
+        })
+    return destination
+
+main(args)
+    if args.length == 0 or args[0] == "--help"
+        println("Usage: create-lango-ui <directory> [--name package-name]")
+        return null
+    if args.length != 1 and (args.length != 3 or args[1] != "--name")
+        throw "Usage: create-lango-ui <directory> [--name package-name]"
+    name = null
+    if args.length == 3
+        name = args[2]
+    executable = fs/realpathSync(process.argv[1])
+    template = path/resolve(path/dirname(executable), "../template")
+    directory = createProject(template, args[0], name)
+    println("Created ${directory}")
+    println("Next: cd ${directory}")
+    println("      npm install")
+    println("      npm run dev")
+    return null

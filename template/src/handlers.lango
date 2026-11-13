@@ -1,0 +1,29 @@
+import js "@lango-project/lango-ui" as ui
+
+export home(input)
+export greet(input)
+
+home(input)
+    title = new ui/Text()
+    title.text = "Lango application"
+    name = new ui/Input("name")
+    name.label = "Name"
+    name.required = true
+    name.value = ""
+    submit = new ui/Button("submit")
+    submit.caption = "Greet"
+    submit.url = "/greet"
+    message = new ui/Text("message")
+    message.text = "Enter your name to begin."
+    form = new ui/Form()
+    form.add(title).add(name).add(submit).add(message)
+    return form
+
+greet(input)
+    if !is_string(input.name) or input.name.trim() == ""
+        ui/invalid("name", "Name is required")
+        return null
+    name = input.name.trim()
+    ui/changeCaption("message", "Hello, ${name}!")
+    ui/setValue("name", name)
+    return null
