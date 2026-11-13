@@ -86,7 +86,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Field | `field` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
 | Button | `button` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
 | Value | `value` | Field | — |
-| Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters` |
+| Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters`, `maxBytes`, `accept` |
 | Row | `row` | Container | — |
 | Col | `col` | Container | `width` |
 | Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
@@ -210,3 +210,34 @@ remain outside this catalog. Editable-Chip behavior is also deferred.
 property. NavItem and its NavBarItem subclass accept `url`. Browser renderers
 can use that address to create a native link and determine active navigation
 from the current URL.
+
+
+ComboBox option maps may include an explicit `url` alongside `value` and
+`control`. Only this URL requests an action after user selection; string values
+remain data. Null-valued options are nonselectable groups. Programmatic value
+updates do not trigger option actions.
+
+Chip `value` is its fixed payload. `active` defines its initial selection state;
+the client returns the payload while active and null otherwise. `button` is a
+separate Button definition. Avatar `content` accepts text or passive controls;
+use Image for an image avatar.
+
+Form `spinner` can name a FormSpinner in the same Form or contain a FormSpinner
+definition. `status` is the loading text and `variant` is `border` or `rotate`.
+An omitted setting leaves the renderer's default waiting indicator in use.
+
+
+Advanced Input wire values:
+
+- Date uses `{ start, end }` with ISO calendar strings (`YYYY-MM-DD`) or null
+  endpoints. The client does not convert them through a time zone. Its `format`
+  controls display only; an options map can also select a locale/calendar labels.
+- OTP preserves text and leading zeroes; `length` and `characters` constrain its
+  code alphabet and length. Application validation handles incomplete codes.
+- File returns null or `{ name, mimeType, size, content }`, where content is
+  base64 and size is the original byte count. `maxBytes` defaults to 1048576;
+  `accept` is a browser chooser hint. Programmatic values can only clear it.
+  The server body limit must include base64 expansion and the rest of the Form.
+- Number/Decimal/Money accept a `format` options map with locale and
+  Intl.NumberFormat options. Display rounding does not change the returned raw
+  number/decimal text. Currency is explicitly supplied, never inferred.

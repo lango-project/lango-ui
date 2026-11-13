@@ -91,6 +91,8 @@ export class Input(name = null) : Field
         format
         length
         characters
+        maxBytes
+        accept
     methods
         toMap()
 
@@ -629,6 +631,10 @@ Input:toMap()
         map.length = snapshot(@length)
     if @characters != null
         map.characters = snapshot(@characters)
+    if @maxBytes != null
+        map.maxBytes = snapshot(@maxBytes)
+    if @accept != null
+        map.accept = snapshot(@accept)
     return map
 
 Row(name = null)

@@ -248,3 +248,14 @@ test "rowSpan is a cell property and cannot be configured on a row"
     cell = new ui/TableCell()
     cell.rowSpan = 2
     assert cell.clone().toMap().rowSpan == 2
+
+test "file Input options preserve byte limits and the browser accept hint"
+    field = new ui/Input("upload")
+    field.configure({
+        variant: "File"
+        maxBytes: 1048576
+        accept: "image/*,.pdf"
+    })
+    copy = field.clone().toMap()
+    assert copy.maxBytes == 1048576
+    assert copy.accept == "image/*,.pdf"
