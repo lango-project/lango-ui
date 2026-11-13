@@ -117,7 +117,6 @@ export class TableHeader(name = null) : Container
 
 export class TableRow(name = null) : Container
     properties
-        rowSpan
         url
     methods
         toMap()
@@ -132,6 +131,7 @@ export class TableCol(name = null) : Control
 
 export class TableCell(name = null) : Container
     properties
+        rowSpan
         colSpan
         verticalAlignment
         horizontalAlignment
@@ -345,6 +345,7 @@ export class Nav(name = null) : Container
 
 export class NavItem(name = null) : Control
     properties
+        url
         active
         content
         keepVisible
@@ -674,8 +675,6 @@ TableRow(name = null)
 
 TableRow:toMap()
     map = super.toMap()
-    if @rowSpan != null
-        map.rowSpan = snapshot(@rowSpan)
     if @url != null
         map.url = snapshot(@url)
     return map
@@ -700,6 +699,8 @@ TableCell(name = null)
 
 TableCell:toMap()
     map = super.toMap()
+    if @rowSpan != null
+        map.rowSpan = snapshot(@rowSpan)
     if @colSpan != null
         map.colSpan = snapshot(@colSpan)
     if @verticalAlignment != null
@@ -1084,6 +1085,8 @@ NavItem(name = null)
 
 NavItem:toMap()
     map = super.toMap()
+    if @url != null
+        map.url = snapshot(@url)
     if @active != null
         map.active = snapshot(@active)
     if @content != null

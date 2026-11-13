@@ -92,10 +92,12 @@ test "menus and navigation serialize their dedicated item collections"
     assert is_kindof(item, ui.NavItem)
     item.configure({
         active: true
+        url: "/home"
         content: new ui/Text()
     })
     nav.add(item)
     navigation = nav.toMap()
+    assert navigation.items[0].url == "/home"
     assert navigation.items[0].type == "navBarItem"
     assert navigation.items[0].content.type == "text"
 
@@ -162,6 +164,7 @@ test "table builders preserve headers, rows, columns, rich cells and dividers"
     heading = new ui/TableCell()
     heading.configure({
         colSpan: 2
+        rowSpan: 3
     })
     heading.add(new ui/Text("title"))
     headerRow = new ui/TableRow()
@@ -176,9 +179,11 @@ test "table builders preserve headers, rows, columns, rich cells and dividers"
     wire = table.clone().toMap()
     assert wire.controls.length == 4
     assert wire.controls[0].type == "tableCol"
+    assert wire.controls[1].controls[0].controls[0].rowSpan == 3
     assert wire.controls[1].type == "tableHeader"
     assert wire.controls[1].controls[0].controls[0].colSpan == 2
     assert wire.controls[2].controls[0].controls[0].type == "button"
+    assert !("rowSpan" in wire.controls[2])
     assert wire.controls[3].type == "tableDivider"
 
 test "tabs, accordion, cards and toast stacks keep structural lists separate from options"
@@ -229,3 +234,17 @@ expectStructuralFailure(control, field)
         failed = true
     assert failed
     return null
+
+test "rowSpan is a cell property and cannot be configured on a row"
+    row = new ui/TableRow()
+    failed = false
+    try
+        row.configure({
+            rowSpan: 2
+        })
+    catch error
+        failed = true
+    assert failed
+    cell = new ui/TableCell()
+    cell.rowSpan = 2
+    assert cell.clone().toMap().rowSpan == 2

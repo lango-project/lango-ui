@@ -91,9 +91,9 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Col | `col` | Container | `width` |
 | Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
 | TableHeader | `tableHeader` | Container | — |
-| TableRow | `tableRow` | Container | `rowSpan`, `url` |
+| TableRow | `tableRow` | Container | `url` |
 | TableCol | `tableCol` | Control | `width`, `colSpan`, `resize` |
-| TableCell | `tableCell` | Container | `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
+| TableCell | `tableCell` | Container | `rowSpan`, `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
 | TableDivider | `tableDivider` | Control | — |
 | Image | `image` | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
 | Markdown | `markdown` | Control | `text` |
@@ -122,7 +122,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Menu | `menu` | Container | `label`, `dark`, `translucent` |
 | MenuItem | `menuItem` | Container | `variant`, `url`, `label`, `icon`, `description` |
 | Nav | `nav` | Container | `alignment`, `overflow` |
-| NavItem | `navItem` | Control | `active`, `content`, `keepVisible` |
+| NavItem | `navItem` | Control | `url`, `active`, `content`, `keepVisible` |
 | NavBar | `navBar` | Container | `brand` |
 | NavBarItem | `navBarItem` | NavItem | `dark`, `translucent`, `placement` |
 | Progress | `progress` | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
@@ -205,3 +205,8 @@ timers and longpoll commands retain their existing APIs.
 
 Carousel, Drawer, Pagination, Placeholder, Popover, ScrollSpy, Stepper and Tooltip
 remain outside this catalog. Editable-Chip behavior is also deferred.
+
+`rowSpan` belongs to TableCell, alongside `colSpan`; it is not a TableRow
+property. NavItem and its NavBarItem subclass accept `url`. Browser renderers
+can use that address to create a native link and determine active navigation
+from the current URL.
