@@ -113,18 +113,24 @@ export class Table(name = null) : Container
         caption
         border
     methods
+        addCol(options = {})
+        addRow(name = null)
         toMap()
 
 export class TableHeader(name = null) : Container
+    methods
+        addRow(name = null)
 
 export class TableRow(name = null) : Container
     properties
         url
     methods
+        addCell(name = null)
         toMap()
 
 export class TableCol(name = null) : Control
     properties
+        caption
         width
         colSpan
         resize
@@ -655,6 +661,22 @@ Table(name = null)
     super(name)
     _type = "table"
 
+Table:addCol(options = {})
+    if !is_object(options) or is_array(options)
+        throw "Table.addCol requires an options map"
+    col = new TableCol(options.name)
+    col.width = -1
+    for options as name: value
+        if name != "name"
+            col.setOption(name, value)
+    add(col)
+    return col
+
+Table:addRow(name = null)
+    row = new TableRow(name)
+    add(row)
+    return row
+
 Table:toMap()
     map = super.toMap()
     if @stripedRows != null
@@ -675,9 +697,19 @@ TableHeader(name = null)
     super(name)
     _type = "tableHeader"
 
+TableHeader:addRow(name = null)
+    row = new TableRow(name)
+    add(row)
+    return row
+
 TableRow(name = null)
     super(name)
     _type = "tableRow"
+
+TableRow:addCell(name = null)
+    cell = new TableCell(name)
+    add(cell)
+    return cell
 
 TableRow:toMap()
     map = super.toMap()
@@ -691,6 +723,8 @@ TableCol(name = null)
 
 TableCol:toMap()
     map = super.toMap()
+    if @caption != null
+        map.caption = snapshot(@caption)
     if @width != null
         map.width = snapshot(@width)
     if @colSpan != null

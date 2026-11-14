@@ -92,7 +92,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
 | TableHeader | `tableHeader` | Container | — |
 | TableRow | `tableRow` | Container | `url` |
-| TableCol | `tableCol` | Control | `width`, `colSpan`, `resize` |
+| TableCol | `tableCol` | Control | `caption`, `width`, `colSpan`, `resize` |
 | TableCell | `tableCell` | Container | `rowSpan`, `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
 | TableDivider | `tableDivider` | Control | — |
 | Image | `image` | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
@@ -241,3 +241,31 @@ Advanced Input wire values:
 - Number/Decimal/Money accept a `format` options map with locale and
   Intl.NumberFormat options. Display rounding does not change the returned raw
   number/decimal text. Currency is explicitly supplied, never inferred.
+
+
+### Table creation helpers
+
+`Table.addCol(options = {})` takes a map with optional `name`, `caption`, and
+`width` fields, creates and attaches a `TableCol`, and returns it. Other TableCol
+options such as `colSpan` and `resize` can be included in the same map. Width
+defaults to `-1`, leaving sizing to the browser; other
+numeric widths are pixels. Column captions generate a header when no explicit
+`TableHeader` is supplied. An explicit header takes precedence.
+`Table.addRow(name = null)` and `TableHeader.addRow(name = null)` create and attach
+a `TableRow` and return it. `TableRow.addCell(name = null)` creates and attaches
+a `TableCell` and returns it. Names are optional. Configure the returned control
+directly or with `configure()`. Existing `add(control)` remains available when
+adding controls constructed separately; it returns the parent container.
+
+```lango
+table = new ui/Table("orders")
+col = table.addCol({
+    name: "amount"
+    caption: "Amount"
+    width: 160
+})
+row = table.addRow("first")
+cell = row.addCell("total")
+cell.colSpan = 2
+cell.add(new ui/Text("amount"))
+```

@@ -259,3 +259,69 @@ test "file Input options preserve byte limits and the browser accept hint"
     copy = field.clone().toMap()
     assert copy.maxBytes == 1048576
     assert copy.accept == "image/*,.pdf"
+
+
+test "table creation helpers attach and return configurable columns rows and cells"
+    table = new ui/Table("orders")
+    col = table.addCol({
+        name: "price"
+        caption: "Price"
+        width: 160
+        resize: true
+    })
+    assert is_kindof(col, ui.TableCol)
+    assert col.width == 160
+    row = table.addRow("first")
+    assert is_kindof(row, ui.TableRow)
+    cell = row.addCell("total")
+    assert is_kindof(cell, ui.TableCell)
+    cell.colSpan = 2
+    cell.add(new ui/Button("open"))
+    row.addCell()
+    header = new ui/TableHeader()
+    header.addRow().addCell().add(new ui/Text("title"))
+    table.add(header)
+    wire = table.clone().toMap()
+    assert wire.controls.length == 3
+    assert wire.controls[0].name == "price"
+    assert wire.controls[0].width == 160
+    assert wire.controls[0].caption == "Price"
+    assert wire.controls[0].resize == true
+    assert wire.controls[1].name == "first"
+    assert wire.controls[1].controls.length == 2
+    assert wire.controls[1].controls[0].name == "total"
+    assert wire.controls[1].controls[0].colSpan == 2
+    assert wire.controls[1].controls[0].controls[0].type == "button"
+    assert !("name" in wire.controls[1].controls[1])
+    assert wire.controls[2].controls[0].controls[0].controls[0].name == "title"
+    unnamed = new ui/Table()
+    automatic = unnamed.addCol({
+        caption: "Automatic"
+    })
+    assert automatic.width == -1
+    unnamed.addRow().addCell()
+    anonymous = unnamed.toMap()
+    assert anonymous.controls[0].width == -1
+    assert anonymous.controls[0].caption == "Automatic"
+    assert !("name" in anonymous.controls[0])
+    assert !("name" in anonymous.controls[1])
+
+
+test "column options default to automatic sizing and reject invalid maps without adding a column"
+    table = new ui/Table()
+    col = table.addCol()
+    assert col.width == -1
+    assert col.name == null
+    assert col.caption == null
+    invalid = {
+        typo: true
+    }
+    for ["Caption", [], invalid] as options
+        failed = false
+        try
+            table.addCol(options)
+        catch error
+            failed = true
+        assert failed
+    wire = table.toMap()
+    assert wire.controls.length == 1
