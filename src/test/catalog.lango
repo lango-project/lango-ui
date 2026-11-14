@@ -266,11 +266,11 @@ test "table creation helpers attach and return configurable columns rows and cel
     col = table.addCol({
         name: "price"
         caption: "Price"
-        width: 160
+        width: 4
         resize: true
     })
     assert is_kindof(col, ui.TableCol)
-    assert col.width == 160
+    assert col.width == 4
     row = table.addRow("first")
     assert is_kindof(row, ui.TableRow)
     cell = row.addCell("total")
@@ -284,7 +284,7 @@ test "table creation helpers attach and return configurable columns rows and cel
     wire = table.clone().toMap()
     assert wire.controls.length == 3
     assert wire.controls[0].name == "price"
-    assert wire.controls[0].width == 160
+    assert wire.controls[0].width == 4
     assert wire.controls[0].caption == "Price"
     assert wire.controls[0].resize == true
     assert wire.controls[1].name == "first"
@@ -325,3 +325,22 @@ test "column options default to automatic sizing and reject invalid maps without
         assert failed
     wire = table.toMap()
     assert wire.controls.length == 1
+
+
+test "layout controls clone character widths line heights spacing and growth"
+    row = new ui/Row("layout")
+    row.gap = "large"
+    col = new ui/Col("main")
+    col.width = 32
+    col.grow = true
+    field = new ui/Input("notes")
+    field.width = 28
+    field.height = 5
+    col.add(field)
+    row.add(col)
+    wire = row.clone().toMap()
+    assert wire.gap == "large"
+    assert wire.controls[0].width == 32
+    assert wire.controls[0].grow == true
+    assert wire.controls[0].controls[0].width == 28
+    assert wire.controls[0].controls[0].height == 5

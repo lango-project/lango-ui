@@ -14,6 +14,8 @@ export class Control(name = null)
         theme
         style
         aria
+        width
+        height
     methods
         setOption(name, value)
         configure(options)
@@ -76,7 +78,6 @@ export class Value(name = null) : Field
 export class Input(name = null) : Field
     properties
         variant
-        width
         maxLength
         lines
         placeholder
@@ -97,10 +98,14 @@ export class Input(name = null) : Field
         toMap()
 
 export class Row(name = null) : Container
+    properties
+        gap
+    methods
+        toMap()
 
 export class Col(name = null) : Container
     properties
-        width
+        grow
     methods
         toMap()
 
@@ -131,7 +136,6 @@ export class TableRow(name = null) : Container
 export class TableCol(name = null) : Control
     properties
         caption
-        width
         colSpan
         resize
     methods
@@ -195,7 +199,6 @@ export class RadioOption(name = null) : Control
 
 export class Switch(name = null) : Field
     properties
-        width
     methods
         toMap()
 
@@ -379,7 +382,6 @@ export class Progress(name = null) : Control
         min
         max
         value
-        width
         striped
         animatedStripe
     methods
@@ -461,6 +463,10 @@ Control:toMap()
     }
     if @name != null
         map.name = controlName(@name)
+    if @width != null
+        map.width = snapshot(@width)
+    if @height != null
+        map.height = snapshot(@height)
     if @theme != null
         map.theme = snapshot(@theme)
     if @style != null
@@ -607,8 +613,6 @@ Input:toMap()
     map = super.toMap()
     if @variant != null
         map.variant = snapshot(@variant)
-    if @width != null
-        map.width = snapshot(@width)
     if @maxLength != null
         map.maxLength = snapshot(@maxLength)
     if @lines != null
@@ -647,14 +651,20 @@ Row(name = null)
     super(name)
     _type = "row"
 
+Row:toMap()
+    map = super.toMap()
+    if @gap != null
+        map.gap = snapshot(@gap)
+    return map
+
 Col(name = null)
     super(name)
     _type = "col"
 
 Col:toMap()
     map = super.toMap()
-    if @width != null
-        map.width = snapshot(@width)
+    if @grow != null
+        map.grow = snapshot(@grow)
     return map
 
 Table(name = null)
@@ -725,8 +735,6 @@ TableCol:toMap()
     map = super.toMap()
     if @caption != null
         map.caption = snapshot(@caption)
-    if @width != null
-        map.width = snapshot(@width)
     if @colSpan != null
         map.colSpan = snapshot(@colSpan)
     if @resize != null
@@ -837,8 +845,6 @@ Switch(name = null)
 
 Switch:toMap()
     map = super.toMap()
-    if @width != null
-        map.width = snapshot(@width)
     return map
 
 Range(name = null)
@@ -1172,8 +1178,6 @@ Progress:toMap()
         map.max = snapshot(@max)
     if @value != null
         map.value = snapshot(@value)
-    if @width != null
-        map.width = snapshot(@width)
     if @striped != null
         map.striped = snapshot(@striped)
     if @animatedStripe != null

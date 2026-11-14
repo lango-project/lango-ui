@@ -79,7 +79,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 
 | Class | Wire type | Base | Own public properties |
 | --- | --- | --- | --- |
-| Control | `control` | — | `name`, `theme`, `style`, `aria` |
+| Control | `control` | — | `name`, `theme`, `style`, `aria`, `width`, `height` |
 | Container | `container` | Control | — |
 | Form | `form` | Container | `inheritedNames`, `spinner` |
 | Text | `text` | Control | `text`, `typography`, `font`, `lists` |
@@ -87,8 +87,8 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Button | `button` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
 | Value | `value` | Field | — |
 | Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters`, `maxBytes`, `accept` |
-| Row | `row` | Container | — |
-| Col | `col` | Container | `width` |
+| Row | `row` | Container | `gap` |
+| Col | `col` | Container | `grow` |
 | Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
 | TableHeader | `tableHeader` | Container | — |
 | TableRow | `tableRow` | Container | `url` |
@@ -192,7 +192,7 @@ Selections with action URLs and navigation behavior are interpreted by the clien
 
 Table uses TableCol metadata, TableHeader/TableRow/TableCell and TableDivider.
 Border settings can be a map with color and width, together with border flags.
-Responsive layout uses Col width in the twelve-column grid. Image uses URL or
+Responsive layout uses wrapping Rows and font-relative Col widths. Image uses URL or
 base64 content and mimeType. Text carries typography/font/list metadata; Markdown
 carries Markdown text. These properties define content without rendering it.
 
@@ -249,7 +249,7 @@ Advanced Input wire values:
 `width` fields, creates and attaches a `TableCol`, and returns it. Other TableCol
 options such as `colSpan` and `resize` can be included in the same map. Width
 defaults to `-1`, leaving sizing to the browser; other
-numeric widths are pixels. Column captions generate a header when no explicit
+positive widths are character units (`ch`), including fractional values. Column captions generate a header when no explicit
 `TableHeader` is supplied. An explicit header takes precedence.
 `Table.addRow(name = null)` and `TableHeader.addRow(name = null)` create and attach
 a `TableRow` and return it. `TableRow.addCell(name = null)` creates and attaches
@@ -262,10 +262,49 @@ table = new ui/Table("orders")
 col = table.addCol({
     name: "amount"
     caption: "Amount"
-    width: 160
+    width: 4
 })
 row = table.addRow("first")
 cell = row.addCell("total")
 cell.colSpan = 2
 cell.add(new ui/Text("amount"))
+```
+
+
+## Dimensions and responsive layout
+
+Every Control accepts optional `width` and `height`. Positive widths use CSS
+`ch` (the current font's zero-glyph advance); positive heights use CSS `lh`
+(the current line height). Fractional values are accepted. Omitted, null, or `-1`
+means automatic sizing. `width` is a preferred size bounded by available space;
+height remains content-driven unless explicitly supplied. Existing Input `lines`
+still sets textarea rows. Font units do not imply an exact number of visible
+characters in a proportional font. Table column widths use the same `ch` rule.
+
+Row `gap` is `small`, `normal` (default), or `large`. On wide viewports, Col
+children share a flex row and wrap when their preferred widths do not fit.
+A Col with an explicit width defaults to `grow: false`; without a width it
+defaults to `grow: true` and shares remaining space. Explicit `grow` is boolean.
+Below 48rem, direct Col children stack and fill their Row. At 48rem and above,
+the wide layout applies, regardless of device type or orientation. Rows can nest.
+
+UI middleware establishes a readonly request-scoped `context screen` for normal,
+Start, Ping, and client-error handlers. `screen.narrow?` and `screen.wide?` reflect
+the client's `X-Lango-Screen: narrow|wide` header at request time. Missing or
+unrecognized values default to wide for older/non-browser clients. This hint
+must not be used for authorization. Capture `screen` in asynchronous callbacks
+when needed. It is neither a JWT claim nor persistent session state.
+
+```lango
+home(input)
+    context screen
+    row = new ui/Row()
+    row.gap = "normal"
+    col = new ui/Col()
+    col.width = 30
+    col.grow = true
+    row.add(col)
+    if screen.narrow?
+        col.add(new ui/Text("compact"))
+    return row
 ```

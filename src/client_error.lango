@@ -1,3 +1,5 @@
+import "./screen"
+    selectScreen()
 import js global Buffer
 import js global JSON
 import js global Number
@@ -17,6 +19,7 @@ export processClientError(handler, path, input, localization = null)
 export clientError(input)
 
 processClientError(handler, path, input, localization = null)
+    context screen = selectScreen()
     context i18n = selectI18n(localization)
     global limiter
     context request
@@ -34,6 +37,7 @@ processClientError(handler, path, input, localization = null)
     log.err("UI client error: ${to_json(report)}")
     return chain Promise/resolve(handler(report))
       then(ignored)
+        capture screen
         capture i18n
         capture response
         response.status(202)

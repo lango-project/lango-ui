@@ -1,3 +1,5 @@
+import "./screen"
+    alias ScreenClass = class Screen
 import "./localization"
     alias LocalizationClass = class Localization
 import "./controls"
@@ -92,6 +94,7 @@ import "./command_functions"
     alias enableCommand = enable(name)
     alias changeCaptionCommand = changeCaption(name, caption)
 
+export global Screen
 export global Control
 export global Container
 export global Form
@@ -178,6 +181,7 @@ export disable(name)
 export enable(name)
 export changeCaption(name, caption)
 
+global Screen = ScreenClass
 global Control = ControlClass
 global Container = ContainerClass
 global Form = FormClass

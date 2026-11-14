@@ -1,3 +1,5 @@
+import "./screen"
+    selectScreen()
 import js global Object
 import js global Promise
 
@@ -8,6 +10,7 @@ export processPing(handler, path, input, localization = null)
 export ping(input)
 
 processPing(handler, path, input, localization = null)
+    context screen = selectScreen()
     context i18n = selectI18n(localization)
     context request
     context response
@@ -33,6 +36,7 @@ processPing(handler, path, input, localization = null)
         return response.reject(400, "InvalidPing")
     return chain Promise/resolve(handler(input))
       then(ignored)
+        capture screen
         capture i18n
         capture token
         token.renew()

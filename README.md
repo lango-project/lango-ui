@@ -457,3 +457,17 @@ rather than hot-reloading source.
 See the generated README for local commands and deployment settings. The
 packed generator/application/Chromium test is `npm run test:starter` in the
 Lango Client checkout; normal `npm test` here also checks generator safety.
+
+
+## Responsive UI
+
+Control `width` uses character units (`ch`) and `height` uses line-height units
+(`lh`); omitted/null/`-1` is automatic. Rows wrap Col children on wide viewports
+and stack them below 48rem. Col `grow` controls unused-space sharing; Row `gap`
+accepts small/normal/large. See [the control catalog](docs/controls.md#dimensions-and-responsive-layout).
+
+UI handlers can declare `context screen` and read `screen.narrow?` or
+`screen.wide?`. The client reports the current viewport class on every request;
+window resizing changes layout immediately and the server sees the new class
+on the next request. The screen context is also available to Start, Ping and
+client-error hooks, and is not persisted in JWT claims.

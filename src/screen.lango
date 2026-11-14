@@ -1,0 +1,31 @@
+import js global Object
+
+export selectScreen()
+
+export class Screen(mode = "wide")
+    properties
+        narrow?
+        wide?
+
+Screen(mode = "wide")
+    @narrow = mode == "narrow"
+    Object/freeze(@this)
+
+Screen:narrow?
+    return @narrow
+
+Screen:wide?
+    return !@narrow
+
+
+selectScreen()
+    headers = null
+    try
+        context request
+        headers = request.headers
+    catch error
+        headers = null
+    mode = "wide"
+    if headers != null and headers["x-lango-screen"] == "narrow"
+        mode = "narrow"
+    return new Screen(mode)

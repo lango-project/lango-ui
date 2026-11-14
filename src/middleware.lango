@@ -1,3 +1,5 @@
+import "./screen"
+    selectScreen()
 import js global Promise
 import "./commands"
     class Commands
@@ -11,10 +13,12 @@ import "./request_localization"
 export processHandlers(handler, path, input, localization = null)
 
 processHandlers(handler, path, input, localization = null)
+    context screen = selectScreen()
     context i18n = selectI18n(localization)
     context commands = new Commands()
     return chain Promise/resolve(handler(input))
       then(output)
+        capture screen
         capture i18n
         capture commands
         result = {

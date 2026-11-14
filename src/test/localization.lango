@@ -257,8 +257,10 @@ test "localized lifecycle hooks use the same selection without creating a comman
 lifecycle()
     loc = localization()
     hook = lifecycleHook
+    modeHeaders = headers("tr")
+    modeHeaders["x-lango-screen"] = "narrow"
     context request = {
-        headers: headers("tr")
+        headers: modeHeaders
         remoteAddress: "localization-test"
     }
     context token = new Identity({})
@@ -296,11 +298,14 @@ lifecycle()
 
 lifecycleHook(input)
     context token
+    context screen
     context i18n
     return chain Promise/resolve(null)
       then(ignored)
         capture token
         capture i18n
+        capture screen
+        assert screen.narrow?
         token.set("label", _("Render"))
         return null
 
@@ -325,3 +330,34 @@ rejected(loc)
     handler = (input)
         return Promise/reject(_("Render"))
     return loc.processHandlers(handler, "/failure", {})
+
+
+screenRequest(mode)
+    context request = {
+        headers: {
+            "x-lango-screen": mode
+        }
+    }
+    return ui/processHandlers(screenHandler, "/screen", {})
+
+screenHandler(input)
+    context screen
+    return chain Promise/resolve(null)
+      then(ignored)
+        capture screen
+        assert Object/isFrozen(screen)
+        return {
+            type: "text"
+            narrow: screen.narrow?
+            wide: screen.wide?
+        }
+
+test "screen context follows each request and survives overlapping asynchronous handlers"
+    return chain Promise/all([screenRequest("narrow"), screenRequest("wide"), screenRequest(null), screenRequest("invalid")])
+      then(results)
+        assert results[0].view.narrow
+        assert !results[0].view.wide
+        for [1, 2, 3] as index
+            result = results[index]
+            assert result.view.wide
+            assert !result.view.narrow
