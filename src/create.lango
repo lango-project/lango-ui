@@ -3,6 +3,7 @@ import js "node:path" as path
 import js global process
 import js global RegExp
 import js global Object
+import js global JSON
 
 export main(args)
 export createProject(template, destination, name = null)
@@ -69,7 +70,7 @@ createProject(template, destination, name = null)
         </group>
     </routes>
     files = {
-        "package.json": "${to_json(manifest)}\n"
+        "package.json": "${JSON/stringify(manifest, null, 2)}\n"
         "deploy.xml": "${deploy}\n"
         "routes.xml": "${routes}\n"
     }
