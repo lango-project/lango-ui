@@ -14,8 +14,10 @@ home(input)
     submit.name = "submit"
     message = new ui/Text("message")
     message.text = "Enter your name to begin."
+    layout = new ui/Container()
+    layout.add(title).add(name).add(submit).add(message)
     form = new ui/Form()
-    form.add(title).add(name).add(submit).add(message)
+    form.add(layout)
     return form
 
 greet(input)

@@ -6,8 +6,11 @@ import "../handlers"
 test "home declares the name form and its application action"
     view = home({}).toMap()
     assert view.type == "form"
-    assert view.controls[1].name == "name"
-    assert view.controls[2].url == "/greet"
+    layout = view.controls[0]
+    assert layout.type == "container"
+    assert layout.fluid == false
+    assert layout.controls[1].name == "name"
+    assert layout.controls[2].url == "/greet"
 
 test "greeting validates an empty name without replacing the form"
     return chain ui/processHandlers(greet, "/greet", {

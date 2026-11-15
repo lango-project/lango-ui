@@ -349,11 +349,10 @@ test "layout controls clone character widths line heights spacing and growth"
     assert wire.controls[0].controls[0].height == 5
 
 
-test "public controls own their child collections without a Container base"
-    assert !("Container" in ui)
-    assert !("Container" in controls)
-    constructors = [ui.Form, ui.Row, ui.Col, ui.Table, ui.TableHeader, ui.TableRow, ui.TableCell, ui.InputGroup, ui.Accordion, ui.Breadcrumb, ui.Toolbar, ui.CardGroup, ui.ListGroup, ui.Menu, ui.MenuItem, ui.Nav, ui.NavBar, ui.Tab, ui.ToastStack]
-    fields = ["controls", "controls", "controls", "controls", "controls", "controls", "controls", "controls", "items", "items", "items", "cards", "items", "items", "subItems", "items", "items", "items", "toasts"]
+test "collection controls inherit directly from Control including the layout Container"
+    assert ui.Container == controls.Container
+    constructors = [ui.Container, ui.Form, ui.Row, ui.Col, ui.Table, ui.TableHeader, ui.TableRow, ui.TableCell, ui.InputGroup, ui.Accordion, ui.Breadcrumb, ui.Toolbar, ui.CardGroup, ui.ListGroup, ui.Menu, ui.MenuItem, ui.Nav, ui.NavBar, ui.Tab, ui.ToastStack]
+    fields = ["controls", "controls", "controls", "controls", "controls", "controls", "controls", "controls", "controls", "items", "items", "items", "cards", "items", "items", "subItems", "items", "items", "items", "toasts"]
     for constructors as index: ctor
         assert Object/getPrototypeOf(ctor.prototype) == ui.Control.prototype
         owner = Reflect/construct(ctor, [])
@@ -367,3 +366,31 @@ test "public controls own their child collections without a Container base"
         children = wire[field]
         assert children.length == 1
         assert children[0].text == "Before"
+
+
+test "layout Container defaults to bounded width and clones fluid state and children"
+    layout = new ui/Container("page")
+    assert layout.fluid == false
+    row = new ui/Row()
+    row.add(new ui/Text("title"))
+    layout.add(row)
+    layout.fluid = true
+    copy = layout.clone("copy")
+    layout.fluid = false
+    wire = copy.toMap()
+    assert wire.type == "container"
+    assert wire.fluid == true
+    assert wire.name == "copy"
+    assert wire.controls[0].type == "row"
+    assert wire.controls[0].controls[0].name == "title"
+    assert layout.toMap().fluid == false
+    invalid = ()
+        capture layout
+        layout.fluid = "true"
+        return layout.toMap()
+    failed = false
+    try
+        invalid()
+    catch error
+        failed = true
+    assert failed

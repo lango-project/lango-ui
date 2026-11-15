@@ -23,6 +23,14 @@ export class Control(name = null)
         toMap()
         toJSON()
 
+export class Container(name = null) : Control
+    properties
+        fluid
+    methods
+        add(control)
+        clone(name = null)
+        toMap()
+
 export class Form(name = null, inheritedNames = null) : Control
     properties
         inheritedNames
@@ -509,6 +517,26 @@ Control:toMap()
 
 Control:toJSON()
     return to_json(toMap())
+
+Container(name = null)
+    super(name)
+    _type = "container"
+    @fluid = false
+    @controls = []
+
+Container:add(control)
+    return appendChild(@this, @controls, control, "Container")
+
+Container:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
+
+Container:toMap()
+    if !is_bool(@fluid)
+        throw "Container fluid must be boolean"
+    map = super.toMap()
+    map.fluid = @fluid
+    map.controls = snapshot(@controls)
+    return map
 
 Form(name = null, inheritedNames = null)
     super(name)

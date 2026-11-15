@@ -4,7 +4,7 @@ These classes construct renderer-independent UI definitions for Lango Client.
 Rendering, DOM ids, event wiring, value collection and visual behavior belong to
 the client. Bootstrap is the initial renderer target.
 
-All 50 classes are exported from `@lango-project/lango-ui` and its `/controls`
+All 51 classes are exported from `@lango-project/lango-ui` and its `/controls`
 subpath. Maintained implementations live in `src/controls.lango`.
 
 ## Property-based API
@@ -80,6 +80,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Class | Wire type | Base | Own public properties |
 | --- | --- | --- | --- |
 | Control | `control` | — | `name`, `theme`, `style`, `aria`, `width`, `height` |
+| Container | `container` | Control | `fluid` |
 | Form | `form` | Control | `inheritedNames`, `spinner` |
 | Text | `text` | Control | `text`, `typography`, `font`, `lists` |
 | Field | `field` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
@@ -141,7 +142,7 @@ the detailed structure, for example which table parts belong under which node.
 
 | Classes | Wire collection |
 | --- | --- |
-| Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
+| Container, Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
 | Accordion, Breadcrumb, Toolbar, ListGroup, Menu, Nav, NavBar, Tab | `items` |
 | CardGroup | `cards` |
 | MenuItem | `subItems` |
@@ -309,8 +310,24 @@ home(input)
 ```
 
 
-There is no public Container class or built-in `container` wire type. Form, Row,
-Col, Table and the other collection controls inherit directly from Control and
-own their collections. Use Row/Col for layout groups and Form for a form scope.
-The existing `add(control)`, clone and map-conversion APIs remain available on
-these concrete controls. Collection names in the table above are unchanged.
+Container is an independent layout control inheriting directly from Control.
+No Table, Form, Row, Col or other control inherits from Container. Its `add`,
+`clone` and `toMap` methods manage its own child collection.
+
+`fluid` is boolean and defaults to false. False uses Bootstrap `.container`
+(centered, with responsive maximum widths); true uses `.container-fluid`
+(full available parent width). It does not create a Form, token or name scope.
+Children remain owned by the enclosing Form. Its logical name is an ordinary
+command target, not a prefix for descendant names.
+
+The browser shell's `#app` mount has no fixed container class. Applications
+choose their own Container placement; generated UI applications put their
+initial controls in a bounded Container. The 48rem narrow/wide classification
+and Row/Col wrapping rules remain independent of Bootstrap container widths.
+
+```lango
+layout = new ui/Container()
+layout.fluid = true
+row = new ui/Row()
+layout.add(row)
+```

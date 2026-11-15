@@ -232,7 +232,7 @@ save(input)
     return form
 ```
 
-The [control catalog](docs/controls.md) covers the 50 definition builders,
+The [control catalog](docs/controls.md) covers the 51 definition builders,
 including layout, tables, fields, cards, navigation, dialogs and notifications.
 Wire type identifiers use lowerCamelCase (`button`, `tableHeader`, `formSpinner`),
 while constructor names retain their public class spelling. All are exported
@@ -250,7 +250,8 @@ from both the package root and
   return the control. Unknown fields are rejected; there is no generic option bag.
   Names and inherited names use constructors or direct properties.
 - Each concrete collection control owns its `add(control)` method, which appends
-  a child and returns that control. There is no public Container base. Collections
+  a child and returns that control. Container is an independent layout control,
+  rather than a base for other controls. Collections
   use `controls`, `items`, `cards`, `subItems` or `toasts` as documented
   in the catalog. Populate collections through `add`.
 - `clone(name = null)` preserves concrete classes and independently copies public
@@ -491,3 +492,9 @@ After updating npm packages, run `npm run build` again to compile application
 handlers and copy the matching client assets into `.lango/public`, then restart.
 New Table helpers require UI 0.4.1 or newer; installing an older 0.4.0 package
 cannot provide `addCol` even if the workspace source already contains it.
+
+
+`Container` owns layout children and accepts `fluid` (default false): bounded,
+centered Bootstrap `.container` or full-width `.container-fluid`. It does not
+create a form scope. Generated applications explicitly use this layout control;
+the HTML mount itself no longer constrains page width.
