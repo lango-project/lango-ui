@@ -59,7 +59,7 @@ export class Field(name = null) : Control
     methods
         toMap()
 
-export class Button(name = null) : Control
+export class Button(caption, url) : Control
     properties
         variant
         icon
@@ -575,9 +575,11 @@ Field:toMap()
         map.required = snapshot(@required)
     return map
 
-Button(name = null)
-    super(name)
+Button(caption, url)
+    super(null)
     _type = "button"
+    @caption = caption
+    @url = url
 
 Button:toMap()
     map = super.toMap()
