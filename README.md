@@ -4,8 +4,17 @@ Control builders and request-scoped commands for Lango Server, written in Lango.
 This package prepares UI definitions and commands; it does not render HTML or
 run a browser. Lango Client is responsible for rendering and applying responses.
 
-This is the replacement for the previous Lango UI protocol. Version 0.3.0 is
-being developed locally and is not a compatible upgrade for the old client.
+## Documentation
+
+- [Guide](docs/guide.md): build an application step by step, including a default
+  page template, forms, validation and editable tables.
+- [API reference](docs/reference.md): constructors, properties, methods, commands,
+  middleware configuration and lifecycle contracts.
+- [Control catalog](docs/controls.md), [Tables](docs/tables.md), and
+  [Localization](docs/localization.md): detailed topic documentation.
+
+This package replaces the previous Lango UI protocol and requires the matching
+Lango Client runtime; it is not a compatible upgrade for the old client.
 
 ## Using the middleware
 
