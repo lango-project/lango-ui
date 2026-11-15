@@ -4,7 +4,6 @@ import "./localization"
     alias LocalizationClass = class Localization
 import "./controls"
     alias ControlClass = class Control
-    alias ContainerClass = class Container
     alias FormClass = class Form
     alias TextClass = class Text
     alias ButtonClass = class Button
@@ -96,7 +95,6 @@ import "./command_functions"
 
 export global Screen
 export global Control
-export global Container
 export global Form
 export global Text
 export global Button
@@ -183,7 +181,6 @@ export changeCaption(name, caption)
 
 global Screen = ScreenClass
 global Control = ControlClass
-global Container = ContainerClass
 global Form = FormClass
 global Text = TextClass
 global Button = ButtonClass

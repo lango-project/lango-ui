@@ -23,18 +23,13 @@ export class Control(name = null)
         toMap()
         toJSON()
 
-export class Container(name = null) : Control
-    methods
-        setOption(name, value)
-        add(control)
-        clone(name = null)
-        toMap()
-
-export class Form(name = null, inheritedNames = null) : Container
+export class Form(name = null, inheritedNames = null) : Control
     properties
         inheritedNames
         spinner
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class Text(name = null) : Control
@@ -71,6 +66,7 @@ export class Button(caption, url) : Control
         disabled
         size
     methods
+        clone(name = null)
         toMap()
 
 export class Value(name = null) : Field
@@ -97,19 +93,23 @@ export class Input(name = null) : Field
     methods
         toMap()
 
-export class Row(name = null) : Container
+export class Row(name = null) : Control
     properties
         gap
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
-export class Col(name = null) : Container
+export class Col(name = null) : Control
     properties
         grow
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
-export class Table(name = null) : Container
+export class Table(name = null) : Control
     properties
         stripedRows
         stripedColumns
@@ -118,18 +118,25 @@ export class Table(name = null) : Container
         caption
         border
     methods
+        add(control)
+        clone(name = null)
         addCol(options = {})
         addRow(name = null)
         toMap()
 
-export class TableHeader(name = null) : Container
+export class TableHeader(name = null) : Control
     methods
+        add(control)
+        clone(name = null)
+        toMap()
         addRow(name = null)
 
-export class TableRow(name = null) : Container
+export class TableRow(name = null) : Control
     properties
         url
     methods
+        add(control)
+        clone(name = null)
         addCell(name = null)
         toMap()
 
@@ -141,7 +148,7 @@ export class TableCol(name = null) : Control
     methods
         toMap()
 
-export class TableCell(name = null) : Container
+export class TableCell(name = null) : Control
     properties
         rowSpan
         colSpan
@@ -149,6 +156,8 @@ export class TableCell(name = null) : Container
         horizontalAlignment
         url
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class TableDivider(name = null) : Control
@@ -212,7 +221,11 @@ export class Range(name = null) : Field
     methods
         toMap()
 
-export class InputGroup(name = null) : Container
+export class InputGroup(name = null) : Control
+    methods
+        add(control)
+        clone(name = null)
+        toMap()
 
 export class Select(name = null) : Field
     properties
@@ -235,13 +248,15 @@ export class ComboBox(name = null) : Field
     methods
         toMap()
 
-export class Accordion(name = null) : Container
+export class Accordion(name = null) : Control
     properties
         small
         gap
         multi
         url
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class AccordionItem(name = null) : Control
@@ -274,10 +289,12 @@ export class Badge(name = null) : Control
     methods
         toMap()
 
-export class Breadcrumb(name = null) : Container
+export class Breadcrumb(name = null) : Control
     properties
         divider
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class BreadcrumbItem(name = null) : Control
@@ -287,7 +304,11 @@ export class BreadcrumbItem(name = null) : Control
     methods
         toMap()
 
-export class Toolbar(name = null) : Container
+export class Toolbar(name = null) : Control
+    methods
+        add(control)
+        clone(name = null)
+        toMap()
 
 export class Card(name = null) : Control
     properties
@@ -305,7 +326,11 @@ export class Card(name = null) : Control
     methods
         toMap()
 
-export class CardGroup(name = null) : Container
+export class CardGroup(name = null) : Control
+    methods
+        add(control)
+        clone(name = null)
+        toMap()
 
 export class Dialog(name = null) : Control
     properties
@@ -320,24 +345,28 @@ export class Dialog(name = null) : Control
     methods
         toMap()
 
-export class ListGroup(name = null) : Container
+export class ListGroup(name = null) : Control
     properties
         activeIndex
         flush
         numbered
         horizontal
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
-export class Menu(name = null) : Container
+export class Menu(name = null) : Control
     properties
         label
         dark
         translucent
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
-export class MenuItem(name = null) : Container
+export class MenuItem(name = null) : Control
     properties
         variant
         url
@@ -345,13 +374,17 @@ export class MenuItem(name = null) : Container
         icon
         description
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
-export class Nav(name = null) : Container
+export class Nav(name = null) : Control
     properties
         alignment
         overflow
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class NavItem(name = null) : Control
@@ -363,10 +396,12 @@ export class NavItem(name = null) : Control
     methods
         toMap()
 
-export class NavBar(name = null) : Container
+export class NavBar(name = null) : Control
     properties
         brand
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class NavBarItem(name = null) : NavItem
@@ -387,12 +422,14 @@ export class Progress(name = null) : Control
     methods
         toMap()
 
-export class Tab(name = null) : Container
+export class Tab(name = null) : Control
     properties
         active
         variant
         vertical
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class TabItem(name = null) : Control
@@ -412,7 +449,11 @@ export class Toast(name = null) : Control
     methods
         toMap()
 
-export class ToastStack(name = null) : Container
+export class ToastStack(name = null) : Control
+    methods
+        add(control)
+        clone(name = null)
+        toMap()
 
 Control(name = null)
     @name = controlName(name)
@@ -444,18 +485,9 @@ Control:configure(options)
     return @this
 
 Control:clone(name = null)
-    global cloning
-    enter(cloning, @this)
-    try
-        if name == null
-            name = @name
-        result = Reflect/construct(@this.constructor, [controlName(name)])
-        for Object/keys(@this) as key
-            if key != "name" and !key.startsWith("_")
-                result[key] = cloneOption(@this[key])
-        return result
-    finally
-        cloning.delete(@this)
+    if name == null
+        name = @name
+    return cloneControl(@this, name, [controlName(name)])
 
 Control:toMap()
     map = {
@@ -478,44 +510,10 @@ Control:toMap()
 Control:toJSON()
     return to_json(toMap())
 
-Container(name = null)
-    super(name)
-    _type = "container"
-    @controls = []
-    _childrenField = "controls"
-
-Container:setOption(name, value)
-    if name == _childrenField
-        throw "Use add() to populate ${name}"
-    return super.setOption(name, value)
-
-Container:add(control)
-    if not is_kindof(control, Control)
-        throw "Container.add requires a Control"
-    if control == @this
-        throw "A container cannot contain itself"
-    @controls.add(control)
-    return @this
-
-Container:clone(name = null)
-    global cloning
-    result = super.clone(name)
-    enter(cloning, @this)
-    try
-        for @controls as control
-            result.add(control.clone())
-        return result
-    finally
-        cloning.delete(@this)
-
-Container:toMap()
-    map = super.toMap()
-    map[_childrenField] = snapshot(@controls)
-    return map
-
 Form(name = null, inheritedNames = null)
     super(name)
     _type = "form"
+    @controls = []
     @inheritedNames = inheritedNames
 
 Form:toMap()
@@ -529,11 +527,18 @@ Form:toMap()
                 throw "Duplicate inherited name: ${name}"
             seen.add(name)
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @inheritedNames != null
         map.inheritedNames = snapshot(@inheritedNames)
     if @spinner != null
         map.spinner = snapshot(@spinner)
     return map
+
+Form:add(control)
+    return appendChild(@this, @controls, control, "Form")
+
+Form:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
 
 Text(name = null)
     super(name)
@@ -580,6 +585,9 @@ Button(caption, url)
     _type = "button"
     @caption = caption
     @url = url
+
+Button:clone(name = null)
+    return cloneControl(@this, name, [@caption, @url])
 
 Button:toMap()
     map = super.toMap()
@@ -652,26 +660,43 @@ Input:toMap()
 Row(name = null)
     super(name)
     _type = "row"
+    @controls = []
 
 Row:toMap()
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @gap != null
         map.gap = snapshot(@gap)
     return map
 
+Row:add(control)
+    return appendChild(@this, @controls, control, "Row")
+
+Row:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
+
 Col(name = null)
     super(name)
     _type = "col"
+    @controls = []
 
 Col:toMap()
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @grow != null
         map.grow = snapshot(@grow)
     return map
 
+Col:add(control)
+    return appendChild(@this, @controls, control, "Col")
+
+Col:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
+
 Table(name = null)
     super(name)
     _type = "table"
+    @controls = []
 
 Table:addCol(options = {})
     if !is_object(options) or is_array(options)
@@ -691,6 +716,7 @@ Table:addRow(name = null)
 
 Table:toMap()
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @stripedRows != null
         map.stripedRows = snapshot(@stripedRows)
     if @stripedColumns != null
@@ -705,18 +731,37 @@ Table:toMap()
         map.border = snapshot(@border)
     return map
 
+Table:add(control)
+    return appendChild(@this, @controls, control, "Table")
+
+Table:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
+
 TableHeader(name = null)
     super(name)
     _type = "tableHeader"
+    @controls = []
 
 TableHeader:addRow(name = null)
     row = new TableRow(name)
     add(row)
     return row
 
+TableHeader:toMap()
+    map = super.toMap()
+    map.controls = snapshot(@controls)
+    return map
+
+TableHeader:add(control)
+    return appendChild(@this, @controls, control, "TableHeader")
+
+TableHeader:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
+
 TableRow(name = null)
     super(name)
     _type = "tableRow"
+    @controls = []
 
 TableRow:addCell(name = null)
     cell = new TableCell(name)
@@ -725,9 +770,16 @@ TableRow:addCell(name = null)
 
 TableRow:toMap()
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @url != null
         map.url = snapshot(@url)
     return map
+
+TableRow:add(control)
+    return appendChild(@this, @controls, control, "TableRow")
+
+TableRow:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
 
 TableCol(name = null)
     super(name)
@@ -746,9 +798,11 @@ TableCol:toMap()
 TableCell(name = null)
     super(name)
     _type = "tableCell"
+    @controls = []
 
 TableCell:toMap()
     map = super.toMap()
+    map.controls = snapshot(@controls)
     if @rowSpan != null
         map.rowSpan = snapshot(@rowSpan)
     if @colSpan != null
@@ -760,6 +814,12 @@ TableCell:toMap()
     if @url != null
         map.url = snapshot(@url)
     return map
+
+TableCell:add(control)
+    return appendChild(@this, @controls, control, "TableCell")
+
+TableCell:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
 
 TableDivider(name = null)
     super(name)
@@ -870,6 +930,18 @@ Range:toMap()
 InputGroup(name = null)
     super(name)
     _type = "inputGroup"
+    @controls = []
+
+InputGroup:toMap()
+    map = super.toMap()
+    map.controls = snapshot(@controls)
+    return map
+
+InputGroup:add(control)
+    return appendChild(@this, @controls, control, "InputGroup")
+
+InputGroup:clone(name = null)
+    return cloneChildren(@this, @controls, super.clone(name))
 
 Select(name = null)
     super(name)
@@ -910,10 +982,11 @@ ComboBox:toMap()
 Accordion(name = null)
     super(name)
     _type = "accordion"
-    _childrenField = "items"
+    @items = []
 
 Accordion:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @small != null
         map.small = snapshot(@small)
     if @gap != null
@@ -923,6 +996,12 @@ Accordion:toMap()
     if @url != null
         map.url = snapshot(@url)
     return map
+
+Accordion:add(control)
+    return appendChild(@this, @items, control, "Accordion")
+
+Accordion:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 AccordionItem(name = null)
     super(name)
@@ -979,13 +1058,20 @@ Badge:toMap()
 Breadcrumb(name = null)
     super(name)
     _type = "breadcrumb"
-    _childrenField = "items"
+    @items = []
 
 Breadcrumb:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @divider != null
         map.divider = snapshot(@divider)
     return map
+
+Breadcrumb:add(control)
+    return appendChild(@this, @items, control, "Breadcrumb")
+
+Breadcrumb:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 BreadcrumbItem(name = null)
     super(name)
@@ -1002,7 +1088,18 @@ BreadcrumbItem:toMap()
 Toolbar(name = null)
     super(name)
     _type = "toolbar"
-    _childrenField = "items"
+    @items = []
+
+Toolbar:toMap()
+    map = super.toMap()
+    map.items = snapshot(@items)
+    return map
+
+Toolbar:add(control)
+    return appendChild(@this, @items, control, "Toolbar")
+
+Toolbar:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 Card(name = null)
     super(name)
@@ -1037,7 +1134,18 @@ Card:toMap()
 CardGroup(name = null)
     super(name)
     _type = "cardGroup"
-    _childrenField = "cards"
+    @cards = []
+
+CardGroup:toMap()
+    map = super.toMap()
+    map.cards = snapshot(@cards)
+    return map
+
+CardGroup:add(control)
+    return appendChild(@this, @cards, control, "CardGroup")
+
+CardGroup:clone(name = null)
+    return cloneChildren(@this, @cards, super.clone(name))
 
 Dialog(name = null)
     super(name)
@@ -1066,10 +1174,11 @@ Dialog:toMap()
 ListGroup(name = null)
     super(name)
     _type = "listGroup"
-    _childrenField = "items"
+    @items = []
 
 ListGroup:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @activeIndex != null
         map.activeIndex = snapshot(@activeIndex)
     if @flush != null
@@ -1080,13 +1189,20 @@ ListGroup:toMap()
         map.horizontal = snapshot(@horizontal)
     return map
 
+ListGroup:add(control)
+    return appendChild(@this, @items, control, "ListGroup")
+
+ListGroup:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
+
 Menu(name = null)
     super(name)
     _type = "menu"
-    _childrenField = "items"
+    @items = []
 
 Menu:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @label != null
         map.label = snapshot(@label)
     if @dark != null
@@ -1095,13 +1211,20 @@ Menu:toMap()
         map.translucent = snapshot(@translucent)
     return map
 
+Menu:add(control)
+    return appendChild(@this, @items, control, "Menu")
+
+Menu:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
+
 MenuItem(name = null)
     super(name)
     _type = "menuItem"
-    _childrenField = "subItems"
+    @subItems = []
 
 MenuItem:toMap()
     map = super.toMap()
+    map.subItems = snapshot(@subItems)
     if @variant != null
         map.variant = snapshot(@variant)
     if @url != null
@@ -1114,18 +1237,31 @@ MenuItem:toMap()
         map.description = snapshot(@description)
     return map
 
+MenuItem:add(control)
+    return appendChild(@this, @subItems, control, "MenuItem")
+
+MenuItem:clone(name = null)
+    return cloneChildren(@this, @subItems, super.clone(name))
+
 Nav(name = null)
     super(name)
     _type = "nav"
-    _childrenField = "items"
+    @items = []
 
 Nav:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @alignment != null
         map.alignment = snapshot(@alignment)
     if @overflow != null
         map.overflow = snapshot(@overflow)
     return map
+
+Nav:add(control)
+    return appendChild(@this, @items, control, "Nav")
+
+Nav:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 NavItem(name = null)
     super(name)
@@ -1146,13 +1282,20 @@ NavItem:toMap()
 NavBar(name = null)
     super(name)
     _type = "navBar"
-    _childrenField = "items"
+    @items = []
 
 NavBar:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @brand != null
         map.brand = snapshot(@brand)
     return map
+
+NavBar:add(control)
+    return appendChild(@this, @items, control, "NavBar")
+
+NavBar:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 NavBarItem(name = null)
     super(name)
@@ -1189,10 +1332,11 @@ Progress:toMap()
 Tab(name = null)
     super(name)
     _type = "tab"
-    _childrenField = "items"
+    @items = []
 
 Tab:toMap()
     map = super.toMap()
+    map.items = snapshot(@items)
     if @active != null
         map.active = snapshot(@active)
     if @variant != null
@@ -1200,6 +1344,12 @@ Tab:toMap()
     if @vertical != null
         map.vertical = snapshot(@vertical)
     return map
+
+Tab:add(control)
+    return appendChild(@this, @items, control, "Tab")
+
+Tab:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 TabItem(name = null)
     super(name)
@@ -1234,7 +1384,18 @@ Toast:toMap()
 ToastStack(name = null)
     super(name)
     _type = "toastStack"
-    _childrenField = "toasts"
+    @toasts = []
+
+ToastStack:toMap()
+    map = super.toMap()
+    map.toasts = snapshot(@toasts)
+    return map
+
+ToastStack:add(control)
+    return appendChild(@this, @toasts, control, "ToastStack")
+
+ToastStack:clone(name = null)
+    return cloneChildren(@this, @toasts, super.clone(name))
 
 enter(active, value)
     if active.has(value)
@@ -1266,3 +1427,36 @@ cloneOption(value)
         finally
             cloning.delete(value)
     return snapshot(value)
+
+appendChild(owner, children, control, kind)
+    if !is_kindof(control, Control)
+        throw "${kind}.add requires a Control"
+    if control == owner
+        throw "A control cannot contain itself"
+    children.add(control)
+    return owner
+
+cloneChildren(owner, children, result)
+    global cloning
+    enter(cloning, owner)
+    try
+        for children as control
+            result.add(control.clone())
+        return result
+    finally
+        cloning.delete(owner)
+
+cloneControl(owner, name, constructorArgs)
+    global cloning
+    enter(cloning, owner)
+    try
+        if name == null
+            name = owner.name
+        result = Reflect/construct(owner.constructor, constructorArgs)
+        result.name = controlName(name)
+        for Object/keys(owner) as key
+            if key != "name" and !key.startsWith("_")
+                result[key] = cloneOption(owner[key])
+        return result
+    finally
+        cloning.delete(owner)

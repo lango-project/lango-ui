@@ -4,21 +4,21 @@ import js global JSON
 import js global Object
 
 test "button properties are explicit and JSON conversion produces text only on request"
-    button = new ui/Button("save")
+    button = new ui/Button("", "/save")
+    button.name = "save"
     assert is_kindof(button, ui.Control)
     assert !is_kindof(button, ui.Field)
-    button.caption = ""
     button.icon = "save"
     button.border = "pill"
     button.tag = "details"
     button.dismiss = true
     button.disabled = false
-    button.url = "/save"
     button.theme = "Primary"
     wire = button.toMap()
     assert wire.type == "button"
     assert is_object(wire)
     assert wire.caption == ""
+    assert wire.url == "/save"
     assert wire.icon == "save"
     assert wire.border == "pill"
     assert wire.tag == "details"
@@ -58,7 +58,7 @@ test "direct fields clone nested controls as instances and maps as independent d
     assert !Object/hasOwn(wire.header, "toJSON")
 
 test "unknown properties fail configuration and cannot leak into the wire definition"
-    button = new ui/Button()
+    button = new ui/Button("Save", "/save")
     for ["capiton", "value", "required", "_type"] as name
         action = ()
             capture button
@@ -72,8 +72,8 @@ test "control builders serialize renderer-independent definitions"
     form = new ui/Form("order", ["customerId"])
     input = new ui/Input("address/street")
     input.setOption("value", "Main Street").setOption("required", true)
-    button = new ui/Button("save")
-    button.setOption("caption", "Save").setOption("url", "/save")
+    button = new ui/Button("Save", "/save")
+    button.name = "save"
     assert form.add(input).add(button) == form
     result = from_json(form.toJSON())
     assert result.type == "form"
@@ -98,8 +98,8 @@ test "unnamed controls and arbitrary JSON values are supported"
 
 test "cloning retains classes and independently copies controls and options"
     form = new ui/Form("original", ["parent"])
-    button = new ui/Button("save")
-    button.setOption("caption", "Save")
+    button = new ui/Button("Save", "/save")
+    button.name = "save"
     button.setOption("style", {
         color: "red"
     })
@@ -110,8 +110,10 @@ test "cloning retains classes and independently copies controls and options"
     copy.inheritedNames.add("another")
     copy.add(new ui/Text("note"))
     button.setOption("caption", "Changed")
+    button.url = "/changed"
     cloned = copy.toMap()
     assert cloned.controls[0].caption == "Save"
+    assert cloned.controls[0].url == "/save"
     originalForm = form.toMap()
     assert originalForm.controls.length == 1
     assert form.inheritedNames.length == 1
@@ -145,14 +147,14 @@ valueCommands()
     ui/setValue("address/street", "First")
     ui/disable("save")
     ui/setValue("address/street", "Last")
-    ui/set("address", new ui/Container())
+    ui/set("address", new ui/Col())
     result = commands.getCmds()
     assert result.length == 3
     assert result[0].type == "disable"
     assert result[1].type == "set"
     assert result[2].type == "values"
     assert result[2].values["address/street"] == "Last"
-    assert result[1].control.type == "container"
+    assert result[1].control.type == "col"
 
 test "explicit values commands use the same accumulator and snapshots are independent"
     commands = new ui/Commands()
@@ -194,7 +196,7 @@ commandFunctions()
         message: "Check input"
     })
     ui/dismissAlert("warning")
-    ui/showDialog(new ui/Container())
+    ui/showDialog(new ui/Col())
     ui/swapDialog()
     ui/startLongPoll("/updates", "secret")
     ui/stopLongPoll("/updates", "secret")

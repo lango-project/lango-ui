@@ -4,7 +4,7 @@ These classes construct renderer-independent UI definitions for Lango Client.
 Rendering, DOM ids, event wiring, value collection and visual behavior belong to
 the client. Bootstrap is the initial renderer target.
 
-All 51 classes are exported from `@lango-project/lango-ui` and its `/controls`
+All 50 classes are exported from `@lango-project/lango-ui` and its `/controls`
 subpath. Maintained implementations live in `src/controls.lango`.
 
 ## Property-based API
@@ -20,17 +20,17 @@ map definition. Use ordinary property assignment:
 ```lango
 import js "@lango-project/lango-ui" as ui
 
-save = new ui/Button("save")
-save.caption = "Save"
+save = new ui/Button("Save", "/orders/save")
+save.name = "save"
 save.icon = "save"
 save.variant = "outline"
 save.border = "pill"
 save.theme = "Primary"
-save.url = "/orders/save"
 save.disabled = false
 ```
 
-Constructors accept an optional logical name. Form additionally accepts
+Most constructors accept an optional logical name. Button accepts `caption` and
+`url`; assign `button.name` when command targeting is needed. Form accepts
 `inheritedNames` as its second argument. Public properties are inherited;
 Button extends Control, not Field. It starts an action and has no field value,
 required flag or readonly state. Named value carriers use Value or another Field.
@@ -49,7 +49,7 @@ outside this package.
 `toMap()` returns an independent plain definition map. Nested controls in slots,
 arrays and maps are recursively converted. Optional null/unset properties are
 omitted; false, zero and empty strings are preserved. Null entries inside data
-maps and arrays are preserved. Container collections are always arrays, including
+maps and arrays are preserved. Child collections are always arrays, including
 when empty. Names are checked when converting or cloning.
 
 `toJSON()` returns a JSON **string** by encoding `toMap()`. For JavaScript callers,
@@ -80,20 +80,19 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Class | Wire type | Base | Own public properties |
 | --- | --- | --- | --- |
 | Control | `control` | — | `name`, `theme`, `style`, `aria`, `width`, `height` |
-| Container | `container` | Control | — |
-| Form | `form` | Container | `inheritedNames`, `spinner` |
+| Form | `form` | Control | `inheritedNames`, `spinner` |
 | Text | `text` | Control | `text`, `typography`, `font`, `lists` |
 | Field | `field` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
 | Button | `button` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
 | Value | `value` | Field | — |
 | Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters`, `maxBytes`, `accept` |
-| Row | `row` | Container | `gap` |
-| Col | `col` | Container | `grow` |
-| Table | `table` | Container | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
-| TableHeader | `tableHeader` | Container | — |
-| TableRow | `tableRow` | Container | `url` |
+| Row | `row` | Control | `gap` |
+| Col | `col` | Control | `grow` |
+| Table | `table` | Control | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
+| TableHeader | `tableHeader` | Control | — |
+| TableRow | `tableRow` | Control | `url` |
 | TableCol | `tableCol` | Control | `caption`, `width`, `colSpan`, `resize` |
-| TableCell | `tableCell` | Container | `rowSpan`, `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
+| TableCell | `tableCell` | Control | `rowSpan`, `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
 | TableDivider | `tableDivider` | Control | — |
 | Image | `image` | Control | `content`, `url`, `mimeType`, `fluid`, `caption` |
 | Markdown | `markdown` | Control | `text` |
@@ -103,33 +102,33 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | RadioOption | `radioOption` | Control | `value`, `label`, `enabled` |
 | Switch | `switch` | Field | `width` |
 | Range | `range` | Field | `min`, `max`, `steps`, `bubble`, `ticks` |
-| InputGroup | `inputGroup` | Container | — |
+| InputGroup | `inputGroup` | Control | — |
 | Select | `select` | Field | `options` |
 | Chip | `chip` | Field | `icon`, `button`, `active` |
 | ComboBox | `comboBox` | Field | `options`, `multi` |
-| Accordion | `accordion` | Container | `small`, `gap`, `multi`, `url` |
+| Accordion | `accordion` | Control | `small`, `gap`, `multi`, `url` |
 | AccordionItem | `accordionItem` | Control | `opened`, `summary`, `body`, `value` |
 | Alert | `alert` | Control | `message`, `closeButton` |
 | Avatar | `avatar` | Control | `size`, `content`, `status` |
 | Badge | `badge` | Control | `text` |
-| Breadcrumb | `breadcrumb` | Container | `divider` |
+| Breadcrumb | `breadcrumb` | Control | `divider` |
 | BreadcrumbItem | `breadcrumbItem` | Control | `url`, `text` |
-| Toolbar | `toolbar` | Container | — |
+| Toolbar | `toolbar` | Control | — |
 | Card | `card` | Control | `image`, `translucent`, `imageLocation`, `horizontal`, `header`, `footer`, `body`, `title`, `subTitle`, `text`, `buttons` |
-| CardGroup | `cardGroup` | Container | — |
+| CardGroup | `cardGroup` | Control | — |
 | Dialog | `dialog` | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
-| ListGroup | `listGroup` | Container | `activeIndex`, `flush`, `numbered`, `horizontal` |
-| Menu | `menu` | Container | `label`, `dark`, `translucent` |
-| MenuItem | `menuItem` | Container | `variant`, `url`, `label`, `icon`, `description` |
-| Nav | `nav` | Container | `alignment`, `overflow` |
+| ListGroup | `listGroup` | Control | `activeIndex`, `flush`, `numbered`, `horizontal` |
+| Menu | `menu` | Control | `label`, `dark`, `translucent` |
+| MenuItem | `menuItem` | Control | `variant`, `url`, `label`, `icon`, `description` |
+| Nav | `nav` | Control | `alignment`, `overflow` |
 | NavItem | `navItem` | Control | `url`, `active`, `content`, `keepVisible` |
-| NavBar | `navBar` | Container | `brand` |
+| NavBar | `navBar` | Control | `brand` |
 | NavBarItem | `navBarItem` | NavItem | `dark`, `translucent`, `placement` |
 | Progress | `progress` | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
-| Tab | `tab` | Container | `active`, `variant`, `vertical` |
+| Tab | `tab` | Control | `active`, `variant`, `vertical` |
 | TabItem | `tabItem` | Control | `label`, `content` |
 | Toast | `toast` | Control | `header`, `body`, `translucent`, `instant`, `position` |
-| ToastStack | `toastStack` | Container | — |
+| ToastStack | `toastStack` | Control | — |
 
 `style` is presentation data; `aria` can contain `label` and `description`.
 They are ordinary maps. Themes are `Default`, `Primary`, `Success`, `Danger`,
@@ -137,12 +136,12 @@ They are ordinary maps. Themes are `Default`, `Primary`, `Success`, `Danger`,
 
 ## Collections and rich content
 
-`add(control)` accepts a Control and returns the container. The client validates
+`add(control)` accepts a Control and returns the owning control. The client validates
 the detailed structure, for example which table parts belong under which node.
 
 | Classes | Wire collection |
 | --- | --- |
-| Container, Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
+| Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
 | Accordion, Breadcrumb, Toolbar, ListGroup, Menu, Nav, NavBar, Tab | `items` |
 | CardGroup | `cards` |
 | MenuItem | `subItems` |
@@ -308,3 +307,10 @@ home(input)
         col.add(new ui/Text("compact"))
     return row
 ```
+
+
+There is no public Container class or built-in `container` wire type. Form, Row,
+Col, Table and the other collection controls inherit directly from Control and
+own their collections. Use Row/Col for layout groups and Form for a form scope.
+The existing `add(control)`, clone and map-conversion APIs remain available on
+these concrete controls. Collection names in the table above are unchanged.

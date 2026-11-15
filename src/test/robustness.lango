@@ -2,9 +2,9 @@ import js "@lango-project/lango-ui" as ui
 import js global Object
 import js global Promise
 
-test "indirect container cycles fail clearly and leave serialization and clone guards clean"
-    first = new ui/Container()
-    second = new ui/Container()
+test "indirect child-control cycles fail clearly and leave serialization and clone guards clean"
+    first = new ui/Col()
+    second = new ui/Col()
     first.add(second)
     second.add(first)
     serialize = ()
@@ -16,7 +16,7 @@ test "indirect container cycles fail clearly and leave serialization and clone g
     expectFailure(serialize, "UI definition contains a cycle")
     expectFailure(clone, "UI definition contains a cycle")
     shared = new ui/Text()
-    valid = new ui/Container()
+    valid = new ui/Col()
     valid.add(shared).add(shared)
     result = valid.clone().toMap()
     assert result.controls.length == 2

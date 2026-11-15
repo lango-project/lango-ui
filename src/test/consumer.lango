@@ -38,8 +38,8 @@ main(args)
     assert ui.Form == controls.Form
     form = new ui/Form("order")
     form.add(new ui/Input("name"))
-    button = new ui/Button("save")
-    button.setOption("caption", "Save").setOption("url", "/save")
+    button = new ui/Button("Save", "/save")
+    button.name = "save"
     form.add(button)
     packet = ui/processHandlers(save, "/save", {
         name: "installed"

@@ -11,20 +11,18 @@ showProfile(input)
     name.label = "Name"
     name.value = input.name
     name.required = true
-    save = new ui/Button("saveProfile")
-    save.caption = "Save profile"
+    save = new ui/Button("Save profile", "/profile/save")
+    save.name = "saveProfile"
     save.theme = "Primary"
-    save.url = "/profile/save"
     profile = new ui/Form("profile")
     profile.add(identity).add(name).add(save)
     street = new ui/Input("street")
     street.label = "Street"
     street.value = input.street
     street.required = true
-    saveStreet = new ui/Button("saveAddress")
-    saveStreet.caption = "Save address"
+    saveStreet = new ui/Button("Save address", "/address/save")
+    saveStreet.name = "saveAddress"
     saveStreet.variant = "outline"
-    saveStreet.url = "/address/save"
     address = new ui/Form("address", ["customerId"])
     address.add(street).add(saveStreet)
     profile.add(address)

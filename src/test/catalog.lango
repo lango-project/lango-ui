@@ -1,6 +1,8 @@
 import js "@lango-project/lango-ui" as ui
 import js "@lango-project/lango-ui/controls" as controls
 import js "node:assert/strict" as check
+import js global Reflect
+import js global Object
 import js global JSON
 
 test "a form layout combines field inheritance, input variants and arbitrary values"
@@ -40,12 +42,12 @@ test "clones independently copy controls nested in card slots, maps and arrays"
     title.configure({
         text: "Before"
     })
-    button = new ui/Button("save")
+    button = new ui/Button("Save", "/save")
+    button.name = "save"
     button.configure({
-        caption: "Save"
         variant: "outline"
     })
-    body = new ui/Container()
+    body = new ui/Col()
     body.add(new ui/Image("photo"))
     style = {
         color: "red"
@@ -68,6 +70,7 @@ test "clones independently copy controls nested in card slots, maps and arrays"
     assert wire.header.text == "Before"
     assert wire.body.controls.length == 1
     assert wire.buttons[0].caption == "Save"
+    assert wire.buttons[0].url == "/save"
     assert wire.style.color == "red"
     assert card.toMap().name == "original"
 
@@ -173,7 +176,7 @@ test "table builders preserve headers, rows, columns, rich cells and dividers"
     header.add(headerRow)
     row = new ui/TableRow("first")
     cell = new ui/TableCell()
-    cell.add(new ui/Button("open"))
+    cell.add(new ui/Button("Open", "/open"))
     row.add(cell)
     table.add(col).add(header).add(row).add(new ui/TableDivider())
     wire = table.clone().toMap()
@@ -276,7 +279,7 @@ test "table creation helpers attach and return configurable columns rows and cel
     cell = row.addCell("total")
     assert is_kindof(cell, ui.TableCell)
     cell.colSpan = 2
-    cell.add(new ui/Button("open"))
+    cell.add(new ui/Button("Open", "/open"))
     row.addCell()
     header = new ui/TableHeader()
     header.addRow().addCell().add(new ui/Text("title"))
@@ -344,3 +347,23 @@ test "layout controls clone character widths line heights spacing and growth"
     assert wire.controls[0].grow == true
     assert wire.controls[0].controls[0].width == 28
     assert wire.controls[0].controls[0].height == 5
+
+
+test "public controls own their child collections without a Container base"
+    assert !("Container" in ui)
+    assert !("Container" in controls)
+    constructors = [ui.Form, ui.Row, ui.Col, ui.Table, ui.TableHeader, ui.TableRow, ui.TableCell, ui.InputGroup, ui.Accordion, ui.Breadcrumb, ui.Toolbar, ui.CardGroup, ui.ListGroup, ui.Menu, ui.MenuItem, ui.Nav, ui.NavBar, ui.Tab, ui.ToastStack]
+    fields = ["controls", "controls", "controls", "controls", "controls", "controls", "controls", "controls", "items", "items", "items", "cards", "items", "items", "subItems", "items", "items", "items", "toasts"]
+    for constructors as index: ctor
+        assert Object/getPrototypeOf(ctor.prototype) == ui.Control.prototype
+        owner = Reflect/construct(ctor, [])
+        child = new ui/Text("child")
+        child.text = "Before"
+        assert owner.add(child) == owner
+        copy = owner.clone()
+        child.text = "After"
+        wire = copy.toMap()
+        field = fields[index]
+        children = wire[field]
+        assert children.length == 1
+        assert children[0].text == "Before"

@@ -232,14 +232,15 @@ save(input)
     return form
 ```
 
-The [control catalog](docs/controls.md) covers the 51 definition builders,
+The [control catalog](docs/controls.md) covers the 50 definition builders,
 including layout, tables, fields, cards, navigation, dialogs and notifications.
 Wire type identifiers use lowerCamelCase (`button`, `tableHeader`, `formSpinner`),
 while constructor names retain their public class spelling. All are exported
 from both the package root and
 `@lango-project/lango-ui/controls`.
 
-- Constructors accept an optional name. Form also accepts `inheritedNames` as
+- Most constructors accept an optional name. Button uses `Button(caption, url)`
+  and an optional `name` property. Form also accepts `inheritedNames` as
   its second argument, an array of names whose values the client collects from
   the parent form.
 - Controls expose their own declared public properties. For example, set
@@ -248,8 +249,9 @@ from both the package root and
 - `configure(options)` and `setOption(name, value)` write declared properties and
   return the control. Unknown fields are rejected; there is no generic option bag.
   Names and inherited names use constructors or direct properties.
-- `Container.add(control)` appends a child and returns the container. Collection
-  controls use `controls`, `items`, `cards`, `subItems` or `toasts` as documented
+- Each concrete collection control owns its `add(control)` method, which appends
+  a child and returns that control. There is no public Container base. Collections
+  use `controls`, `items`, `cards`, `subItems` or `toasts` as documented
   in the catalog. Populate collections through `add`.
 - `clone(name = null)` preserves concrete classes and independently copies public
   property values and children, including controls in nested slots. Null keeps

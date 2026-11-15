@@ -10,9 +10,8 @@ home(input)
     name.label = "Name"
     name.required = true
     name.value = ""
-    submit = new ui/Button("submit")
-    submit.caption = "Greet"
-    submit.url = "/greet"
+    submit = new ui/Button("Greet", "/greet")
+    submit.name = "submit"
     message = new ui/Text("message")
     message.text = "Enter your name to begin."
     form = new ui/Form()
