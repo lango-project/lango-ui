@@ -119,6 +119,9 @@ export class Col(name = null) : Control
 
 export class Table(name = null) : Control
     properties
+        valueMode
+        rowTemplate
+        value
         stripedRows
         stripedColumns
         hoverableRows
@@ -141,12 +144,15 @@ export class TableHeader(name = null) : Control
 
 export class TableRow(name = null) : Control
     properties
+        data
         url
     methods
         add(control)
         clone(name = null)
         addCell(name = null)
         toMap()
+
+export class TableRowTemplate(name = null) : TableRow
 
 export class TableCol(name = null) : Control
     properties
@@ -723,6 +729,7 @@ Col:clone(name = null)
 
 Table(name = null)
     super(name)
+    @valueMode = "none"
     _type = "table"
     @controls = []
 
@@ -743,7 +750,19 @@ Table:addRow(name = null)
     return row
 
 Table:toMap()
+    modes = ["none", "cells", "rows", "mixed"]
+    if !modes.includes(@valueMode)
+        throw "Table.valueMode must be none, cells, rows or mixed"
+    if @rowTemplate != null and !is_kindof(@rowTemplate, TableRowTemplate)
+        throw "Table.rowTemplate requires a TableRowTemplate"
+    if @value != null and !is_array(@value)
+        throw "Table.value requires an array of row maps"
     map = super.toMap()
+    map.valueMode = @valueMode
+    if @rowTemplate != null
+        map.rowTemplate = snapshot(@rowTemplate)
+    if @value != null
+        map.value = snapshot(@value)
     map.controls = snapshot(@controls)
     if @stripedRows != null
         map.stripedRows = snapshot(@stripedRows)
@@ -796,8 +815,14 @@ TableRow:addCell(name = null)
     add(cell)
     return cell
 
+TableRowTemplate(name = null)
+    super(name)
+    _type = "tableRowTemplate"
+
 TableRow:toMap()
     map = super.toMap()
+    if @data != null
+        map.data = snapshot(@data)
     map.controls = snapshot(@controls)
     if @url != null
         map.url = snapshot(@url)

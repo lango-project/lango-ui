@@ -15,6 +15,7 @@ import "./controls"
     alias ColClass = class Col
     alias TableClass = class Table
     alias TableHeaderClass = class TableHeader
+    alias TableRowTemplateClass = class TableRowTemplate
     alias TableRowClass = class TableRow
     alias TableColClass = class TableCol
     alias TableCellClass = class TableCell
@@ -72,6 +73,12 @@ import "./client_error"
 import "./command_functions"
     alias redirectCommand = redirect(url)
     alias setUrlCommand = setUrl(url)
+    alias addRowCommand = addRow(name, value = null)
+    alias insertRowCommand = insertRow(name, beforeIndex, value = null)
+    alias deleteRowCommand = deleteRow(name, index)
+    alias setRowValueCommand = setRowValue(name, index, value)
+    alias setRowDataCommand = setRowData(name, index, value)
+    alias setCellValueCommand = setCellValue(name, index, column, value)
     alias setValueCommand = setValue(name, value)
     alias showAlertCommand = showAlert(options)
     alias sendLongPollCommand = sendLongPoll(url, key)
@@ -108,6 +115,7 @@ export global Col
 export global Table
 export global TableHeader
 export global TableRow
+export global TableRowTemplate
 export global TableCol
 export global TableCell
 export global TableDivider
@@ -159,6 +167,12 @@ export processClientError(handler, path, input, localization = null)
 export clientError(input)
 export redirect(url)
 export setUrl(url)
+export addRow(name, value = null)
+export insertRow(name, beforeIndex, value = null)
+export deleteRow(name, index)
+export setRowValue(name, index, value)
+export setRowData(name, index, value)
+export setCellValue(name, index, column, value)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -194,6 +208,7 @@ global Row = RowClass
 global Col = ColClass
 global Table = TableClass
 global TableHeader = TableHeaderClass
+global TableRowTemplate = TableRowTemplateClass
 global TableRow = TableRowClass
 global TableCol = TableColClass
 global TableCell = TableCellClass
@@ -332,3 +347,21 @@ redirect(url)
 
 setUrl(url)
     return setUrlCommand(url)
+
+addRow(name, value = null)
+    return addRowCommand(name, value)
+
+insertRow(name, beforeIndex, value = null)
+    return insertRowCommand(name, beforeIndex, value)
+
+deleteRow(name, index)
+    return deleteRowCommand(name, index)
+
+setRowValue(name, index, value)
+    return setRowValueCommand(name, index, value)
+
+setRowData(name, index, value)
+    return setRowDataCommand(name, index, value)
+
+setCellValue(name, index, column, value)
+    return setCellValueCommand(name, index, column, value)

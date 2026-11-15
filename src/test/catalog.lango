@@ -1,3 +1,8 @@
+import "../../examples/tables"
+    alias displayTable = display()
+    alias editableTable = editable()
+    alias layoutTable = layout()
+    alias hybridTable = hybrid()
 import js "@lango-project/lango-ui" as ui
 import js "@lango-project/lango-ui/controls" as controls
 import js "node:assert/strict" as check
@@ -394,3 +399,61 @@ test "layout Container defaults to bounded width and clones fluid state and chil
     catch error
         failed = true
     assert failed
+
+
+test "table row templates clone controls metadata and initial values independently"
+    table = new ui/Table("people")
+    assert table.valueMode == "none"
+    table.valueMode = "mixed"
+    template = new ui/TableRowTemplate()
+    cell = template.addCell()
+    input = new ui/Input("edit")
+    cell.add(input)
+    template.data = {
+        privateId: 7
+    }
+    table.rowTemplate = template
+    table.value = [{
+        givenName: "Alice"
+    }]
+    copy = table.clone("copy")
+    assert is_kindof(copy.rowTemplate, ui.TableRowTemplate)
+    input.value = "Changed"
+    data = template.data
+    data.privateId = 8
+    values = table.value
+    first = values[0]
+    first.givenName = "Bob"
+    wire = copy.toMap()
+    assert wire.valueMode == "mixed"
+    assert wire.rowTemplate.type == "tableRowTemplate"
+    assert wire.rowTemplate.data.privateId == 7
+    assert wire.rowTemplate.controls[0].controls[0].value == null
+    assert wire.value[0].givenName == "Alice"
+    assert ui.TableRowTemplate == controls.TableRowTemplate
+
+test "invalid table modes templates and initial values fail serialization"
+    for ["mode", "template", "value"] as bad
+        table = new ui/Table()
+        switch bad
+          case "mode"
+              table.valueMode = "unknown"
+          case "template"
+              table.rowTemplate = new ui/TableRow()
+          case "value"
+              table.value = "not rows"
+        failed = false
+        try
+            table.toMap()
+        catch error
+            failed = true
+        assert failed
+
+
+test "table examples cover display editable layout and mixed value collection"
+    assert displayTable().toMap().valueMode == "none"
+    editable = editableTable().toMap()
+    assert editable.rowTemplate.type == "tableRowTemplate"
+    assert editable.valueMode == "rows"
+    assert layoutTable().toMap().valueMode == "cells"
+    assert hybridTable().toMap().valueMode == "mixed"

@@ -89,9 +89,10 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Input | `input` | Field | `variant`, `width`, `maxLength`, `lines`, `placeholder`, `url`, `icon`, `min`, `max`, `multiMonth`, `firstWeekDay`, `button`, `inline`, `format`, `length`, `characters`, `maxBytes`, `accept` |
 | Row | `row` | Control | `gap` |
 | Col | `col` | Control | `grow` |
-| Table | `table` | Control | `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
+| Table | `table` | Control | `valueMode`, `rowTemplate`, `value`, `stripedRows`, `stripedColumns`, `hoverableRows`, `small`, `caption`, `border` |
 | TableHeader | `tableHeader` | Control | — |
-| TableRow | `tableRow` | Control | `url` |
+| TableRow | `tableRow` | Control | `url`, `data` |
+| TableRowTemplate | `tableRowTemplate` | TableRow | `url`, `data` |
 | TableCol | `tableCol` | Control | `caption`, `width`, `colSpan`, `resize` |
 | TableCell | `tableCell` | Control | `rowSpan`, `colSpan`, `verticalAlignment`, `horizontalAlignment`, `url` |
 | TableDivider | `tableDivider` | Control | — |
@@ -331,3 +332,6 @@ layout.fluid = true
 row = new ui/Row()
 layout.add(row)
 ```
+
+Data binding, row templates, value modes, scopes and incremental row commands are
+described in [Tables](tables.md).

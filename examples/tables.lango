@@ -1,0 +1,57 @@
+import js "@lango-project/lango-ui" as ui
+
+export display()
+export editable()
+export layout()
+export hybrid()
+
+display()
+    table = new ui/Table("people")
+    table.addCol({
+        name: "givenName"
+        caption: "Given name"
+        width: 20
+    })
+    table.addCol({
+        name: "familyName"
+        caption: "Family name"
+    })
+    table.value = [{
+        givenName: "Savas"
+        familyName: "Alparslan"
+    }]
+    return table
+
+editable()
+    table = display()
+    table.name = "editors"
+    table.valueMode = "rows"
+    template = new ui/TableRowTemplate()
+    template.addCell().add(new ui/Input("editor"))
+    template.addCell().add(new ui/Input("editor"))
+    table.rowTemplate = template
+    return table
+
+layout()
+    table = new ui/Table("layout")
+    table.valueMode = "cells"
+    row = table.addRow()
+    cell = row.addCell("message")
+    value = new ui/Value("text")
+    value.value = "A hidden value"
+    cell.add(value)
+    row.addCell().add(new ui/Button("Save", "/save"))
+    return table
+
+hybrid()
+    table = new ui/Table("hybrid")
+    table.valueMode = "mixed"
+    table.addCol({
+        name: "title"
+        caption: "Title"
+    })
+    cell = table.addRow().addCell("featured")
+    input = new ui/Input("editor")
+    input.value = "Featured record"
+    cell.add(input)
+    return table

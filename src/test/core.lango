@@ -239,3 +239,41 @@ expectFailure(action)
         failed = true
     assert failed
     return null
+
+
+test "row commands retain arguments and precede accumulated full values"
+    tableCommands()
+
+tableCommands()
+    context commands = new ui/Commands()
+    ui/setValue("people", [])
+    ui/addRow("people", {
+        name: "Alice"
+    })
+    ui/insertRow("people", 0)
+    ui/deleteRow("people", 1)
+    ui/setRowValue("people", 0, {
+        name: "Bob"
+    })
+    ui/setRowData("people", 0, {
+        id: 9
+    })
+    ui/setCellValue("people", 0, "name", "Carol")
+    cmds = commands.getCmds()
+    assert cmds.length == 7
+    assert cmds[0].type == "addRow"
+    assert cmds[0].value.name == "Alice"
+    assert cmds[1].beforeIndex == 0
+    assert cmds[2].index == 1
+    assert cmds[3].value.name == "Bob"
+    assert cmds[4].value.id == 9
+    assert cmds[5].column == "name"
+    assert cmds[6].type == "values"
+    for [-1, 0.5, "1"] as index
+        failed = false
+        try
+            ui/deleteRow("people", index)
+        catch error
+            failed = true
+        assert failed
+    assert commands.getCmds().length == 7

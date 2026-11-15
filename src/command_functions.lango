@@ -1,3 +1,4 @@
+import js global Number
 import "./snapshot"
     controlName(name)
     targetName(name)
@@ -8,6 +9,12 @@ import "./command_arguments"
 
 export redirect(url)
 export setUrl(url)
+export addRow(name, value = null)
+export insertRow(name, beforeIndex, value = null)
+export deleteRow(name, index)
+export setRowValue(name, index, value)
+export setRowData(name, index, value)
+export setCellValue(name, index, column, value)
 export setValue(name, value)
 export showAlert(options)
 export sendLongPoll(url, key)
@@ -233,3 +240,71 @@ setUrl(url)
         type: "setUrl"
         url: url
     })
+
+addRow(name, value = null)
+    targetName(name)
+    return emit({
+        type: "addRow"
+        name: name
+        value: value
+    })
+
+insertRow(name, beforeIndex, value = null)
+    targetName(name)
+    rowIndex(beforeIndex)
+    return emit({
+        type: "insertRow"
+        name: name
+        beforeIndex: beforeIndex
+        value: value
+    })
+
+deleteRow(name, index)
+    targetName(name)
+    rowIndex(index)
+    return emit({
+        type: "deleteRow"
+        name: name
+        index: index
+    })
+
+setRowValue(name, index, value)
+    targetName(name)
+    rowIndex(index)
+    return emit({
+        type: "setRowValue"
+        name: name
+        index: index
+        value: value
+    })
+
+setRowData(name, index, value)
+    targetName(name)
+    rowIndex(index)
+    return emit({
+        type: "setRowData"
+        name: name
+        index: index
+        value: value
+    })
+
+setCellValue(name, index, column, value)
+    targetName(name)
+    rowIndex(index)
+    if is_number(column)
+        rowIndex(column)
+      else
+          if !is_string(column) or column == ""
+              throw "Column must be a name or a nonnegative integer"
+    return emit({
+        type: "setCellValue"
+        name: name
+        index: index
+        column: column
+        value: value
+    })
+
+rowIndex(index)
+    if !is_number(index) or !Number/isInteger(index) or index < 0
+        throw "Row index must be a nonnegative integer"
+    return index

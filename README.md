@@ -498,3 +498,5 @@ cannot provide `addCol` even if the workspace source already contains it.
 centered Bootstrap `.container` or full-width `.container-fluid`. It does not
 create a form scope. Generated applications explicitly use this layout control;
 the HTML mount itself no longer constrains page width.
+
+Table data, row templates and row commands are documented in [Tables](docs/tables.md).
