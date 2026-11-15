@@ -46,12 +46,12 @@ createProject(template, destination, name = null)
             test: "lango test src/test/handlers.lango --build-dir .test-output/handlers"
         }
         dependencies: {
-            "@lango-project/lango-server": "^0.2.0"
-            "@lango-project/lango-ui": "^0.4.0"
-            "@lango-project/lango-client": "^0.4.0"
+            "@lango-project/lango-server": "^0.2.2"
+            "@lango-project/lango-ui": "^0.4.1"
+            "@lango-project/lango-client": "^0.4.1"
         }
         devDependencies: {
-            "@lango-project/lango-js": "^0.1.16"
+            "@lango-project/lango-js": "^0.1.17"
         }
     }
     deploy = <deploy>

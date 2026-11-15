@@ -16,14 +16,21 @@ processHandlers(handler, path, input, localization = null)
     context screen = selectScreen()
     context i18n = selectI18n(localization)
     context commands = new Commands()
+    context log
+    if log.verbose? == true
+        log.debug("UI handling ${path}; narrow=${screen.narrow?}")
     return chain Promise/resolve(handler(input))
       then(output)
+        capture log
+        capture path
         capture screen
         capture i18n
         capture commands
         result = {
             cmds: commands.getCmds()
         }
+        if log.verbose? == true
+            log.debug("UI handler ${path} completed; view=${output != null}, commands=${result.cmds.length}")
         if output != null
             result.view = snapshot(output)
         return result

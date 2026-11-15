@@ -31,3 +31,8 @@ Choose deployment signing keys and application authorization before exposing
 business data. Keep secrets outside `.lango/public` and use the application's
 normal dependency lockfile. The project's default `UNLICENSED` declaration is
 private; choose a license before publishing your application package.
+
+
+For request and worker diagnostics, run `npm start -- --verbose`. Use
+`context log` and `log.verbose?` to guard expensive diagnostic work. After
+updating packages, rerun `npm run build` to refresh handlers and browser assets.

@@ -424,10 +424,10 @@ a replacement position. The application still owns snapshot/cursor consistency.
 
 ## Generate a runnable application
 
-After publishing UI 0.4.0, Client 0.4.0 and Server 0.2.0:
+After publishing UI 0.4.1, Client 0.4.1 and Server 0.2.2:
 
 ```sh
-npm exec --package=@lango-project/lango-ui@0.4.0 -- create-lango-ui my-app
+npm exec --package=@lango-project/lango-ui@0.4.1 -- create-lango-ui my-app
 cd my-app
 npm install
 npm test
@@ -471,3 +471,21 @@ UI handlers can declare `context screen` and read `screen.narrow?` or
 window resizing changes layout immediately and the server sees the new class
 on the next request. The screen context is also available to Start, Ping and
 client-error hooks, and is not persisted in JWT claims.
+
+
+## Diagnosing an empty view
+
+`processHandlers` calls the endpoint's exported handler. A null result carries
+commands only; it does not create a view. Make sure the export name in routes.xml
+matches the function containing your view code. Functions renamed to `home2` or
+`home3` are not called by an endpoint whose handler is `home`.
+
+Start the server with `npm start -- --verbose` to trace route/module resolution,
+handler invocation and UI output. `context log` exposes readonly `log.verbose?`;
+`debug()` writes only when verbose mode is enabled. UI trace messages distinguish
+an absent view from an empty command list. Request inputs and tokens are not dumped.
+
+After updating npm packages, run `npm run build` again to compile application
+handlers and copy the matching client assets into `.lango/public`, then restart.
+New Table helpers require UI 0.4.1 or newer; installing an older 0.4.0 package
+cannot provide `addCol` even if the workspace source already contains it.
