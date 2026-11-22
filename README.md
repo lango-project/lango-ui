@@ -359,6 +359,8 @@ values, application validation and commands. Its handlers are tested directly
 and through the installed server consumer without a browser.
 
 Node.js 24 or later is required. Run `npm install`, then `npm test`.
+For an unreleased compiler, `LANGO_TEST_COMPILER` can point to its `src/cli.mjs`
+so the packed-consumer test uses the same compiler as the main build.
 Maintained source, tooling and tests are Lango; build output goes in `dist/`.
 The published runtime has no npm dependencies.
 

@@ -48,13 +48,11 @@ test "overlapping Promise handlers retain isolated captured command contexts"
         return null
 
 delayed(input)
-    context commands
     ui/disable("save")
     return chain wait(input.delay)
       then(ignored)
         capture ui
         capture input
-        capture commands
         ui/setValue("name", input.name)
         return null
 
@@ -89,13 +87,9 @@ test "synchronous handler errors restore the caller's command context"
 synchronousFailure()
     context commands = new ui/Commands()
     ui/setValue("outer", "retained")
-    handler = (input)
-        capture ui
-        ui/setValue("inner", "discarded")
-        throw "Sync failure"
     failed = false
     try
-        ui/processHandlers(handler, "/fail", {})
+        ui/processHandlers(synchronousFailingHandler, "/fail", {})
     catch error
         assert error == "Sync failure"
         failed = true
@@ -106,6 +100,10 @@ synchronousFailure()
     values = packet[0].values
     assert !("inner" in values)
     return null
+
+synchronousFailingHandler(input)
+    ui/setValue("inner", "discarded")
+    throw "Sync failure"
 
 class Publisher(fail = false)
     properties
@@ -138,7 +136,6 @@ longpollFailure()
       then(result)
         throw "Unexpected success"
       catch(error)
-        capture commands
         assert error == "Unavailable"
         result = commands.getCmds()
         assert result[0].values.progress == 20

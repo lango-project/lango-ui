@@ -36,9 +36,6 @@ processPing(handler, path, input, localization = null)
         return response.reject(400, "InvalidPing")
     return chain Promise/resolve(handler(input))
       then(ignored)
-        capture screen
-        capture i18n
-        capture token
         token.renew()
         return {}
 

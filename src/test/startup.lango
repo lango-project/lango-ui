@@ -47,7 +47,6 @@ startWithoutChannels()
         return new ui/Form("not-an-initial-screen")
     return chain ui/processStart(handler, "/", {})
       then(result)
-        capture token
         assert result.pingUrl == null
         assert result.clientErrorUrl == null
         assert !Object/hasOwn(result, "view")
@@ -79,15 +78,12 @@ startWithChannels()
     })
       then(result)
         capture ui
-        capture server
-        capture token
         assert result.pingUrl == "/events/custom-ping"
         assert result.clientErrorUrl == "/events/custom-error"
         assert token.get("started") == "input"
         previous = token.get("sessionId")
         return chain ui/processStart(ui.start, "/", {})
           then(result)
-            capture token
             capture previous
             assert token.get("sessionId") != previous
             return null
@@ -96,7 +92,6 @@ started(input)
     context token
     return chain Promise/resolve(input)
       then(values)
-        capture token
         token.set("started", values.value)
         return null
 

@@ -64,10 +64,8 @@ save(input)
     return form
 
 asynchronous(input)
-    context commands
     return chain Promise/resolve(input)
       then(values)
-        capture commands
         return save(values)
 
 fail(input)
@@ -324,7 +322,6 @@ started(input)
         throw "Private Start failure"
     return chain Promise/resolve(null)
       then(ignored)
-        capture token
         token.set("started", true)
         return new ui/Form("ignored")
 

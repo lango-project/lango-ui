@@ -21,11 +21,7 @@ processHandlers(handler, path, input, localization = null)
         log.debug("UI handling ${path}; narrow=${screen.narrow?}")
     return chain Promise/resolve(handler(input))
       then(output)
-        capture log
         capture path
-        capture screen
-        capture i18n
-        capture commands
         result = {
             cmds: commands.getCmds()
         }

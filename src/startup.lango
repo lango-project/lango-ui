@@ -218,7 +218,5 @@ processStart(handler, path, input, localization = null)
     token.set("sessionId", crypto/randomUUID())
     return chain Promise/resolve(handler(input))
       then(ignored)
-        capture screen
-        capture i18n
         capture result
         return result

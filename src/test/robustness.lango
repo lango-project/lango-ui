@@ -144,8 +144,6 @@ publishFailures()
     ui/setValue("fresh", "sent")
     return chain ui/sendLongPoll("/updates", "key")
       then(result)
-        capture commands
-        capture server
         assert result == "sent"
         assert server.packets[0].cmds[0].values.fresh == "sent"
         assert commands.getCmds().length == 0

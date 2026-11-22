@@ -145,12 +145,8 @@ request(loc, language, preferences = null)
     })
 
 translated(input)
-    context i18n
-    context commands
     return chain Promise/resolve(input)
       then(values)
-        capture i18n
-        capture commands
         capture ui
         ui/changeCaption("save", _("Hello ${values.name}"))
         ui/showToast(new View())
@@ -270,27 +266,18 @@ lifecycle()
       then(result)
         capture hook
         capture loc
-        capture request
-        capture token
-        capture server
-        capture response
         assert token.get("label") == "Hazır"
         assert !Object/hasOwn(result, "cmds")
         return loc.processPing(hook, "/ping", {})
       then(result)
         capture hook
         capture loc
-        capture request
-        capture token
-        capture response
         assert token.get("label") == "Hazır"
         return loc.processClientError(hook, "/error", {
             source: "ui"
             code: "Example"
         })
       then(result)
-        capture token
-        capture response
         assert token.get("label") == "Hazır"
         assert response.code == 202
         assert !Object/hasOwn(result, "cmds")
@@ -299,12 +286,8 @@ lifecycle()
 lifecycleHook(input)
     context token
     context screen
-    context i18n
     return chain Promise/resolve(null)
       then(ignored)
-        capture token
-        capture i18n
-        capture screen
         assert screen.narrow?
         token.set("label", _("Render"))
         return null
@@ -344,7 +327,6 @@ screenHandler(input)
     context screen
     return chain Promise/resolve(null)
       then(ignored)
-        capture screen
         assert Object/isFrozen(screen)
         return {
             type: "text"

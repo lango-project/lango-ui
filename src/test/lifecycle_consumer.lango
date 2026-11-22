@@ -50,8 +50,6 @@ heartbeat(input)
     context request
     return chain Promise/resolve(null)
       then(ignored)
-        capture token
-        capture request
         if request.headers["x-fail"] == "yes"
             throw "Private Ping failure"
         token.set("pinged", true)
@@ -62,8 +60,6 @@ issue(report)
     context request
     return chain Promise/resolve(report)
       then(value)
-        capture token
-        capture request
         if request.headers["x-fail"] == "yes"
             throw "Private report failure"
         assert value.count >= 1

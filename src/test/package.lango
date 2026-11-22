@@ -42,7 +42,11 @@ test "packed UI works without the compiler and optionally integrates with worker
             install.add(pack(serverRoot, dir))
             args.add("server")
         npm(install, dir)
-        compiler = path/join(root, "node_modules", "@lango-project", "lango-js", "src", "cli.mjs")
+        compiler = process.env.LANGO_TEST_COMPILER
+        if compiler == null
+            compiler = path/join(root, "node_modules", "@lango-project", "lango-js", "src", "cli.mjs")
+          else
+              compiler = path/resolve(compiler)
         children/execFileSync(process.execPath, [compiler, "build", "src/test/consumer.lango", "--out", path/join(dir, "consumer.mjs")], {
             cwd: root
             encoding: "utf8"
