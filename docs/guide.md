@@ -426,3 +426,6 @@ are traced without dumping form values or tokens.
 that example, update its assertions to match your own handlers. The package's
 [API reference](reference.md), [control catalog](controls.md), [table contract](tables.md)
 and [localization documentation](localization.md) provide the next level of detail.
+
+
+See [Login and password confirmation](login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.

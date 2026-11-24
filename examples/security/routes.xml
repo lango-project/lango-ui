@@ -1,0 +1,17 @@
+<routes>
+    <middleware name="security-ui" module="@lango-example/security-ui/middleware" handler="processUI" validate="checkRoutes"/>
+    <middleware name="ui-start" module="@lango-example/security-ui/middleware" handler="processStart" validate="checkRoutes"/>
+    <middleware name="ui-need-login" module="@lango-example/security-ui/middleware" handler="processUI" validate="checkRoutes"/>
+    <event name="register" module="@lango-example/security-ui" handler="register"/>
+    <ui-start path="/" module="@lango-example/security-ui" handler="start" policy="anonymous"/>
+    <security-ui path="/index" module="@lango-example/security-ui" handler="home" policy="anonymous"/>
+    <ui-need-login path="/events/9e72/sign-in" module="@lango-example/security-ui" handler="needLogin" policy="anonymous"/>
+    <security-ui path="/auth/login" module="@lango-example/security-ui" handler="login" policy="anonymous"/>
+    <security-ui path="/auth/reauth" module="@lango-example/security-ui" handler="reauth" policy="anonymous"/>
+    <security-ui path="/auth/logout" module="@lango-example/security-ui" handler="logout" policy="anonymous"/>
+    <security-ui path="/guest/action" module="@lango-example/security-ui" handler="preview" policy="anonymous"/>
+    <security-ui path="/notes/save" module="@lango-example/security-ui" handler="save" policy="login"/>
+    <security-ui path="/notes/recent" module="@lango-example/security-ui" handler="save" policy="login" reauthSeconds="60"/>
+    <security-ui path="/admin" module="@lango-example/security-ui" handler="admin" policy="admin"/>
+    <security-ui path="/admin/ban" module="@lango-example/security-ui" handler="ban" policy="admin"/>
+</routes>

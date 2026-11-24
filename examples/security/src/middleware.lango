@@ -1,0 +1,42 @@
+import js "@lango-project/lango-ui" as ui
+import "../.lango/security/handlers"
+    guard(handler, path, input, represent = null)
+
+export processUI(handler, path, input)
+export processStart(handler, path, input)
+export checkRoutes(routes)
+
+processUI(handler, path, input)
+    context request
+    context screen = new ui/Screen(request.headers["x-lango-screen"])
+    context commands = new ui/Commands()
+    return guard(handler, path, input, represent)
+
+represent(output)
+    context commands
+    result = {
+        cmds: commands.getCmds()
+    }
+    if output != null
+        if !is_kindof(output, ui.Control)
+            throw "Security UI handlers must return a Control or null"
+        result.view = output.toMap()
+    return result
+
+processStart(handler, path, input)
+    wrapped = (input)
+        capture handler
+        capture path
+        return guard(handler, path, input)
+    return ui/processStart(wrapped, path, input)
+
+checkRoutes(routes)
+    ui/validateStartRoutes(routes)
+    middlewares = ["security-ui", "ui-start", "ui-need-login"]
+    policies = ["anonymous", "login", "admin"]
+    for routes as route
+        if route.kind != "endpoint" or !middlewares.includes(route.middleware)
+            throw "Every security UI route must use a guarded middleware"
+        if !policies.includes(route.policy)
+            throw "Unknown security UI policy"
+    return null

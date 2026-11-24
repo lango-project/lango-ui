@@ -1,0 +1,122 @@
+import js "@lango-project/lango-ui" as ui
+import js "node:crypto" as crypto
+import js global Date
+import "../.lango/security/handlers"
+    alias registerClient = register(input)
+    alias restore = bootstrap(input)
+    alias verifyLogin = login(input)
+    alias verifyAgain = reauth(input)
+    alias endLogin = logout(input)
+    alias guestAction = guestAction(input)
+    alias banUser = ban(input)
+
+export register(input)
+export start(input)
+export home(input)
+export needLogin(input)
+export login(input)
+export reauth(input)
+export logout(input)
+export preview(input)
+export save(input)
+export admin(input)
+export ban(input)
+
+register(input)
+    return registerClient(input)
+
+start(input)
+    return restore(input)
+
+home(input)
+    form = new ui/Form("notes")
+    heading = new ui/Text()
+    heading.text = "Secure notes"
+    form.add(heading)
+    note = new ui/Input("note")
+    note.label = "Note"
+    form.add(note)
+    form.add(new ui/Button("Anonymous preview", "/guest/action"))
+    form.add(new ui/Button("Save note", "/notes/save"))
+    form.add(new ui/Button("Save with recent password", "/notes/recent"))
+    form.add(new ui/Button("Sign out", "/auth/logout"))
+    status = new ui/Text("status")
+    status.text = "Ready"
+    form.add(status)
+    return form
+
+needLogin(input)
+    context token
+    form = new ui/Form("signIn")
+    confirmation = token.hasPolicy("login") and token.get("userId") != null
+    target = "/auth/login"
+    if confirmation
+        target = "/auth/reauth"
+      else
+          username = new ui/Input("username")
+          username.label = "Username"
+          form.add(username)
+          remember = new ui/Checkbox("remember")
+          remember.label = "Remember me"
+          remember.value = false
+          form.add(remember)
+    password = new ui/Input("password")
+    password.label = "Password"
+    password.variant = "Password"
+    password.disableAutoComplete = true
+    form.add(password)
+    form.add(new ui/Button("Sign in", target))
+    return form
+
+login(input)
+    verifyLogin(input)
+    ui/loginSatisfied()
+    return null
+
+reauth(input)
+    verifyAgain(input)
+    ui/loginSatisfied()
+    return null
+
+logout(input)
+    endLogin(input)
+    return home({})
+
+preview(input)
+    guestAction(input)
+    ui/changeCaption("status", "Anonymous preview accepted")
+    return null
+
+save(input)
+    context principal
+    context token
+    context response
+    if !is_string(input.note) or input.note.trim() == "" or input.note.length > 2000
+        response.reject(400, "InvalidNote")
+    row = SQL
+        insert into application_notes (id, user_id, client_id, body, created_at)
+        values (:id, :user, :client, :body, :now)
+    row.id = crypto/randomUUID()
+    row.user = principal.userId
+    row.client = token.clientId?
+    row.body = input.note
+    row.now = Date/now()
+    row.execute()
+    ui/changeCaption("status", "Note saved")
+    return null
+
+admin(input)
+    form = new ui/Form("administration")
+    user = new ui/Input("userId")
+    user.label = "User ID to ban"
+    form.add(user)
+    form.add(new ui/Button("Ban user", "/admin/ban"))
+    status = new ui/Text("status")
+    status.text = "Admin access accepted"
+    form.add(status)
+    return form
+
+ban(input)
+    banUser(input)
+    ui/changeCaption("status", "User banned")
+    return null

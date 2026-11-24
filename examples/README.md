@@ -67,3 +67,10 @@ once per worker. Accept-Language selects English/Turkish; a signed token locale
 preference takes precedence. Text and caption commands are prepared on the server.
 See [request localization](../docs/localization.md) for complete registration and
 compiler prerequisites. The packed worker consumer exercises this example.
+
+
+## Complete security application
+
+[Secure notes](security/README.md) combines the shared Server security model, a
+needLogin UI, actual SQL writes, remembered login, password confirmation, logout
+and an admin ban screen. Its Chromium test uses real HTTPS, workers and SQLite.

@@ -7,6 +7,8 @@ import "./command_arguments"
     channelKey(key)
     commandInterval(interval)
 
+export loginSatisfied()
+export cancelLogin()
 export redirect(url)
 export setUrl(url)
 export addRow(name, value = null)
@@ -308,3 +310,15 @@ rowIndex(index)
     if !is_number(index) or !Number/isInteger(index) or index < 0
         throw "Row index must be a nonnegative integer"
     return index
+
+loginSatisfied()
+    context token
+    return emit({
+        type: "loginSatisfied"
+        userId: token.get("userId")
+    })
+
+cancelLogin()
+    return emit({
+        type: "cancelLogin"
+    })

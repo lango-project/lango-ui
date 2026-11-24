@@ -511,3 +511,6 @@ create a form scope. Generated applications explicitly use this layout control;
 the HTML mount itself no longer constrains page width.
 
 Table data, row templates and row commands are documented in [Tables](docs/tables.md).
+
+
+See [Login and password confirmation](docs/login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.

@@ -1,0 +1,48 @@
+import js "node:https" as https
+import js "node:http" as http
+import js "node:fs" as fs
+import js global process
+import js global Number
+
+export main(args)
+
+main(args)
+    key = process.env.SECURITY_TLS_KEY
+    cert = process.env.SECURITY_TLS_CERT
+    if key == null or cert == null
+        throw "Set SECURITY_TLS_KEY and SECURITY_TLS_CERT to local certificate files"
+    target = process.env.SECURITY_HTTP_PORT
+    if target == null
+        target = "3000"
+    port = process.env.SECURITY_HTTPS_PORT
+    if port == null
+        port = "3443"
+    forward = (req, res)
+        capture http
+        capture target
+        received = (reply)
+            capture res
+            res.writeHead(reply.statusCode, reply.headers)
+            reply.pipe(res)
+        options = {
+            hostname: "127.0.0.1"
+            port: Number(target)
+            path: req.url
+            method: req.method
+            headers: req.headers
+        }
+        upstream = http/request(options, received)
+        upstream.on("error", (error)
+            capture res
+            if !res.headersSent
+                res.writeHead(502)
+            res.end()
+        )
+        req.pipe(upstream)
+    server = https/createServer({
+        key: fs/readFileSync(key)
+        cert: fs/readFileSync(cert)
+    }, forward)
+    server.listen(Number(port), "127.0.0.1")
+    println("Development HTTPS proxy listening on 127.0.0.1:${port}")
+    return null

@@ -1,0 +1,35 @@
+import js "@lango-project/lango-js/database" as database
+import js "node:fs" as fs
+import js "node:path" as path
+import js global process
+import "../.lango/security/schema"
+    initialize()
+    createUser(username, password, admin = false)
+
+export main(args)
+
+main(args)
+    if args.length < 1 or args.length > 3 or (args.length == 3 and args[2] != "admin")
+        throw "Usage: setup <sqlite-file> [<username> [admin]]; password from SECURITY_SETUP_PASSWORD"
+    fs/mkdirSync(path/dirname(path/resolve(args[0])), {
+        recursive: true
+    })
+    adapter = database/createSqliteAdapter(args[0])
+    context db = adapter
+    try
+        initialize()
+        notes = SQL
+            create table if not exists application_notes (
+                id text primary key,
+                user_id text not null references security_users(id),
+                client_id text not null references security_clients(client_id),
+                body text not null,
+                created_at bigint not null
+            )
+        notes.execute()
+        if args.length > 1
+            id = createUser(args[1], process.env.SECURITY_SETUP_PASSWORD, args[2] == "admin")
+            println("Created user ${id}")
+    finally
+        adapter.close()
+    return null

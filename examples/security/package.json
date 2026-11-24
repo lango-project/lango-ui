@@ -1,0 +1,23 @@
+{
+  "name": "@lango-example/security-ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./dist/handlers.mjs",
+    "./middleware": "./dist/middleware.mjs"
+  },
+  "scripts": {
+    "build": "lango run tools/prepare.lango && lango build src/handlers.lango --out dist/handlers.mjs && lango build src/middleware.lango --out dist/middleware.mjs && lango build src/setup.lango --out dist/setup.mjs --executable && lango build tools/https.lango --out dist/https.mjs --executable && lango-client .lango/public --update",
+    "setup": "node dist/setup.mjs",
+    "start": "lango-server . --verbose",
+    "https": "node dist/https.mjs"
+  },
+  "dependencies": {
+    "@lango-project/lango-ui": "file:../..",
+    "@lango-project/lango-server": "file:../../../lango-server",
+    "@lango-project/lango-client": "file:../../../lango-client"
+  },
+  "devDependencies": {
+    "@lango-project/lango-js": "file:../../../lango-js"
+  }
+}

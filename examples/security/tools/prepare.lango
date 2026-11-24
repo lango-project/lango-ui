@@ -1,0 +1,18 @@
+import js "node:fs" as fs
+import js "node:path" as path
+import js "node:module" as modules
+import js global process
+
+export main(args)
+
+main(args)
+    resolver = modules/createRequire(path/join(process.cwd(), "package.json"))
+    entry = resolver.resolve("@lango-project/lango-server")
+    root = path/resolve(path/dirname(entry), "..")
+    destination = path/resolve(".lango/security")
+    fs/mkdirSync(destination, {
+        recursive: true
+    })
+    for ["handlers", "schema", "passwords"] as name
+        fs/copyFileSync(path/join(root, "examples/security", "${name}.lango"), path/join(destination, "${name}.lango"))
+    return null

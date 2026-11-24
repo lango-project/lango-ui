@@ -71,6 +71,8 @@ import "./client_error"
     alias processReport = processClientError(handler, path, input, localization = null)
     alias defaultClientError = clientError(input)
 import "./command_functions"
+    alias loginSatisfiedCommand = loginSatisfied()
+    alias cancelLoginCommand = cancelLogin()
     alias redirectCommand = redirect(url)
     alias setUrlCommand = setUrl(url)
     alias addRowCommand = addRow(name, value = null)
@@ -165,6 +167,8 @@ export processPing(handler, path, input, localization = null)
 export ping(input)
 export processClientError(handler, path, input, localization = null)
 export clientError(input)
+export loginSatisfied()
+export cancelLogin()
 export redirect(url)
 export setUrl(url)
 export addRow(name, value = null)
@@ -365,3 +369,9 @@ setRowData(name, index, value)
 
 setCellValue(name, index, column, value)
     return setCellValueCommand(name, index, column, value)
+
+loginSatisfied()
+    return loginSatisfiedCommand()
+
+cancelLogin()
+    return cancelLoginCommand()

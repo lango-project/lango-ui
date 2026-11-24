@@ -464,3 +464,6 @@ Without a service, the ordinary wrapper preserves the active i18n context.
 Lango's `_()`, `createI18n`, `formatNumber` and `formatDate` are language-standard
 functions, not UI package exports. Capture i18n in asynchronous callbacks.
 See [Localization](localization.md) for registration and catalog examples.
+
+
+See [Login and password confirmation](login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.

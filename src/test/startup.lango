@@ -190,3 +190,36 @@ test "template validators reject wildcard paths and multiple defaults"
             middleware: "ui-template-default"
         })
     expectFailure(definitions)
+
+test "startup advertises an optional anonymous needLogin handler"
+    return startWithLogin()
+
+startWithLogin()
+    definitions = routes()
+    definitions.add({
+        path: "/events/login-screen"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-need-login"
+    })
+    context server = new RouteContext(definitions)
+    context token = new Identity()
+    handler = (input)
+        return null
+    return chain ui/processStart(handler, "/", {})
+      then(result)
+        assert result.needLoginUrl == "/events/login-screen"
+        return null
+
+test "login commands carry identity from the server token and require no client claims"
+    return loginCommands()
+
+loginCommands()
+    context commands = new ui/Commands()
+    context token = new Identity()
+    token.set("userId", "alice")
+    ui/loginSatisfied()
+    ui/cancelLogin()
+    result = commands.getCmds()
+    assert result[0].type == "loginSatisfied" and result[0].userId == "alice"
+    assert result[1].type == "cancelLogin"
