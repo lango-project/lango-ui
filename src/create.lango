@@ -51,7 +51,7 @@ createProject(template, destination, name = null)
             "@lango-project/lango-client": "^0.4.1"
         }
         devDependencies: {
-            "@lango-project/lango-js": "^0.1.17"
+            "@lango-project/lango-js": "^0.1.18"
         }
     }
     deploy = <deploy>
