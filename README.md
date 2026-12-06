@@ -359,6 +359,11 @@ values, application validation and commands. Its handlers are tested directly
 and through the installed server consumer without a browser.
 
 Node.js 24 or later is required. Run `npm install`, then `npm test`.
+`npm run build` preserves existing output so an incremental Lango compiler can
+reuse unchanged modules. It reads `lango.build.json` and builds the library and
+generator in one compiler process. `npm run clean` removes generated `dist/` and `cli/`
+files; `npm run build:clean` cleans and rebuilds them. `npm pack` and `npm publish`
+automatically use the clean build to exclude obsolete generated modules.
 For an unreleased compiler, `LANGO_TEST_COMPILER` can point to its `src/cli.mjs`
 so the packed-consumer test uses the same compiler as the main build.
 Maintained source, tooling and tests are Lango; build output goes in `dist/`.

@@ -1,0 +1,14 @@
+{
+  "groups": [
+    {
+      "sourceRoot": "src",
+      "outDir": "dist",
+      "entries": ["library.lango"]
+    },
+    {
+      "sourceRoot": "src",
+      "outDir": "cli",
+      "entries": [{ "input": "create.lango", "executable": true }]
+    }
+  ]
+}

@@ -37,12 +37,14 @@
     "template/**"
   ],
   "scripts": {
-    "build": "lango run tools/clean.lango && lango build src/library.lango --out dist/library.mjs && lango build src/create.lango --out cli/create.mjs --executable",
+    "clean": "lango run tools/clean.lango",
+    "build:clean": "npm run clean && npm run build",
+    "build": "lango build --project",
     "test": "npm run build && lango test src/test/core.lango --build-dir .test-output/core && lango test src/test/catalog.lango --build-dir .test-output/catalog && lango test src/test/robustness.lango --build-dir .test-output/robustness && lango test src/test/profile.lango --build-dir .test-output/profile && lango test src/test/middleware.lango --build-dir .test-output/middleware && lango test src/test/startup.lango --build-dir .test-output/startup && lango test src/test/poll_cursor.lango --build-dir .test-output/poll-cursor && lango test src/test/channels.lango --build-dir .test-output/channels && lango test src/test/localization.lango --build-dir .test-output/localization && lango test src/test/package.lango --build-dir .test-output/package && lango test src/test/create.lango --build-dir .test-output/create",
-    "prepack": "npm run build"
+    "prepack": "npm run build:clean"
   },
   "devDependencies": {
-    "@lango-project/lango-js": "^0.1.18"
+    "@lango-project/lango-js": "^0.2.0"
   },
   "bin": {
     "create-lango-ui": "cli/create.mjs"

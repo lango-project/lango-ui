@@ -40,7 +40,7 @@ export class Form(name = null, inheritedNames = null) : Control
         clone(name = null)
         toMap()
 
-export class Text(name = null) : Control
+export class Text(text = null) : Control
     properties
         text
         typography
@@ -176,7 +176,7 @@ export class TableCell(name = null) : Control
 
 export class TableDivider(name = null) : Control
 
-export class Image(name = null) : Control
+export class Image(url = null) : Control
     properties
         content
         url
@@ -574,9 +574,10 @@ Form:add(control)
 Form:clone(name = null)
     return cloneChildren(@this, @controls, super.clone(name))
 
-Text(name = null)
-    super(name)
+Text(text = null)
+    super(null)
     _type = "text"
+    @text = text
 
 Text:toMap()
     map = super.toMap()
@@ -878,9 +879,10 @@ TableDivider(name = null)
     super(name)
     _type = "tableDivider"
 
-Image(name = null)
-    super(name)
+Image(url = null)
+    super(null)
     _type = "image"
+    @url = url
 
 Image:toMap()
     map = super.toMap()
