@@ -70,7 +70,7 @@ serve(api, mode)
     server = null
     if mode == "xml"
         xml = <routes>
-            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
             <middleware name="ui-ping" module="@lango-project/lango-ui" handler="processPing" validate="validateStartRoutes"/>
             <middleware name="ui-error" module="@lango-project/lango-ui" handler="processClientError" validate="validateStartRoutes"/>
             <middleware name="ui-template" module="@lango-project/lango-ui" handler="processHandlers" validate="validateStartRoutes"/>

@@ -61,7 +61,7 @@ createProject(template, destination, name = null)
     </deploy>
     routes = <routes>
         <middleware name="ui" module="@lango-project/lango-ui" handler="processHandlers"/>
-        <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+        <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
         <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
         <group path="/" module="${name}" auth="anonymous">
             <ui path="/index" handler="home"/>

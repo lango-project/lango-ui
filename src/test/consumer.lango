@@ -375,7 +375,7 @@ startupServer(api, mode)
     server = null
     if mode == "xml"
         xml = <routes>
-            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+            <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
             <ui-start path="/" module="@lango-test/ui-application" handler="started" auth="anonymous"/>
             <event name="register" module="@lango-test/ui-application" handler="registered"/>
         </routes>

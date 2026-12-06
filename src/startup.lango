@@ -54,6 +54,7 @@ configure(builder, options = null)
         module: "@lango-project/lango-ui"
         handler: "processStart"
         validate: "validateStartRoutes"
+        bootstrap: true
     })
     builder.endpoint({
         path: "/"
@@ -195,6 +196,8 @@ bootstrap(routes)
         if route.middleware == "ui-start"
             if route.path != "/" or route.auth != "anonymous"
                 throw "UI start requires an anonymous endpoint at /"
+            if route.bootstrap != true
+                throw "UI start middleware must declare bootstrap: true"
             starts = starts + 1
     if starts != 1
         throw "UI requires exactly one start endpoint at /"

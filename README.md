@@ -86,10 +86,14 @@ builder.configure({
 
 GET/HEAD `/` serve unchanged HTML and do not start a session. The client then
 sends POST `/` with an object body, normally `{}`, and `Content-Type:
-application/json`. Lango Server verifies a supplied token or creates an anonymous
-token and invokes Register when no token was supplied. UI then sets a new
-`sessionId` claim and invokes the optional Start handler in the worker. A valid
-supplied token retains its `clientId`; each successful start gets a new session.
+application/json`. The registered startup middleware declares `bootstrap: true`.
+With managed HTTPS client identity, Server uses its HttpOnly cookie to create
+clean claims for the same clientId and forces Validate. The existing application
+guard can restore current login grants from the database; old JWT claims are not
+copied and password freshness is not advanced. A missing cookie creates a new
+anonymous identity and invokes Register. JWT-only deployments verify the cached
+opaque startup hint instead. UI then sets a new `sessionId` claim and invokes the
+optional Start handler in the worker; each successful start gets a new session.
 Start may return a Promise, and its return value is ignored. It does not create
 the first view or install a commands context.
 
@@ -98,14 +102,15 @@ The response body contains `pingUrl`, `clientErrorUrl`, `templates` and
 configured routes selecting `ui-ping` and `ui-error`. An absent channel is null.
 The signed token is returned in `x-lango-token`; the response is not cached.
 Handler failures return the server's normal error without a token or bootstrap
-data. Invalid or expired supplied tokens are rejected rather than replaced.
+data. Explicit Authorization headers remain strictly verified. A cached startup
+hint is not an authorization credential in managed-cookie deployments.
 
 For XML configuration, the equivalent startup declaration is:
 
 ```xml
 <routes>
     <middleware name="ui-start" module="@lango-project/lango-ui"
-                handler="processStart" validate="validateStartRoutes"/>
+                handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
     <ui-start path="/" module="@shop/lifecycle" handler="opened" auth="anonymous"/>
 </routes>
 ```
@@ -115,7 +120,7 @@ on the endpoint. Ordinary UI routes still need their own `ui` registration when
 configuring XML directly. The startup validator runs before listening and
 requires exactly one anonymous `ui-start` route at `/` and at most one exact
 route per lifecycle channel. This feature requires the updated Lango Server
-with middleware startup validators and `context server.routes()` support.
+with bootstrap middleware support, startup validators and `context server.routes()`.
 
 ## Ping and client error channels
 

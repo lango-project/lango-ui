@@ -387,7 +387,10 @@ For direct XML registration:
 
 Declare middleware with `module="@lango-project/lango-ui"`, then use its name as
 the endpoint element. Each endpoint's module/handler selects the application hook
-or page. Startup requires exactly one anonymous `ui-start` endpoint at `/`.
+or page. Startup requires exactly one anonymous `ui-start` endpoint at `/`,
+registered through a middleware with `bootstrap: true`. Managed HTTPS identity
+is recovered from the live cookie; application guards restore current grants
+without advancing password freshness. Update Server, UI and Client together.
 
 ### Templates and response protocol
 

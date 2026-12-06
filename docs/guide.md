@@ -100,7 +100,7 @@ For an application named `ui-demo`, the initial `routes.xml` can be:
 ```xml
 <routes>
     <middleware name="ui" module="@lango-project/lango-ui" handler="processHandlers"/>
-    <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+    <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
     <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
     <group path="/" module="ui-demo" auth="anonymous">
         <ui path="/index" handler="home"/>
@@ -152,7 +152,7 @@ Replace `routes.xml` with:
 ```xml
 <routes>
     <middleware name="ui" module="@lango-project/lango-ui" handler="processHandlers"/>
-    <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes"/>
+    <middleware name="ui-start" module="@lango-project/lango-ui" handler="processStart" validate="validateStartRoutes" bootstrap="true"/>
     <middleware name="ui-template-default" module="@lango-project/lango-ui" handler="processHandlers" validate="validateStartRoutes"/>
     <ui-start path="/" module="@lango-project/lango-ui" handler="start" auth="anonymous"/>
     <ui-template-default path="/layout" module="ui-demo" handler="layout" auth="anonymous"/>

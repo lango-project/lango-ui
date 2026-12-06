@@ -40,8 +40,8 @@ home(input)
     form.add(new ui/Button("Save note", "/notes/save"))
     form.add(new ui/Button("Save with recent password", "/notes/recent"))
     form.add(new ui/Button("Sign out", "/auth/logout"))
-    status = new ui/Text("status")
-    status.text = "Ready"
+    status = new ui/Text("Ready")
+    status.name = "status"
     form.add(status)
     return form
 
@@ -111,8 +111,8 @@ admin(input)
     user.label = "User ID to ban"
     form.add(user)
     form.add(new ui/Button("Ban user", "/admin/ban"))
-    status = new ui/Text("status")
-    status.text = "Admin access accepted"
+    status = new ui/Text("Admin access accepted")
+    status.name = "status"
     form.add(status)
     return form
 

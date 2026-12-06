@@ -34,6 +34,7 @@ routes()
         kind: "endpoint"
         auth: "anonymous"
         middleware: "ui-start"
+        bootstrap: true
     })
     return result
 
@@ -97,6 +98,10 @@ started(input)
 
 test "startup validator rejects missing, misplaced and ambiguous lifecycle routes"
     expectFailure([])
+    definitions = routes()
+    route = definitions[0]
+    route.bootstrap = null
+    expectFailure(definitions)
     definitions = routes()
     route = definitions[0]
     route.path = "/elsewhere"
