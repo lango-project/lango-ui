@@ -59,6 +59,7 @@ import "./commands"
     alias CommandsClass = class Commands
 import "./middleware"
     alias process = processHandlers(handler, path, input, localization = null)
+    alias representOutput = represent(output)
 import "./startup"
     alias configureUI = configure(builder, options = null)
     alias processStartup = processStart(handler, path, input, localization = null)
@@ -158,6 +159,7 @@ export global Toast
 export global ToastStack
 export global Localization
 export global Commands
+export represent(output)
 export processHandlers(handler, path, input, localization = null)
 export configure(builder, options = null)
 export processStart(handler, path, input, localization = null)
@@ -375,3 +377,6 @@ loginSatisfied()
 
 cancelLogin()
     return cancelLoginCommand()
+
+represent(output)
+    return representOutput(output)

@@ -1,6 +1,6 @@
 {
   "name": "@lango-project/lango-ui",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Control builders and request-scoped UI commands for Lango Server.",
   "type": "module",
   "license": "Apache-2.0",

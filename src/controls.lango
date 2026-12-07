@@ -33,6 +33,7 @@ export class Container(name = null) : Control
 
 export class Form(name = null, inheritedNames = null) : Control
     properties
+        formState
         inheritedNames
         spinner
     methods
@@ -573,6 +574,10 @@ Form:toMap()
             seen.add(name)
     map = super.toMap()
     map.controls = snapshot(@controls)
+    if @formState != null
+        if !is_object(@formState) or is_array(@formState)
+            throw "Form.formState requires a map"
+        map.formState = snapshot(@formState)
     if @inheritedNames != null
         map.inheritedNames = snapshot(@inheritedNames)
     if @spinner != null

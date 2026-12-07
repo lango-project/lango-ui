@@ -1,0 +1,21 @@
+import js global Object
+
+export protectForms(value, allowState = true)
+
+protectForms(value, allowState = true)
+    if is_array(value)
+        for value as item
+            protectForms(item, allowState)
+        return value
+    if !is_object(value)
+        return value
+    if value.type == "form" and value.formState != null
+        if !allowState
+            throw "Protected form state requires a direct UI response"
+        context formState
+        value.formState = formState.protect(value.formState)
+    for Object/keys(value) as key
+        # Application payloads are data, even when they resemble controls.
+        if key != "value" and key != "values" and key != "data" and key != "formState"
+            protectForms(value[key], allowState)
+    return value

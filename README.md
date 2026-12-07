@@ -154,29 +154,9 @@ invalid or expired credentials produce 401. Unexpected payload fields produce
 prevent renewal. Ordinary UI replies also extend expiry when the server performs successful
 validation; the existing one-second validation freshness window remains in place.
 
-Batch Ping also accepts `{ tokens: [encodedToken, ...] }` with 1–64 distinct
-nonempty token strings. The request still requires a valid Bearer token; the
-client uses its most recently refreshed live token for this envelope. Each item
-runs the same Ping endpoint independently with `{}` and its own `context token`
-and database scope. Custom Ping hooks run once per item. All items must belong
-to the envelope token's `clientId`; invalid, expired and foreign-client entries
-return status 401 individually. Duplicate entries and malformed batches produce
-400 before running any item. The endpoint replies HTTP 200:
-
-```json
-{
-    "tokens": [
-        { "previous": "old-token", "token": "renewed-token", "status": 200 },
-        { "previous": "invalid-token", "token": null, "status": 401 }
-    ]
-}
-```
-
-Clients update forms from the per-item replacements, not the envelope's
-`x-lango-token`. If envelope authentication fails, no batch is processed. Token
-validation/signing and separate SQL scopes are supplied by the updated Lango
-Server `context server.refreshTokens()` support. Deploy that server update
-before enabling batch Ping in a client.
+Ping accepts only `{}`. Lango Client has one authentication token per page and
+renews it once for all forms. Per-form business metadata is protected separately;
+it is never included in Ping and has no keepalive timer.
 
 The client error channel accepts this JSON report:
 
@@ -524,3 +504,21 @@ Table data, row templates and row commands are documented in [Tables](docs/table
 
 
 See [Login and password confirmation](docs/login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.
+
+
+## Protected form metadata
+
+`context token` is page-wide authentication/session data. Use `context formState`
+with `get(name)`, `set(name, value)`, `clear()` and `snapshot()` for the requesting
+form's private metadata. Set `Form.formState` to an initial map when creating a
+new nested form. Middleware encrypts it before returning views or commands.
+Values remain ordinary input; metadata is carried separately and never grants
+permission. State is bound to the current client, session, user and grant. It
+survives JWT renewal without a refresh operation. Broadcast longpoll definitions
+cannot carry protected form metadata; retrieve those through a normal request.
+Matching Server and Client releases are required. See `docs/guide.md` for usage.
+
+Custom middleware can use `represent(output)` with its existing Commands context
+to prepare a view/commands response and protect form metadata before committing
+a transaction. A bare `Control.toMap()` remains a definition builder and must not
+be used as the final browser response when it contains initial formState maps.

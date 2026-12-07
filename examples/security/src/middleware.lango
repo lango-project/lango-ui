@@ -13,15 +13,9 @@ processUI(handler, path, input)
     return guard(handler, path, input, represent)
 
 represent(output)
-    context commands
-    result = {
-        cmds: commands.getCmds()
-    }
-    if output != null
-        if !is_kindof(output, ui.Control)
-            throw "Security UI handlers must return a Control or null"
-        result.view = output.toMap()
-    return result
+    if output != null and !is_kindof(output, ui.Control)
+        throw "Security UI handlers must return a Control or null"
+    return ui/represent(output)
 
 processStart(handler, path, input)
     wrapped = (input)

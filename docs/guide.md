@@ -468,3 +468,58 @@ not both. Below 48rem, the navbar collapses behind a navigation button.
 The search field belongs to the containing form; submitting it sends that form
 to `/search`, with the typed text in `input.search`. Use `searchName` to choose
 another field name. Typing alone does not issue requests.
+
+## Keep private metadata with a form
+
+The page has one authentication token. Store form-specific metadata separately,
+so refreshing authentication does not overwrite another form's record ID.
+The browser keeps a sealed packet and sends it with that form's requests.
+
+```lango
+editRecord(input)
+    context formState
+    formState.set("recordId", input.recordId)
+    form = new ui/Form()
+    form.add(new ui/Input("description"))
+    form.add(new ui/Button("Save", "/record/save"))
+    return form
+
+saveRecord(input)
+    context formState
+    recordId = formState.get("recordId")
+    # Check current authorization and record version before updating the database.
+    updateRecord(recordId, input.description)
+    return null
+```
+
+For a new nested form, set its initial metadata explicitly:
+
+```lango
+details = new ui/Form("details")
+details.formState = {
+    recordId: 42
+}
+details.add(new ui/Input("description"))
+page.add(details)
+```
+
+`Form.formState` is a map on the server; middleware encrypts it before sending
+it to the browser. A child without this property starts with empty state.
+The metadata is not part of `input`, does not grant permission, and needs no
+Ping or renewal. `get()` returns a copy; use `set()` to publish changes, or
+`clear()` to remove all fields. The full encrypted envelope is limited to
+4096 UTF-8 bytes before encryption. Store large data in the database instead.
+
+State is bound to the client, session, user and login grant. A changed identity
+clears earlier state; application login/logout handlers should replace old-user
+views. Old packets can still be replayed within their original binding, so use
+normal database version checks and idempotency for mutations. Broadcast longpoll
+messages cannot initialize protected form metadata; obtain those form definitions
+through a direct UI request. Deploy matching Server/UI/Client releases together.
+
+Custom middleware that prepares its own response should call `ui/represent(output)`
+with its current `context commands`. This performs the same snapshot and metadata
+protection as `processHandlers`. Run it inside the transaction before committing,
+as the security example does. `Control.toMap()` alone builds a definition and
+can still contain a plaintext initial formState map; do not send it directly as
+a browser response.

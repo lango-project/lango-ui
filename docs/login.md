@@ -68,19 +68,18 @@ silently replay an old user's operation as another user.
 
 `cancelLogin()` abandons the suspended request. Closing the login modal has the
 same effect. Disposing the initiating form or application also cancels the flow.
-Only one login flow is open per App. Concurrent challenged sends with the same
-original token share it; a different form token is invalidated with an explicit reload notice instead of
-copying another form's session/custom claims into that form. Each shared request
-retains its own payload and independently checks its original identity.
-New ordinary sends, ping and longpoll work wait while login is open; login form
-sends remain enabled. Active business requests are not retroactively canceled.
-On successful login, forms sharing the exact original token adopt the new token.
-Forms with distinct tokens keep their own claims and visible values, stop their
-timers/polls, and display an explicit reload notice. Their requests are blocked
-until the user reloads. Other same-origin tabs receive a token-free localStorage
-notification and do the same. A page reload is a user action; unsaved values remain
-visible for inspection/copying until then. The notification listener is removed
-when the App is disposed.
+Only one login flow is open per App. Concurrent challenged sends share it;
+each keeps its own captured input and protected form state and checks its
+original identity before replay. New ordinary sends, Ping and longpoll work
+wait while login is open; login form sends remain enabled. Active business
+requests are not retroactively canceled.
+
+Successful login updates the single page token for all forms. Form metadata is
+separate and is never copied from a login token. A changed identity clears the
+older protected state before response views/state are installed. Applications
+should replace old-user views through the login/logout response. Other same-origin
+tabs receive a token-free notification and display an explicit reload notice,
+keeping drafts visible until the user reloads. Disposal removes the listener.
 
 Server marks successful authentication transitions with `x-lango-auth-change`:
 changes to policies, userId, grantId or authenticatedAt, and managed client cookie

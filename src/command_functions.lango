@@ -1,3 +1,5 @@
+import "./protected_forms"
+    protectForms(value, allowState = true)
 import js global Number
 import "./snapshot"
     controlName(name)
@@ -78,6 +80,7 @@ sendLongPoll(url, key)
         }
     finally
         commands.clear()
+    protectForms(packet, false)
     return server.publish(url, key, packet)
 
 set(name, control)

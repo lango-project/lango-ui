@@ -81,7 +81,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | --- | --- | --- | --- |
 | Control | `control` | — | `name`, `theme`, `style`, `aria`, `width`, `height` |
 | Container | `container` | Control | `fluid` |
-| Form | `form` | Control | `inheritedNames`, `spinner` |
+| Form | `form` | Control | `formState`, `inheritedNames`, `spinner` |
 | Text | `text` | Control | `text`, `typography`, `font`, `lists` |
 | Field | `field` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
 | Button | `button` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |

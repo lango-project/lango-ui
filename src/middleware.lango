@@ -1,3 +1,5 @@
+import "./protected_forms"
+    protectForms(value, allowState = true)
 import "./screen"
     selectScreen()
 import js global Promise
@@ -11,6 +13,7 @@ import "./request_localization"
     selectI18n(localization)
 
 export processHandlers(handler, path, input, localization = null)
+export represent(output)
 
 processHandlers(handler, path, input, localization = null)
     context screen = selectScreen()
@@ -22,11 +25,16 @@ processHandlers(handler, path, input, localization = null)
     return chain Promise/resolve(handler(input))
       then(output)
         capture path
-        result = {
-            cmds: commands.getCmds()
-        }
+        result = represent(output)
         if log.verbose? == true
             log.debug("UI handler ${path} completed; view=${output != null}, commands=${result.cmds.length}")
-        if output != null
-            result.view = snapshot(output)
         return result
+
+represent(output)
+    context commands
+    result = {
+        cmds: commands.getCmds()
+    }
+    if output != null
+        result.view = snapshot(output)
+    return protectForms(result)

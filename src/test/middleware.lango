@@ -140,3 +140,66 @@ longpollFailure()
         result = commands.getCmds()
         assert result[0].values.progress == 20
         return null
+
+class Protector()
+    methods
+        protect(data)
+
+Protector()
+    return
+
+Protector:protect(data)
+    return "sealed:${to_json(data)}"
+
+test "views nested forms and control commands protect only form metadata"
+    return protectedForms()
+
+protectedForms()
+    context formState = new Protector()
+    handler = (input)
+        capture ui
+        form = new ui/Form("page")
+        form.formState = {
+            recordId: 7
+        }
+        nested = new ui/Form("details")
+        nested.formState = {
+            part: "private"
+        }
+        form.add(nested)
+        dialog = new ui/Dialog()
+        dialog.body = nested.clone("dialogDetails")
+        ui/showDialog(dialog)
+        ui/setValue("data", {
+            type: "form"
+            formState: {
+                application: "value"
+            }
+        })
+        return form
+    return chain ui/processHandlers(handler, "/page", {})
+      then(result)
+        assert result.view.formState == 'sealed:{"recordId":7}'
+        assert result.view.controls[0].formState == 'sealed:{"part":"private"}'
+        assert result.cmds[0].dialog.body.formState == 'sealed:{"part":"private"}'
+        assert result.cmds[1].values.data.formState.application == "value"
+
+test "broadcasts reject private form metadata and still drain pending commands"
+    return privateBroadcast()
+
+privateBroadcast()
+    context commands = new ui/Commands()
+    context server = {}
+    form = new ui/Form("private")
+    form.formState = {
+        recordId: "private"
+    }
+    ui/set("slot", form)
+    rejected = false
+    try
+        ui/sendLongPoll("/updates", "channel")
+    catch error
+        assert error == "Protected form state requires a direct UI response"
+        rejected = true
+    assert rejected
+    assert commands.getCmds().length == 0

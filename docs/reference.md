@@ -37,7 +37,7 @@ Table, Form and the other collection classes do not derive from it.
 | --- | --- | --- |
 | `Control(name = null)` | — | `name`, `theme`, `style`, `aria`, `width`, `height` |
 | `Container(name = null)` | Control | `fluid` |
-| `Form(name = null, inheritedNames = null)` | Control | `inheritedNames`, `spinner` |
+| `Form(name = null, inheritedNames = null)` | Control | `formState`, `inheritedNames`, `spinner` |
 | `Text(name = null)` | Control | `text`, `typography`, `font`, `lists` |
 | `Field(name = null)` | Control | `value`, `label`, `description`, `disabled`, `readonly`, `size`, `disableAutoComplete`, `required` |
 | `Button(caption, url)` | Control | `variant`, `icon`, `caption`, `url`, `border`, `tag`, `dismiss`, `disabled`, `size` |
@@ -159,7 +159,7 @@ command for a table already in the client's form.
 
 ### Forms, names and field values
 
-A Form owns a value map, request scope and token. An action inside a nested Form
+A Form owns a value map, request scope and optional protected state. All Forms share the page authentication token. An action inside a nested Form
 submits that Form, with names in `inheritedNames` read from its parent scope.
 A parent collects a named child Form as a nested map. Commands are relative to
 the requesting Form; `address/street` traverses a child scope. A root Form returned
@@ -362,6 +362,7 @@ Other option keys fail. Static serving is configured separately on the server.
 
 | Export | Purpose |
 | --- | --- |
+| `represent(output)` | Build a response with current Commands and optional view; protect form metadata. Use inside custom middleware before transaction commit. |
 | `processHandlers(handler, path, input, localization = null)` | Ordinary UI handler wrapper; fresh Commands plus screen/i18n contexts. Resolve handler result and return response map. |
 | `processStart(handler, path, input, localization = null)` | Bootstrap wrapper; set sessionId and advertise channels/templates. Hook return ignored. |
 | `processPing(handler, path, input, localization = null)` | Keepalive wrapper; validate payload and use server token renewal. Hook return ignored. |
@@ -413,11 +414,9 @@ a partial successful UI reply. The client applies view, ordered commands, then
 the accumulated values. An empty view and an absent view are different.
 The server serializes the map; Lango UI does not render HTML.
 
-Ping accepts an empty map or a batch of 1–64 distinct token strings. A valid
-Bearer token is required; batch items must share its clientId. Renewal uses the
-server's TTL after successful processing. Batch replies contain per-token
-`previous`, `token` and `status`; failed items do not renew. An omitted Ping
-channel disables client keepalive through this API.
+Ping accepts an empty map with the page Bearer token. Successful processing
+renews that token using the server TTL. Form state is not sent or renewed.
+An omitted Ping channel disables client keepalive through this API.
 
 Client reports accept source (`ui|window|promise`), code (ASCII letter followed by
 letters/digits/underscores, maximum 64 characters), optional name (up to 256
@@ -502,3 +501,16 @@ The default background is `body-tertiary`. `background` accepts a Bootstrap
 background name such as `primary`, or a CSS color such as `#e3f2fd`. `dark=true`
 selects dark color mode independently of the background. Icons are decorative
 1.5rem square images; their adjacent text provides the accessible label.
+
+
+## Protected form state
+
+`context formState` exposes `get(name)`, `set(name, value)`, `clear()` and
+`snapshot()` for request-local JSON metadata. `Form.formState` accepts an initial
+map for a new explicit form. UI middleware converts this into a sealed string in
+views/commands. Missing initial state means an empty independent child scope.
+Metadata travels outside `input` and remains unchanged across JWT renewals.
+Authorization always uses current token/DB information. State binds to the
+client/session/user/grant; changed identities clear older state. Replaying an old
+state packet is possible, so use business-level version and idempotency checks.
+Broadcast longpoll commands cannot initialize protected Form.formState maps.
