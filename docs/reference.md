@@ -80,8 +80,8 @@ Table, Form and the other collection classes do not derive from it.
 | `MenuItem(name = null)` | Control | `variant`, `url`, `label`, `icon`, `description` |
 | `Nav(name = null)` | Control | `alignment`, `overflow` |
 | `NavItem(name = null)` | Control | `url`, `active`, `content`, `keepVisible` |
-| `NavBar(name = null)` | Control | `brand` |
-| `NavBarItem(name = null)` | NavItem | `dark`, `translucent`, `placement` |
+| `NavBar(name = null)` | Control | `home`, `url`, `icon`, `sticky`, `search`, `searchName`, `background`, `dark`, `translucent` |
+| `NavBarItem(name = null)` | Control | `icon`, `text`, `url`, `active` |
 | `Progress(name = null)` | Control | `min`, `max`, `value`, `striped`, `animatedStripe` |
 | `Tab(name = null)` | Control | `active`, `variant`, `vertical` |
 | `TabItem(name = null)` | Control | `label`, `content` |
@@ -135,7 +135,8 @@ Every class listed below supplies `add(control)` and its own child collection.
 | Toolbar, ListGroup | `items` | Content controls |
 | Menu | `items` | MenuItem |
 | MenuItem | `subItems` | Nested MenuItem |
-| Nav, NavBar | `items` | NavItem / NavBarItem |
+| Nav | `items` | NavItem |
+| NavBar, NavBarItem | `items` | NavBarItem (one menu level) |
 | Tab | `items` | TabItem |
 | CardGroup | `cards` | Card |
 | ToastStack | `toasts` | Toast |
@@ -470,3 +471,34 @@ See [Localization](localization.md) for registration and catalog examples.
 
 
 See [Login and password confirmation](login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.
+
+
+## Application navbar
+
+NavBar is a top navigation bar. `home` is the application name, `icon` an optional
+image URL, and `url` the brand link (default `/`). The brand is a link rather than
+a document heading. `sticky=true` keeps the bar at the top while scrolling.
+Place the bar before page content, typically in a shared template.
+
+Use `add(new NavBarItem(...))` to attach items. Each item has `text`, an optional
+image `icon`, and either a link `url` or child items added with `add()`. Menus
+support one level only; combining a URL and child items is an error. NavBarItem
+inherits directly from Control; the old `brand`, item `content`, and item-level
+`placement`, `dark` and `translucent` settings are replaced by this API.
+
+Below 48rem, links and search collapse behind the navigation toggle. At 48rem
+and above they are visible. This rule does not depend on `sticky`. Long desktop
+menus wrap. URL matching selects the most specific matching path, highlights
+its parent menu, and closes open navigation after a location change. External
+links are not selected as local pages. Menus support Escape and outside-click
+closure; the navigation toggle exposes its expanded state to assistive tools.
+
+Setting `search` to a handler URL adds a search field and button. Enter or the
+button sends the containing form once, including the field named `search`
+(or `searchName` when supplied). Typing does not send requests. The navbar does
+not create a separate form; search names must be unique in their containing form.
+
+The default background is `body-tertiary`. `background` accepts a Bootstrap
+background name such as `primary`, or a CSS color such as `#e3f2fd`. `dark=true`
+selects dark color mode independently of the background. Icons are decorative
+1.5rem square images; their adjacent text provides the accessible label.

@@ -124,8 +124,8 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | MenuItem | `menuItem` | Control | `variant`, `url`, `label`, `icon`, `description` |
 | Nav | `nav` | Control | `alignment`, `overflow` |
 | NavItem | `navItem` | Control | `url`, `active`, `content`, `keepVisible` |
-| NavBar | `navBar` | Control | `brand` |
-| NavBarItem | `navBarItem` | NavItem | `dark`, `translucent`, `placement` |
+| NavBar | `navBar` | Control | `home`, `url`, `icon`, `sticky`, `search`, `searchName`, `background`, `dark`, `translucent` |
+| NavBarItem | `navBarItem` | Control | `icon`, `text`, `url`, `active` |
 | Progress | `progress` | Control | `min`, `max`, `value`, `width`, `striped`, `animatedStripe` |
 | Tab | `tab` | Control | `active`, `variant`, `vertical` |
 | TabItem | `tabItem` | Control | `label`, `content` |
@@ -144,7 +144,7 @@ the detailed structure, for example which table parts belong under which node.
 | Classes | Wire collection |
 | --- | --- |
 | Container, Row, Col, Form, Table, TableHeader, TableRow, TableCell, InputGroup | `controls` |
-| Accordion, Breadcrumb, Toolbar, ListGroup, Menu, Nav, NavBar, Tab | `items` |
+| Accordion, Breadcrumb, Toolbar, ListGroup, Menu, Nav, NavBar, NavBarItem, Tab | `items` |
 | CardGroup | `cards` |
 | MenuItem | `subItems` |
 | ToastStack | `toasts` |
@@ -208,7 +208,7 @@ Carousel, Drawer, Pagination, Placeholder, Popover, ScrollSpy, Stepper and Toolt
 remain outside this catalog. Editable-Chip behavior is also deferred.
 
 `rowSpan` belongs to TableCell, alongside `colSpan`; it is not a TableRow
-property. NavItem and its NavBarItem subclass accept `url`. Browser renderers
+property. NavItem and NavBarItem accept `url`. Browser renderers
 can use that address to create a native link and determine active navigation
 from the current URL.
 
@@ -335,3 +335,34 @@ layout.add(row)
 
 Data binding, row templates, value modes, scopes and incremental row commands are
 described in [Tables](tables.md).
+
+
+## Application navbar
+
+NavBar is a top navigation bar. `home` is the application name, `icon` an optional
+image URL, and `url` the brand link (default `/`). The brand is a link rather than
+a document heading. `sticky=true` keeps the bar at the top while scrolling.
+Place the bar before page content, typically in a shared template.
+
+Use `add(new NavBarItem(...))` to attach items. Each item has `text`, an optional
+image `icon`, and either a link `url` or child items added with `add()`. Menus
+support one level only; combining a URL and child items is an error. NavBarItem
+inherits directly from Control; the old `brand`, item `content`, and item-level
+`placement`, `dark` and `translucent` settings are replaced by this API.
+
+Below 48rem, links and search collapse behind the navigation toggle. At 48rem
+and above they are visible. This rule does not depend on `sticky`. Long desktop
+menus wrap. URL matching selects the most specific matching path, highlights
+its parent menu, and closes open navigation after a location change. External
+links are not selected as local pages. Menus support Escape and outside-click
+closure; the navigation toggle exposes its expanded state to assistive tools.
+
+Setting `search` to a handler URL adds a search field and button. Enter or the
+button sends the containing form once, including the field named `search`
+(or `searchName` when supplied). Typing does not send requests. The navbar does
+not create a separate form; search names must be unique in their containing form.
+
+The default background is `body-tertiary`. `background` accepts a Bootstrap
+background name such as `primary`, or a CSS color such as `#e3f2fd`. `dark=true`
+selects dark color mode independently of the background. Icons are decorative
+1.5rem square images; their adjacent text provides the accessible label.

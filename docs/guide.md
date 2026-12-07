@@ -429,3 +429,42 @@ and [localization documentation](localization.md) provide the next level of deta
 
 
 See [Login and password confirmation](login.md) for the optional `needLogin` event and `loginSatisfied()` / `cancelLogin()` commands.
+
+
+## Add application navigation
+
+Place a NavBar before your page content, usually in the shared page template.
+The application name and logo link to `/` unless you set `url`.
+
+```lango
+bar = new ui/NavBar("navigation")
+bar.configure({
+    home: "Example"
+    icon: "/logo.svg"
+    sticky: true
+    background: "primary"
+    dark: true
+    search: "/search"
+})
+home = new ui/NavBarItem()
+home.configure({
+    text: "Home"
+    url: "/"
+})
+bar.add(home)
+account = new ui/NavBarItem()
+account.text = "Account"
+profile = new ui/NavBarItem()
+profile.configure({
+    text: "Profile"
+    url: "/profile"
+})
+account.add(profile)
+bar.add(account)
+```
+
+The Account item opens a single-level menu. An item may have a URL or children,
+not both. Below 48rem, the navbar collapses behind a navigation button.
+The search field belongs to the containing form; submitting it sends that form
+to `/search`, with the typed text in `input.search`. Use `searchName` to choose
+another field name. Typing alone does not issue requests.

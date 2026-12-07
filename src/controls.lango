@@ -412,18 +412,29 @@ export class NavItem(name = null) : Control
 
 export class NavBar(name = null) : Control
     properties
-        brand
+        home
+        url
+        icon
+        sticky
+        search
+        searchName
+        background
+        dark
+        translucent
     methods
         add(control)
         clone(name = null)
         toMap()
 
-export class NavBarItem(name = null) : NavItem
+export class NavBarItem(name = null) : Control
     properties
-        dark
-        translucent
-        placement
+        icon
+        text
+        url
+        active
     methods
+        add(control)
+        clone(name = null)
         toMap()
 
 export class Progress(name = null) : Control
@@ -1342,11 +1353,29 @@ NavBar(name = null)
 NavBar:toMap()
     map = super.toMap()
     map.items = snapshot(@items)
-    if @brand != null
-        map.brand = snapshot(@brand)
+    if @home != null
+        map.home = snapshot(@home)
+    if @url != null
+        map.url = snapshot(@url)
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @sticky != null
+        map.sticky = snapshot(@sticky)
+    if @search != null
+        map.search = snapshot(@search)
+    if @searchName != null
+        map.searchName = snapshot(@searchName)
+    if @background != null
+        map.background = snapshot(@background)
+    if @dark != null
+        map.dark = snapshot(@dark)
+    if @translucent != null
+        map.translucent = snapshot(@translucent)
     return map
 
 NavBar:add(control)
+    if !is_kindof(control, NavBarItem)
+        throw "NavBar.add requires a NavBarItem"
     return appendChild(@this, @items, control, "NavBar")
 
 NavBar:clone(name = null)
@@ -1355,15 +1384,33 @@ NavBar:clone(name = null)
 NavBarItem(name = null)
     super(name)
     _type = "navBarItem"
+    @items = []
+
+NavBarItem:add(control)
+    if !is_kindof(control, NavBarItem)
+        throw "NavBarItem.add requires a NavBarItem"
+    return appendChild(@this, @items, control, "NavBarItem")
+
+NavBarItem:clone(name = null)
+    return cloneChildren(@this, @items, super.clone(name))
 
 NavBarItem:toMap()
+    if @url != null and @items.length > 0
+        throw "NavBarItem cannot combine url and items"
     map = super.toMap()
-    if @dark != null
-        map.dark = snapshot(@dark)
-    if @translucent != null
-        map.translucent = snapshot(@translucent)
-    if @placement != null
-        map.placement = snapshot(@placement)
+    if @items.length > 0
+        map.items = snapshot(@items)
+        for map.items as item
+            if item.type != "navBarItem" or (item.items != null and item.items.length > 0)
+                throw "NavBarItem supports one level of menu items"
+    if @icon != null
+        map.icon = snapshot(@icon)
+    if @text != null
+        map.text = snapshot(@text)
+    if @url != null
+        map.url = snapshot(@url)
+    if @active != null
+        map.active = snapshot(@active)
     return map
 
 Progress(name = null)

@@ -97,17 +97,17 @@ test "menus and navigation serialize their dedicated item collections"
     assert !("controls" in wire)
     nav = new ui/NavBar("navigation")
     item = new ui/NavBarItem("home")
-    assert is_kindof(item, ui.NavItem)
+    assert is_kindof(item, ui.Control)
     item.configure({
         active: true
         url: "/home"
-        content: new ui/Text()
+        text: "Home"
     })
     nav.add(item)
     navigation = nav.toMap()
     assert navigation.items[0].url == "/home"
     assert navigation.items[0].type == "navBarItem"
-    assert navigation.items[0].content.type == "text"
+    assert navigation.items[0].text == "Home"
 
 test "select, radio and combobox options retain values and nested control definitions"
     radio = new ui/Radio("delivery")
@@ -287,7 +287,9 @@ test "table creation helpers attach and return configurable columns rows and cel
     cell.add(new ui/Button("Open", "/open"))
     row.addCell()
     header = new ui/TableHeader()
-    header.addRow().addCell().add(new ui/Text("title"))
+    title = new ui/Text("Title")
+    title.name = "title"
+    header.addRow().addCell().add(title)
     table.add(header)
     wire = table.clone().toMap()
     assert wire.controls.length == 3
@@ -362,6 +364,8 @@ test "collection controls inherit directly from Control including the layout Con
         assert Object/getPrototypeOf(ctor.prototype) == ui.Control.prototype
         owner = Reflect/construct(ctor, [])
         child = new ui/Text("child")
+        if ctor == ui.NavBar
+            child = new ui/NavBarItem("child")
         child.text = "Before"
         assert owner.add(child) == owner
         copy = owner.clone()
@@ -377,7 +381,9 @@ test "layout Container defaults to bounded width and clones fluid state and chil
     layout = new ui/Container("page")
     assert layout.fluid == false
     row = new ui/Row()
-    row.add(new ui/Text("title"))
+    title = new ui/Text("Title")
+    title.name = "title"
+    row.add(title)
     layout.add(row)
     layout.fluid = true
     copy = layout.clone("copy")
@@ -457,3 +463,50 @@ test "table examples cover display editable layout and mixed value collection"
     assert editable.valueMode == "rows"
     assert layoutTable().toMap().valueMode == "cells"
     assert hybridTable().toMap().valueMode == "mixed"
+
+
+test "navbar clones branded links and a single level of dropdown items"
+    nav = new ui/NavBar("main")
+    nav.configure({
+        home: "Example"
+        url: "/home"
+        icon: "/logo.svg"
+        sticky: true
+        search: "/search"
+        background: "primary"
+        dark: true
+    })
+    menu = new ui/NavBarItem("account")
+    menu.text = "Account"
+    link = new ui/NavBarItem("profile")
+    link.text = "Profile"
+    link.url = "/profile"
+    menu.add(link)
+    nav.add(menu)
+    copy = nav.clone()
+    link.text = "Changed"
+    wire = copy.toMap()
+    assert wire.home == "Example"
+    assert wire.url == "/home"
+    assert wire.icon == "/logo.svg"
+    assert wire.sticky == true
+    assert wire.search == "/search"
+    assert wire.background == "primary"
+    assert wire.dark == true
+    assert wire.items[0].items[0].text == "Profile"
+    assert !("brand" in wire)
+    menu.url = "/account"
+    serializeMenu = ()
+        capture menu
+        menu.toMap()
+    check/throws(serializeMenu)
+    menu.url = null
+    link.add(new ui/NavBarItem())
+    serializeNav = ()
+        capture nav
+        nav.toMap()
+    check/throws(serializeNav)
+    addInvalid = ()
+        capture nav
+        nav.add(new ui/Input("invalid"))
+    check/throws(addInvalid)

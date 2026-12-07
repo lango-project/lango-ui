@@ -227,6 +227,7 @@ Routes:routes()
         kind: "endpoint"
         auth: "anonymous"
         middleware: "ui-start"
+        bootstrap: true
     })
     return definitions
 
