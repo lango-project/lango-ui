@@ -105,7 +105,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | Switch | `switch` | Field | `width` |
 | Range | `range` | Field | `min`, `max`, `steps`, `bubble`, `ticks` |
 | InputGroup | `inputGroup` | Control | — |
-| Select | `select` | Field | `options` |
+| Select | `select` | Field | `options`, `url` |
 | Chip | `chip` | Field | `icon`, `button`, `active` |
 | ComboBox | `comboBox` | Field | `options`, `multi` |
 | Accordion | `accordion` | Control | `small`, `gap`, `multi`, `url` |
@@ -186,6 +186,11 @@ use min/max, range value, multiMonth, firstWeekDay, button, inline and format.
 Change debouncing, date picking, file handling and password strength are client
 work. Checkbox values may be true, false or null; indeterminate presentation is
 also available. InputGroup holds adjacent controls such as an input and button.
+
+Select accepts an optional `url`. Changing the selection sends the owning form to
+that URL immediately. Programmatic `setValue` calls remain silent; disabled or
+readonly selects do not send changes. Without `url`, selection only changes the
+field value.
 
 Radio options accept RadioOption instances or value/label maps. Select uses
 value/label maps. ComboBox uses value/control maps; a null option value represents

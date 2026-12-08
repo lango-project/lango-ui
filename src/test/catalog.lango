@@ -132,6 +132,7 @@ test "select, radio and combobox options retain values and nested control defini
     })
     select.configure({
         options: choices
+        url: "/country/choose"
     })
     combo = new ui/ComboBox("products")
     options = []
@@ -156,6 +157,8 @@ test "select, radio and combobox options retain values and nested control defini
     assert definition.options[0].value.code == "express"
     selected = select.toMap()
     assert selected.options.length == 1
+    assert selected.url == "/country/choose"
+    assert select.clone().toMap().url == "/country/choose"
 
 test "table builders preserve headers, rows, columns, rich cells and dividers"
     table = new ui/Table("orders")

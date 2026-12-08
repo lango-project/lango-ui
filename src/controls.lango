@@ -245,6 +245,7 @@ export class InputGroup(name = null) : Control
 export class Select(name = null) : Field
     properties
         options
+        url
     methods
         toMap()
 
@@ -1029,6 +1030,8 @@ Select:toMap()
     map = super.toMap()
     if @options != null
         map.options = snapshot(@options)
+    if @url != null
+        map.url = snapshot(@url)
     return map
 
 Chip(name = null)
