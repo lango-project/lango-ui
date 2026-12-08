@@ -510,3 +510,19 @@ test "navbar clones branded links and a single level of dropdown items"
         capture nav
         nav.add(new ui/Input("invalid"))
     check/throws(addInvalid)
+
+
+test "list groups distinguish passive headings from explicit linked items"
+    group = new ui/ListGroup()
+    heading = new ui/ListGroupItem()
+    heading.content = new ui/Text("England")
+    heading.style = {"font-weight": "700"}
+    link = new ui/ListGroupItem()
+    link.content = new ui/Text("Premier League")
+    link.url = "/competition/39"
+    group.add(heading).add(link)
+    wire = group.clone().toMap()
+    assert wire.items[0].type == "listGroupItem"
+    assert !Object/hasOwn(wire.items[0], "url")
+    assert wire.items[1].url == "/competition/39"
+    assert wire.items[1].content.text == "Premier League"

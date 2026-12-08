@@ -120,6 +120,7 @@ Each row lists fields introduced by that class; also include its ancestors' fiel
 | CardGroup | `cardGroup` | Control | — |
 | Dialog | `dialog` | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
 | ListGroup | `listGroup` | Control | `activeIndex`, `flush`, `numbered`, `horizontal` |
+| ListGroupItem | `listGroupItem` | Control | `content`, `url` |
 | Menu | `menu` | Control | `label`, `dark`, `translucent` |
 | MenuItem | `menuItem` | Control | `variant`, `url`, `label`, `icon`, `description` |
 | Nav | `nav` | Control | `alignment`, `overflow` |
@@ -366,3 +367,10 @@ The default background is `body-tertiary`. `background` accepts a Bootstrap
 background name such as `primary`, or a CSS color such as `#e3f2fd`. `dark=true`
 selects dark color mode independently of the background. Icons are decorative
 1.5rem square images; their adjacent text provides the accessible label.
+
+
+`ListGroupItem` is an optional explicit item wrapper for ListGroup. Its `content`
+accepts text or controls; its optional `url` creates a same-origin navigation
+link. Omit `url` for passive headings and use `style` for their appearance.
+Linked content must not contain nested interactive controls. Existing ListGroup
+items containing ordinary controls remain supported.

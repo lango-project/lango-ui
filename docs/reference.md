@@ -76,6 +76,7 @@ Table, Form and the other collection classes do not derive from it.
 | `CardGroup(name = null)` | Control | — |
 | `Dialog(name = null)` | Control | `closeUrl`, `title`, `body`, `footer`, `dark`, `scrollable`, `size`, `blur` |
 | `ListGroup(name = null)` | Control | `activeIndex`, `flush`, `numbered`, `horizontal` |
+| `ListGroupItem(name = null)` | Control | `content`, `url` |
 | `Menu(name = null)` | Control | `label`, `dark`, `translucent` |
 | `MenuItem(name = null)` | Control | `variant`, `url`, `label`, `icon`, `description` |
 | `Nav(name = null)` | Control | `alignment`, `overflow` |

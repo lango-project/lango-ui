@@ -44,6 +44,7 @@ import "./controls"
     alias CardGroupClass = class CardGroup
     alias DialogClass = class Dialog
     alias ListGroupClass = class ListGroup
+    alias ListGroupItemClass = class ListGroupItem
     alias MenuClass = class Menu
     alias MenuItemClass = class MenuItem
     alias NavClass = class Nav
@@ -146,6 +147,7 @@ export global Card
 export global CardGroup
 export global Dialog
 export global ListGroup
+export global ListGroupItem
 export global Menu
 export global MenuItem
 export global Nav
@@ -243,6 +245,7 @@ global Card = CardClass
 global CardGroup = CardGroupClass
 global Dialog = DialogClass
 global ListGroup = ListGroupClass
+global ListGroupItem = ListGroupItemClass
 global Menu = MenuClass
 global MenuItem = MenuItemClass
 global Nav = NavClass

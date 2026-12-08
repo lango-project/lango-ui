@@ -371,6 +371,13 @@ export class ListGroup(name = null) : Control
         clone(name = null)
         toMap()
 
+export class ListGroupItem(name = null) : Control
+    properties
+        content
+        url
+    methods
+        toMap()
+
 export class Menu(name = null) : Control
     properties
         label
@@ -1265,6 +1272,20 @@ ListGroup:add(control)
 
 ListGroup:clone(name = null)
     return cloneChildren(@this, @items, super.clone(name))
+
+ListGroupItem(name = null)
+    super(name)
+    _type = "listGroupItem"
+
+ListGroupItem:toMap()
+    map = super.toMap()
+    if @content != null
+        map.content = snapshot(@content)
+    if @url != null
+        if !is_string(@url) or @url.trim() == ""
+            throw "ListGroupItem URL must be nonempty text"
+        map.url = @url
+    return map
 
 Menu(name = null)
     super(name)
