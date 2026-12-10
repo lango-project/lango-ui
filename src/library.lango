@@ -32,6 +32,7 @@ import "./controls"
     alias SelectClass = class Select
     alias ChipClass = class Chip
     alias ComboBoxClass = class ComboBox
+    alias CollapseClass = class Collapse
     alias AccordionClass = class Accordion
     alias AccordionItemClass = class AccordionItem
     alias AlertClass = class Alert
@@ -135,6 +136,7 @@ export global InputGroup
 export global Select
 export global Chip
 export global ComboBox
+export global Collapse
 export global Accordion
 export global AccordionItem
 export global Alert
@@ -233,6 +235,7 @@ global InputGroup = InputGroupClass
 global Select = SelectClass
 global Chip = ChipClass
 global ComboBox = ComboBoxClass
+global Collapse = CollapseClass
 global Accordion = AccordionClass
 global AccordionItem = AccordionItemClass
 global Alert = AlertClass

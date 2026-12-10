@@ -529,3 +529,21 @@ test "list groups distinguish passive headings from explicit linked items"
     assert !Object/hasOwn(wire.items[0], "url")
     assert wire.items[1].url == "/competition/39"
     assert wire.items[1].content.text == "Premier League"
+
+
+test "collapse serializes independent interactive header body and open state"
+    panel = new ui/Collapse("match")
+    panel.header = new ui/Button("Team", "/team/1")
+    panel.body = new ui/Text("Goal scorer")
+    panel.opened = true
+    panel.togglePosition = "start"
+    panel.url = "/match/1/events"
+    panel.expandLabel = "Show events"
+    panel.collapseLabel = "Hide events"
+    copied = panel.clone().toMap()
+    assert copied.type == "collapse"
+    assert copied.header.type == "button" and copied.header.url == "/team/1"
+    assert copied.body.text == "Goal scorer"
+    assert copied.togglePosition == "start"
+    assert copied.opened and copied.url == "/match/1/events"
+    assert copied.expandLabel == "Show events" and copied.collapseLabel == "Hide events"

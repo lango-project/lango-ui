@@ -379,3 +379,16 @@ accepts text or controls; its optional `url` creates a same-origin navigation
 link. Omit `url` for passive headings and use `style` for their appearance.
 Linked content must not contain nested interactive controls. Existing ListGroup
 items containing ordinary controls remain supported.
+
+### Collapse
+
+`Collapse(name)` has independent `header` and `body` content slots, `opened`,
+`url`, `expandLabel`, and `collapseLabel`. The header may contain interactive
+controls: a separate native toggle owns the expanded state. `getValue()` on the
+client returns that state. Opening calls the optional same-origin URL with the
+owning form; closing and programmatic state changes do not send requests.
+Several panels may be open independently. Labels name the toggle for assistive
+technology; its controlled region follows `aria-expanded` and `aria-controls`.
+
+`togglePosition` accepts `start` or `end` (default). `start` places the toggle
+before the header in DOM order, preserving the visual keyboard navigation order.

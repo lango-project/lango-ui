@@ -264,6 +264,18 @@ export class ComboBox(name = null) : Field
     methods
         toMap()
 
+export class Collapse(name = null) : Control
+    properties
+        header
+        body
+        opened
+        togglePosition
+        url
+        expandLabel
+        collapseLabel
+    methods
+        toMap()
+
 export class Accordion(name = null) : Control
     properties
         small
@@ -1591,3 +1603,16 @@ cloneControl(owner, name, constructorArgs)
         return result
     finally
         cloning.delete(owner)
+
+
+Collapse(name = null)
+    super(name)
+    _type = "collapse"
+
+Collapse:toMap()
+    map = super.toMap()
+    for ["header", "body", "opened", "url", "expandLabel", "collapseLabel", "togglePosition"] as field
+        value = Reflect/get(@this, field)
+        if value != null
+            map[field] = snapshot(value)
+    return map
