@@ -4,6 +4,7 @@ import "../.lango/security/handlers"
 
 export processUI(handler, path, input)
 export processStart(handler, path, input)
+export processPing(handler, path, input)
 export checkRoutes(routes)
 
 processUI(handler, path, input)
@@ -26,7 +27,7 @@ processStart(handler, path, input)
 
 checkRoutes(routes)
     ui/validateStartRoutes(routes)
-    middlewares = ["security-ui", "ui-start", "ui-need-login"]
+    middlewares = ["security-ui", "ui-start", "ui-need-login", "ui-ping"]
     policies = ["anonymous", "login", "admin"]
     for routes as route
         if route.kind != "endpoint" or !middlewares.includes(route.middleware)
@@ -34,3 +35,10 @@ checkRoutes(routes)
         if !policies.includes(route.policy)
             throw "Unknown security UI policy"
     return null
+
+processPing(handler, path, input)
+    wrapped = (values)
+        capture handler
+        capture path
+        return guard(handler, path, values)
+    return ui/processPing(wrapped, path, input)

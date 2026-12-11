@@ -4,6 +4,7 @@ import js global Date
 import "../.lango/security/handlers"
     alias registerClient = register(input)
     alias restore = bootstrap(input)
+    alias restoreSession = recover(input)
     alias verifyLogin = login(input)
     alias verifyAgain = reauth(input)
     alias endLogin = logout(input)
@@ -12,6 +13,7 @@ import "../.lango/security/handlers"
 
 export register(input)
 export start(input)
+export recover(input)
 export home(input)
 export needLogin(input)
 export login(input)
@@ -120,3 +122,6 @@ ban(input)
     banUser(input)
     ui/changeCaption("status", "User banned")
     return null
+
+recover(input)
+    return restoreSession(input)

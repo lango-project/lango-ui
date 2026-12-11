@@ -48,6 +48,7 @@ startWithoutChannels()
         return new ui/Form("not-an-initial-screen")
     return chain ui/processStart(handler, "/", {})
       then(result)
+        assert result.recoveryUrl == null
         assert result.pingUrl == null
         assert result.clientErrorUrl == null
         assert !Object/hasOwn(result, "view")
@@ -79,6 +80,7 @@ startWithChannels()
     })
       then(result)
         capture ui
+        assert result.recoveryUrl == null
         assert result.pingUrl == "/events/custom-ping"
         assert result.clientErrorUrl == "/events/custom-error"
         assert token.get("started") == "input"
@@ -228,3 +230,22 @@ loginCommands()
     result = commands.getCmds()
     assert result[0].type == "loginSatisfied" and result[0].userId == "alice"
     assert result[1].type == "cancelLogin"
+
+test "startup advertises recovery only for an explicitly marked Ping middleware"
+    return recoveryChannel()
+
+recoveryChannel()
+    definitions = routes()
+    definitions.add({
+        path: "/events/recoverable-ping"
+        kind: "endpoint"
+        auth: "anonymous"
+        middleware: "ui-ping"
+        recovery: true
+    })
+    context server = new RouteContext(definitions)
+    context token = new Identity()
+    return chain ui/processStart(ui.start, "/", {})
+      then(result)
+        assert result.recoveryUrl == "/events/recoverable-ping"
+        assert result.pingUrl == result.recoveryUrl

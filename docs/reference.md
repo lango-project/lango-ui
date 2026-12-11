@@ -515,3 +515,13 @@ Authorization always uses current token/DB information. State binds to the
 client/session/user/grant; changed identities clear older state. Replaying an old
 state packet is possible, so use business-level version and idempotency checks.
 Broadcast longpoll commands cannot initialize protected Form.formState maps.
+
+
+### Suspended-page recovery
+
+Startup includes `recoveryUrl` when `ui-ping` middleware is marked `recovery: true`.
+`configure()` adds this flag to its Ping middleware. A custom Ping handler must
+rebuild current identity/policies from existing database records without creating
+accounts or refreshing password age. The default no-op handler cannot restore
+application-specific claims. Recovery preserves the signed page sessionId;
+normal Start continues to create a new one. See Server's session-recovery protocol.

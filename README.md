@@ -522,3 +522,12 @@ Custom middleware can use `represent(output)` with its existing Commands context
 to prepare a view/commands response and protect form metadata before committing
 a transaction. A bare `Control.toMap()` remains a definition builder and must not
 be used as the final browser response when it contains initial formState maps.
+
+
+Managed-client deployments can recover a suspended page through their Ping
+endpoint. `configure()` marks Ping middleware with `recovery: true`; for manual
+XML declarations add `recovery="true"`. Startup advertises `recoveryUrl`. Use an
+application Ping handler that rebuilds live identity/policies from existing DB
+records and rejects missing/revoked clients. Recovery preserves the page sessionId
+and formState; it never invokes Start or Register. The security example shows
+restoration without renewing password age. Normal APIs still reject expired JWTs.

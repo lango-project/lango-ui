@@ -2,6 +2,8 @@
     <middleware name="security-ui" module="@lango-example/security-ui/middleware" handler="processUI" validate="checkRoutes"/>
     <middleware name="ui-start" module="@lango-example/security-ui/middleware" handler="processStart" validate="checkRoutes" bootstrap="true"/>
     <middleware name="ui-need-login" module="@lango-example/security-ui/middleware" handler="processUI" validate="checkRoutes"/>
+    <middleware name="ui-ping" module="@lango-example/security-ui/middleware" handler="processPing" validate="checkRoutes" recovery="true"/>
+    <ui-ping path="/events/9e72/ping" module="@lango-example/security-ui" handler="recover" policy="anonymous"/>
     <event name="register" module="@lango-example/security-ui" handler="register"/>
     <ui-start path="/" module="@lango-example/security-ui" handler="start" policy="anonymous"/>
     <security-ui path="/index" module="@lango-example/security-ui" handler="home" policy="anonymous"/>
